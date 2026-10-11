@@ -1,9 +1,11 @@
+import gc
 import sqlite3
 import sys
+from contextlib import contextmanager
 import uuid
 from uuid import UUID, SafeUUID
 from pathlib import Path
-from typing import Collection, Optional, Dict, List, Tuple
+from typing import TYPE_CHECKING, Collection, Optional, Dict, List, Tuple
 from concurrent.futures import ThreadPoolExecutor
 import threading
 
@@ -11,9 +13,14 @@ from arkparse.logging import ArkSaveLogger
 from arkparse.logging.ark_save_logger import mark_as_worker_thread
 from arkparse.object_model.ark_game_object import ArkGameObject
 from arkparse.parsing import ArkBinaryParser, GameObjectReaderConfiguration
+from arkparse.parsing.property_reuse import PropertyReuse
 from arkparse.saves.header_location import HeaderLocation
 from arkparse.saves.save_context import SaveContext
+from arkparse.saves.save_reuse import binary_digest
 from arkparse.utils import TEMP_FILES_DIR
+
+if TYPE_CHECKING:
+    from arkparse.saves.save_reuse import SaveReuse
 
 
 def _fast_uuid_from_bytes(b: bytes) -> UUID:
@@ -35,6 +42,35 @@ def _is_parallel_enabled() -> bool:
 _PARALLEL_ENABLED = _is_parallel_enabled()
 
 
+_gc_pause_lock = threading.Lock()
+_gc_pause_depth = 0
+_gc_was_enabled = False
+
+
+@contextmanager
+def _gc_paused():
+    """Pause the cyclic garbage collector during a bulk parse.
+
+    Parsing allocates millions of long-lived objects, which keeps triggering
+    collections that traverse the whole (growing) heap, yet it creates no cyclic
+    garbage, so those passes find nothing. Nested and concurrent pauses share one
+    pause; the collector's previous state is restored when the last one ends.
+    """
+    global _gc_pause_depth, _gc_was_enabled
+    with _gc_pause_lock:
+        if _gc_pause_depth == 0:
+            _gc_was_enabled = gc.isenabled()
+            gc.disable()
+        _gc_pause_depth += 1
+    try:
+        yield
+    finally:
+        with _gc_pause_lock:
+            _gc_pause_depth -= 1
+            if _gc_pause_depth == 0 and _gc_was_enabled:
+                gc.enable()
+
+
 def _cache_satisfies(cached_obj, requested_selected: Optional[frozenset]) -> bool:
     """Whether a cached object can serve a request for `requested_selected` properties.
 
@@ -51,11 +87,13 @@ def _cache_satisfies(cached_obj, requested_selected: Optional[frozenset]) -> boo
 
 
 def _parse_single_object(obj_uuid: UUID, class_name: str, binary_data: bytes, save_context: SaveContext,
-                         selected_property_names: Optional[Collection[str]] = None) -> Optional[ArkGameObject]:
+                         selected_property_names: Optional[Collection[str]] = None,
+                         property_reuse: Optional[PropertyReuse] = None) -> Optional[ArkGameObject]:
     """Parse a single game object. Thread-safe for use in parallel parsing."""
     byte_buffer = ArkBinaryParser(binary_data, save_context)
     return SaveConnection.parse_as_predefined_object(obj_uuid, class_name, byte_buffer,
-                                                     selected_property_names=selected_property_names)
+                                                     selected_property_names=selected_property_names,
+                                                     property_reuse=property_reuse)
 
 class SaveConnection:
 
@@ -76,6 +114,8 @@ class SaveConnection:
         temp_save_path = TEMP_FILES_DIR / (str(uuid.uuid4()) + ".ark")
         self.parsed_objects: Dict[uuid.UUID, ArkGameObject] = {}
         self._class_cache: Dict[uuid.UUID, str] = {}
+        # Previous parse of this save to take unchanged objects from (see AsaSave(previous_save=...))
+        self.reuse: Optional["SaveReuse"] = None
 
         if path is not None:
             with open(path, 'rb') as file:
@@ -472,19 +512,55 @@ class SaveConnection:
         if cached_obj is not None and not reparse and _cache_satisfies(cached_obj, requested_selected):
             return cached_obj
         bin = self.get_game_obj_binary(obj_uuid)
+
+        property_reuse = None
+        reuse = self.reuse
+        # An explicit reparse always parses from scratch.
+        if reuse is not None and reuse.enabled and not reparse:
+            old = reuse.previous_object(obj_uuid)
+            if old is None:
+                reuse.stats.fresh_objects += 1
+            elif _cache_satisfies(old, requested_selected) and reuse.is_unchanged(old, bin):
+                adopted = reuse.adopt(obj_uuid, old)
+                self.parsed_objects[obj_uuid] = adopted
+                return adopted
+            else:
+                reuse.stats.changed_objects += 1
+                property_reuse = reuse.property_reuse(old, bin)
+
         reader = ArkBinaryParser(bin, self.save_context)
 
         class_name, *_ = ArkGameObject.read_name(obj_uuid, reader)
 
         obj = SaveConnection.parse_as_predefined_object(obj_uuid, class_name, reader,
-                                                       selected_property_names=requested_selected)
+                                                       selected_property_names=requested_selected,
+                                                       property_reuse=property_reuse)
+        if property_reuse is not None:
+            reuse.stats.reused_properties += property_reuse.reused
 
         if obj:
             self.parsed_objects[obj_uuid] = obj
 
         return obj
 
+    def _admit_class(self, class_name: str, reader_config: GameObjectReaderConfiguration) -> bool:
+        """Blueprint filter and the skip for classes that keep failing to parse."""
+        if reader_config.blueprint_name_filter and not reader_config.blueprint_name_filter(class_name):
+            return False
+
+        if SaveConnection.failed_parses.get(class_name, 0) >= 5:
+            if SaveConnection.failed_parses[class_name] == 5:
+                ArkSaveLogger.warning_log(f"Skipping parsing of class {class_name} due to previous errors")
+            SaveConnection.failed_parses[class_name] += 1
+            self.faulty_objects += 1
+            return False
+        return True
+
     def get_game_objects(self, reader_config: GameObjectReaderConfiguration = GameObjectReaderConfiguration()) -> Dict[uuid.UUID, 'ArkGameObject']:
+        with _gc_paused():
+            return self._get_game_objects(reader_config)
+
+    def _get_game_objects(self, reader_config: GameObjectReaderConfiguration) -> Dict[uuid.UUID, 'ArkGameObject']:
         query = "SELECT key, value FROM game"
         params: Tuple[bytes, ...] = ()
         game_objects = {}
@@ -525,8 +601,10 @@ class SaveConnection:
 
         ArkSaveLogger.enter_struct("GameObjects")
 
+        reuse = self.reuse if (self.reuse is not None and self.reuse.enabled) else None
+
         # Collect items from SQLite (single-threaded due to SQLite constraints)
-        items_to_parse: List[Tuple[UUID, str, bytes]] = []
+        items_to_parse: List[Tuple[UUID, str, bytes, Optional[PropertyReuse]]] = []
 
         with self.connection as conn:
             cursor = conn.execute(query, params)
@@ -537,21 +615,35 @@ class SaveConnection:
                 if reader_config.uuid_filter and not reader_config.uuid_filter(obj_uuid):
                     continue
 
-                byte_buffer = ArkBinaryParser(binary_data, self.save_context)
-                class_name, *_ = ArkGameObject.read_name(obj_uuid, byte_buffer)
-
-                if reader_config.blueprint_name_filter and not reader_config.blueprint_name_filter(class_name):
-                    continue
-
-                if SaveConnection.failed_parses.get(class_name, 0) >= 5:
-                    if SaveConnection.failed_parses[class_name] == 5:
-                        ArkSaveLogger.warning_log(f"Skipping parsing of class {class_name} due to previous errors")
-                    SaveConnection.failed_parses[class_name] += 1
-                    self.faulty_objects += 1
-                    continue
-
                 cached_obj = self.parsed_objects.get(obj_uuid)
-                if cached_obj is not None and _cache_satisfies(cached_obj, selected_property_names):
+                cache_hit = cached_obj is not None and _cache_satisfies(cached_obj, selected_property_names)
+
+                old = None
+                class_name = None
+                if reuse is not None and not cache_hit:
+                    old = reuse.previous_object(obj_uuid)
+                    if old is not None and reader_config.blueprint_name_filter is not None:
+                        # Reading the class is cheaper than fingerprinting the binary,
+                        # and a blueprint filter usually rejects most objects.
+                        class_name, *_ = ArkGameObject.read_name(obj_uuid, ArkBinaryParser(binary_data, self.save_context))
+                        if not self._admit_class(class_name, reader_config):
+                            continue
+                    if (old is not None and _cache_satisfies(old, selected_property_names)
+                            and reuse.is_unchanged(old, binary_data)):
+                        # Identical binary: the class is the one the previous parse read.
+                        if class_name is not None or self._admit_class(old.blueprint, reader_config):
+                            adopted = reuse.adopt(obj_uuid, old)
+                            game_objects[obj_uuid] = adopted
+                            self.parsed_objects[obj_uuid] = adopted
+                        continue
+
+                if class_name is None:
+                    byte_buffer = ArkBinaryParser(binary_data, self.save_context)
+                    class_name, *_ = ArkGameObject.read_name(obj_uuid, byte_buffer)
+                    if not self._admit_class(class_name, reader_config):
+                        continue
+
+                if cache_hit:
                     # The byte scan above only proves the name id appears somewhere
                     # in the blob; for an already-parsed object the property list is
                     # the authoritative check.
@@ -564,7 +656,14 @@ class SaveConnection:
                         game_objects[obj_uuid] = cached_obj
                     continue
 
-                items_to_parse.append((obj_uuid, class_name, binary_data))
+                property_reuse = None
+                if reuse is not None:
+                    if old is None:
+                        reuse.stats.fresh_objects += 1
+                    else:
+                        reuse.stats.changed_objects += 1
+                        property_reuse = reuse.property_reuse(old, binary_data)
+                items_to_parse.append((obj_uuid, class_name, binary_data, property_reuse))
 
         ArkSaveLogger.exit_struct()
 
@@ -576,14 +675,15 @@ class SaveConnection:
                 ctx = self.save_context
                 _worker_initialized = threading.local()
                 
-                def parse_item(item: Tuple[UUID, str, bytes]) -> Tuple[UUID, Optional[ArkGameObject]]:
+                def parse_item(item: Tuple[UUID, str, bytes, Optional[PropertyReuse]]) -> Tuple[UUID, Optional[ArkGameObject]]:
                     # Mark this thread as a worker (once per thread)
                     if not getattr(_worker_initialized, 'done', False):
                         mark_as_worker_thread()
                         _worker_initialized.done = True
-                    obj_uuid, class_name, binary_data = item
+                    obj_uuid, class_name, binary_data, property_reuse = item
                     obj = _parse_single_object(obj_uuid, class_name, binary_data, ctx,
-                                               selected_property_names=selected_property_names)
+                                               selected_property_names=selected_property_names,
+                                               property_reuse=property_reuse)
                     return obj_uuid, obj
                 
                 with ThreadPoolExecutor(max_workers=self._max_workers) as executor:
@@ -598,10 +698,11 @@ class SaveConnection:
                         self.faulty_objects += 1
             else:
                 # Sequential parsing (GIL enabled)
-                for obj_uuid, class_name, binary_data in items_to_parse:
+                for obj_uuid, class_name, binary_data, property_reuse in items_to_parse:
                     byte_buffer = ArkBinaryParser(binary_data, self.save_context)
                     ark_game_object = self.parse_as_predefined_object(obj_uuid, class_name, byte_buffer,
-                                                                      selected_property_names=selected_property_names)
+                                                                      selected_property_names=selected_property_names,
+                                                                      property_reuse=property_reuse)
                     
                     if ark_game_object:
                         game_objects[obj_uuid] = ark_game_object
@@ -611,6 +712,11 @@ class SaveConnection:
                             ArkSaveLogger.save_log(f"Nr parsed: {self.nr_parsed}")
                     else:
                         self.faulty_objects += 1
+
+            if reuse is not None:
+                reuse.stats.reused_properties += sum(
+                    item[3].reused for item in items_to_parse if item[3] is not None
+                )
         
         if self.faulty_objects > 0:
             ArkSaveLogger.set_log_level(ArkSaveLogger.LogTypes.ERROR, True)
@@ -646,10 +752,15 @@ class SaveConnection:
 
     @staticmethod
     def parse_as_predefined_object(obj_uuid, class_name, byte_buffer: ArkBinaryParser,
-                                   selected_property_names: Optional[Collection[str]] = None):
+                                   selected_property_names: Optional[Collection[str]] = None,
+                                   property_reuse: Optional[PropertyReuse] = None):
         try:
-            return ArkGameObject(obj_uuid, class_name, byte_buffer,
-                                 selected_property_names=selected_property_names)
+            obj = ArkGameObject(obj_uuid, class_name, byte_buffer,
+                                selected_property_names=selected_property_names,
+                                property_reuse=property_reuse)
+            # Lets a later parse of an updated save recognise this object as unchanged.
+            obj._binary_digest = binary_digest(byte_buffer.byte_buffer)
+            return obj
         except Exception as e:
             reraise = False
             if "/Game/" in class_name or "/Script/" in class_name:

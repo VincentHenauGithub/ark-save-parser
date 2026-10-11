@@ -315,6 +315,7 @@ class ArkBinaryParser(PropertyParser, PropertyReplacer):
         while uuid != termination_uuid:
             actor_transforms[uuid] = ActorTransform(self)
             actor_transform_positions[uuid] = position
+            position = self.get_position()
             uuid = self.read_uuid()
 
         return actor_transforms, actor_transform_positions

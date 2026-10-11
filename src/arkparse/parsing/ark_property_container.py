@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 if TYPE_CHECKING:
     from arkparse.parsing.ark_property import ArkProperty
     from arkparse.parsing import ArkBinaryParser 
+    from arkparse.parsing.property_reuse import PropertyReuse
 
 from arkparse.logging import ArkSaveLogger
 
@@ -42,6 +43,7 @@ class ArkPropertyContainer:
         propertyClass: Type['ArkProperty'],
         next_object_index: int,
         selected_property_names: Optional[Collection[str]] = None,
+        property_reuse: Optional["PropertyReuse"] = None,
     ) -> None:
         last_property_position = byte_buffer.get_position()
         selected_names = set(selected_property_names) if selected_property_names else None
@@ -51,6 +53,14 @@ class ArkPropertyContainer:
         try:
             while byte_buffer.has_more() and byte_buffer.get_position() < next_object_index:
                 last_property_position = byte_buffer.get_position()
+                if property_reuse is not None:
+                    # Unchanged property from a previous parse of this object.
+                    reused = property_reuse.match(last_property_position)
+                    if reused is not None:
+                        byte_buffer.set_position(last_property_position + len(reused.bytes))
+                        if selected_names is None or skipped_property is None or reused.name in selected_names:
+                            self.properties.append(reused)
+                        continue
                 if selected_names is None or skipped_property is None:
                     ark_property = propertyClass.read_property(byte_buffer)
                 else:

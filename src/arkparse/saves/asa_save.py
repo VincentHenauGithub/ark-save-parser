@@ -12,16 +12,48 @@ from arkparse.enums import ArkMap
 from arkparse.object_model.ark_game_object import ArkGameObject
 from .save_connection import SaveConnection
 from .save_context import SaveContext
+from .save_reuse import SaveReuse, ReuseStats
+
+
+def _is_full_parse(config: GameObjectReaderConfiguration) -> bool:
+    return (
+        config.uuid_filter is None
+        and config.blueprint_name_filter is None
+        and not config.property_names
+        and not config.selected_property_names
+        and not config.excluded_property_names
+    )
 
 class AsaSave:
     # Populate manually if constructor parameter use_connection is False
     
 
-    def __init__(self, path: Path = None, contents: bytes = None, read_only: bool = False, use_connection: bool = True, map: ArkMap = None):
+    def __init__(self, path: Path = None, contents: bytes = None, read_only: bool = False, use_connection: bool = True, map: ArkMap = None,
+                 previous_save: Optional["AsaSave"] = None, reuse_properties: bool = True):
+        """
+        previous_save: an earlier parse of the same save (e.g. the previous
+            autosave). Objects whose binary is unchanged are taken over from it
+            instead of being parsed again, and changed objects reuse their
+            unchanged properties (unless `reuse_properties` is False); see
+            arkparse.saves.save_reuse. Only objects `previous_save` has already
+            parsed can be reused, so parse it fully first for the most benefit.
+            Its database isn't read, so it may be closed. The new save holds on
+            to `previous_save` until it has parsed all objects (an unfiltered
+            `get_game_objects()`) or `release_previous_save()` is called.
+            Adopted objects share their parsed property values with
+            `previous_save`; treat those as read-only (arkparse's own editing
+            goes through the binary and a reparse). Requires `use_connection`.
+        """
 
         self.save_context = SaveContext()
         self.parsed_objects: Dict[uuid.UUID, ArkGameObject] = {}
+        if map is None and previous_save is not None:
+            map = previous_save._map
         self._map = map
+        self._reuse: Optional[SaveReuse] = None
+        self._reuse_stats: Optional[ReuseStats] = None
+        # Bytes the actor transforms were parsed from, so a later save can reuse them.
+        self._actor_transforms_source: Optional[bytes] = None
 
         # Populate manually if constructor parameter use_connection is False
         self.custom_value_GameModeCustomBytes: Optional['ArkBinaryParser'] = None
@@ -36,10 +68,38 @@ class AsaSave:
         self.save_connection = None
         if use_connection:
             self.save_connection = SaveConnection(save_context=self.save_context, path=path, contents=contents, read_only=read_only)
+            if previous_save is not None:
+                self._attach_previous_save(previous_save, reuse_properties)
             self.initialize()
 
     def __del__(self):
         self.close()
+
+    def _attach_previous_save(self, previous_save: "AsaSave", reuse_properties: bool):
+        # Only one generation is kept: the previous save drops its own predecessor,
+        # so reparsing a series of saves doesn't chain them all in memory.
+        previous_save.release_previous_save()
+        reuse = SaveReuse(previous_save, self.save_context, reuse_properties=reuse_properties)
+        self._reuse_stats = reuse.stats
+        if reuse.enabled:
+            self._reuse = reuse
+            self.save_connection.reuse = reuse
+
+    def release_previous_save(self):
+        """Stop reusing the previous save and drop the reference to it."""
+        # getattr: also runs from __del__ -> close() on a partially constructed save.
+        reuse = getattr(self, "_reuse", None)
+        if reuse is not None:
+            reuse.release()
+            self._reuse = None
+        connection = getattr(self, "save_connection", None)
+        if connection is not None:
+            connection.reuse = None
+
+    @property
+    def reuse_stats(self) -> Optional[ReuseStats]:
+        """What was taken over from `previous_save` (None if none was given)."""
+        return self._reuse_stats
 
     def set_map(self, map: ArkMap):
         self._map = map
@@ -151,9 +211,15 @@ class AsaSave:
         actor_transforms = self.get_custom_value("ActorTransforms")
         ArkSaveLogger.save_log("Actor transforms table retrieved")
         if actor_transforms:
-            at, atp = actor_transforms.read_actor_transforms()
+            result = None
+            if self._reuse is not None:
+                result = self._reuse.read_actor_transforms(actor_transforms)
+            if result is None:
+                result = actor_transforms.read_actor_transforms()
+            at, atp = result
             self.save_context.actor_transforms = at
             self.save_context.actor_transform_positions = atp
+            self._actor_transforms_source = actor_transforms.byte_buffer
         # print(f"Length of actor transforms: {len(self.save_context.actor_transforms)}")
 
     def get_actor_transform(self, uuid: uuid.UUID):
@@ -266,7 +332,11 @@ class AsaSave:
             return self.parsed_objects
         else:
             if self.save_connection is not None:
-                return self.save_connection.get_game_objects(reader_config)
+                objects = self.save_connection.get_game_objects(reader_config)
+                if self._reuse is not None and _is_full_parse(reader_config):
+                    # Everything is parsed now; nothing left to take from the previous save.
+                    self.release_previous_save()
+                return objects
             return {}
     
     def get_all_present_classes(self):
@@ -332,5 +402,6 @@ class AsaSave:
         return None
 
     def close(self):
+        self.release_previous_save()
         if self.save_connection is not None:
             self.save_connection.close()
