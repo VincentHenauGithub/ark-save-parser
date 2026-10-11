@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from typing import Optional
 from arkparse.parsing import ArkPropertyContainer
 from arkparse.parsing.ark_binary_parser import ArkBinaryParser
 from arkparse.logging import ArkSaveLogger
@@ -87,12 +88,15 @@ class ObjectOwner:
         }
     
     @staticmethod
-    def from_profile(profile: ArkPlayer, tribe: ArkTribe):
+    def from_profile(profile: Optional[ArkPlayer], tribe: ArkTribe):
+        """Owner for `tribe`, placed by `profile` (None for a tribe-only owner,
+        e.g. a tribe without a player profile in the save)."""
         obj = ObjectOwner()
-        obj.id_ = profile.id_
+        if profile is not None:
+            obj.id_ = profile.id_
+            obj.player_name = profile.name
+            obj.original_placer_id = profile.id_
         obj.tribe_name = tribe.name
-        obj.player_name = profile.name
-        obj.original_placer_id = profile.id_
         obj.tribe_id = tribe.tribe_id
 
         return obj

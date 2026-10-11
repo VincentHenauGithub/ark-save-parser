@@ -46,18 +46,41 @@ class StructureWithInventory(Structure):
         return self.item_count == 0
 
     def set_item_quantity(self, quantity: int):
-        if self.item_count != None:
-            self.binary.replace_u32(self.object.find_property("CurrentItemCount"), quantity)
-            self.item_count = quantity
-            self.update_binary()
+        if self.item_count is None:
+            return
+        current = self.object.find_property("CurrentItemCount")
+        if current is None:
+            self.__insert_item_count(quantity)
+        else:
+            self.binary.replace_u32(current, quantity)
+        self.item_count = quantity
+        self.update_binary()
+
+    def __insert_item_count(self, quantity: int):
+        """Give an empty structure its CurrentItemCount.
+
+        ARK leaves the property out while the count is at its default of 0. In
+        every structure that does carry it, it sits directly before MaxItemCount.
+        """
+        for name in ("CurrentItemCount", "IntProperty"):
+            if self.save.save_context.get_name_id(name) is None:
+                self.save.add_name_to_name_table(name)
+
+        anchor = self.object.find_property("MaxItemCount")
+        if anchor is None:
+            raise ValueError(
+                f"{self.object.blueprint} ({self.object.uuid}) has no MaxItemCount property "
+                "to place CurrentItemCount before")
+        self.binary.insert_int_property(anchor.name_position, "CurrentItemCount", quantity)
+        self.update_object()
 
     def add_item(self, item: UUID):
         if self.item_count == self.max_item_count:
             return False
-        
-        if self.item_count == 0:
-            raise ValueError("Currently, adding stuff to empty inventories is not supported!")
-            
+
+        if self.inventory is None:
+            raise ValueError(f"{self.object.blueprint} ({self.object.uuid}) has no inventory")
+
         self.set_item_quantity(self.item_count + 1)
         self.inventory.add_item(item)
         self.update_binary()
@@ -78,9 +101,12 @@ class StructureWithInventory(Structure):
         self.save.remove_obj_from_db(item)
 
     def remove_from_save(self, save: AsaSave):
-        for key, _ in self.inventory.items.items():
-            save.remove_obj_from_db(key)
-        save.remove_obj_from_db(self.inventory.object.uuid)
+        inventory = self.inventory
+        if inventory is not None and inventory.object is not None:
+            # item_classes holds exactly the items present in the save.
+            for key in list(inventory.item_classes):
+                save.remove_obj_from_db(key)
+            save.remove_obj_from_db(inventory.object.uuid)
         super().remove_from_save(save)
 
     def clear_items(self):

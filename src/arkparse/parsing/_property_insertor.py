@@ -60,6 +60,17 @@ class PropertyInsertor(BaseValueValidator):
             self.insert_uint32(prop_position)
         self.insert_byte(value)
 
+    def insert_int_property(self, binary_position: int, name: str, value: int):
+        """Insert a top-level IntProperty, laid out as the game writes them
+        (name, type, 0, data size 4, 0, value)."""
+        self.position = binary_position
+        self.insert_name(name)
+        self.insert_name("IntProperty")
+        self.insert_uint32(0)
+        self.insert_uint32(4)
+        self.insert_byte(0)
+        self.insert_bytes(value.to_bytes(4, byteorder="little", signed=True))
+
         
     def insert_array(self, array_name: str, property_type: str, item_bytes: List[bytes], nr_of_items: int, type_int: int, position: int = None):
         if self.save_context is None:

@@ -383,6 +383,8 @@ class SaveConnection:
 
         if obj_uuid in self.parsed_objects:
             self.parsed_objects.pop(obj_uuid)
+        # is_in_db trusts this cache too.
+        self._class_cache.pop(obj_uuid, None)
 
     def add_actor_transform(self, uuid: uuid.UUID, binary_data: bytes, no_store: bool = False):
         actor_transforms = self.get_custom_value("ActorTransforms")
@@ -412,7 +414,8 @@ class SaveConnection:
                 conn.execute(query, (actor_transforms.byte_buffer,))
                 conn.commit()
 
-    def modify_actor_transform(self, uuid: uuid.UUID, binary_data: bytes):
+    def modify_actor_transform(self, uuid: uuid.UUID, binary_data: bytes) -> bool:
+        """Overwrite the stored transform of `uuid`; returns whether it was found."""
         actor_transforms = self.get_custom_value("ActorTransforms")
 
         if actor_transforms:
@@ -424,13 +427,15 @@ class SaveConnection:
                 ArkSaveLogger.warning_log(f"Multiple actor transforms found for {uuid}, modifying the first one.")
             if len(positions) == 0:
                 ArkSaveLogger.error_log(f"No actor transform found for {uuid}, cannot modify.")
-                return
+                return False
             actor_transforms.set_position(positions[0])
             actor_transforms.replace_bytes(byte_sequence + binary_data)
 
             query = "UPDATE custom SET value = ? WHERE key = 'ActorTransforms'"
             with self.connection as conn:
                 conn.execute(query, (actor_transforms.byte_buffer,))
+            return True
+        return False
 
     def store_db(self, path: Path):
         path.parent.mkdir(parents=True, exist_ok=True)

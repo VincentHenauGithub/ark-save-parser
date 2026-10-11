@@ -13,6 +13,9 @@ from arkparse.object_model.ark_game_object import ArkGameObject
 from .save_connection import SaveConnection
 from .save_context import SaveContext
 from .save_reuse import SaveReuse, ReuseStats
+from arkparse.parsing.struct.actor_transform import ActorTransform
+
+_ACTOR_TRANSFORM_SIZE = 7 * 8
 
 
 def _is_full_parse(config: GameObjectReaderConfiguration) -> bool:
@@ -269,7 +272,11 @@ class AsaSave:
             self.save_connection.replace_value_in_custom_tables(search, replace)
 
     def get_obj_uuids(self) -> Collection[uuid.UUID]:
-        return self.get_obj_uuids()
+        if self.game_obj_binaries is not None:
+            return list(self.game_obj_binaries.keys())
+        if self.save_connection is not None:
+            return self.save_connection.get_obj_uuids()
+        return []
     
     def print_tables_and_sizes(self):
         if self.save_connection is not None:
@@ -310,8 +317,34 @@ class AsaSave:
             self.save_connection.add_actor_transforms(new_actor_transforms)
 
     def modify_actor_transform(self, uuid: uuid.UUID, binary_data: bytes):
+        if self.save_connection is not None and self.save_connection.modify_actor_transform(uuid, binary_data):
+            self._update_actor_transform_in_memory(uuid, binary_data)
+
+    def _update_actor_transform_in_memory(self, obj_uuid: uuid.UUID, binary_data: bytes):
+        """Make a transform written to the database visible without rereading
+        every transform: in the save context and on parsed objects."""
+        transform = ActorTransform(ArkBinaryParser(binary_data, self.save_context))
+        self.save_context.actor_transforms[obj_uuid] = transform
+        caches = [self.parsed_objects]
         if self.save_connection is not None:
-            self.save_connection.modify_actor_transform(uuid, binary_data)
+            caches.append(self.save_connection.parsed_objects)
+        for cache in caches:
+            obj = cache.get(obj_uuid)
+            if obj is not None:
+                obj.location = transform
+
+        # A later save reusing this one compares its records against these bytes,
+        # so they must keep matching the transforms in memory.
+        source = self._actor_transforms_source
+        position = self.save_context.actor_transform_positions.get(obj_uuid)
+        if source is None or position is None:
+            return
+        if len(binary_data) != _ACTOR_TRANSFORM_SIZE:
+            self._actor_transforms_source = None
+            return
+        if not isinstance(source, bytearray):
+            source = self._actor_transforms_source = bytearray(source)
+        source[position + 16:position + 16 + _ACTOR_TRANSFORM_SIZE] = binary_data
 
     def store_db(self, path: Path):
         if self.save_connection is not None:

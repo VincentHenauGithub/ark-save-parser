@@ -1,3 +1,4 @@
+import copy
 from typing import Dict, List
 from uuid import UUID, uuid4
 from pathlib import Path
@@ -102,11 +103,23 @@ class Base:
         offset_z = new_location.z - self.location.z
 
         for _, structure in self.structures.items():
-            structure.location.update(structure.location.x + offset_x, structure.location.y + offset_y, structure.location.z + offset_z)
+            if structure.location is None:
+                continue
+            # A new transform: the old one is shared with the save context (and,
+            # after a reparse, possibly with the previous save).
+            moved = copy.copy(structure.location)
+            moved.update(moved.x + offset_x, moved.y + offset_y, moved.z + offset_z)
+            structure.location = moved
 
         if save is not None:
             for _, structure in self.structures.items():
-                save.modify_actor_transform(structure.object.uuid, structure.location.to_bytes())
+                if structure.location is not None:
+                    save.modify_actor_transform(structure.object.uuid, structure.location.to_bytes())
+
+        if self.keystone is not None:
+            self.location = self.keystone.location
+        else:
+            self.__determine_location()
 
     def set_owner(self, new_owner: ObjectOwner):
         for uuid, structure in self.structures.items():
