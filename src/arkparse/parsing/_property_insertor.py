@@ -71,6 +71,24 @@ class PropertyInsertor(BaseValueValidator):
         self.insert_byte(0)
         self.insert_bytes(value.to_bytes(4, byteorder="little", signed=True))
 
+    def insert_string_property(self, binary_position: int, name: str, value: str):
+        """Insert a top-level StrProperty, laid out as the game writes them
+        (name, type, 0, data size, 0, FString)."""
+        if value.isascii():
+            data = value.encode("ascii") + b"\x00"
+            length = len(data)
+        else:
+            # Non-ASCII strings are UTF-16, with the length negated.
+            data = value.encode("utf-16-le") + b"\x00\x00"
+            length = -(len(data) // 2)
+        self.position = binary_position
+        self.insert_name(name)
+        self.insert_name("StrProperty")
+        self.insert_uint32(0)
+        self.insert_uint32(4 + len(data))
+        self.insert_byte(0)
+        self.insert_bytes(length.to_bytes(4, byteorder="little", signed=True) + data)
+
         
     def insert_array(self, array_name: str, property_type: str, item_bytes: List[bytes], nr_of_items: int, type_int: int, position: int = None):
         if self.save_context is None:

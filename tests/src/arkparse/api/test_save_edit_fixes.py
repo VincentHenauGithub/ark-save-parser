@@ -1,6 +1,7 @@
 """Regression tests for editing paths that left the save, or the parsed view of
 it, inconsistent: moving dinos and bases, filling empty structures, removing
-structures, tribe-only owners and listing object uuids.
+structures, tribe-only owners, listing object uuids, naming tames, forced
+blueprints and item counts.
 
 Every test that writes opens its own copy of the save and, where it matters,
 stores it and reads it back to check what actually ended up in the file.
@@ -12,10 +13,11 @@ import pytest
 
 from arkparse import AsaSave
 from arkparse.api.dino_api import DinoApi
+from arkparse.api.equipment_api import EquipmentApi
 from arkparse.api.player_api import PlayerApi
 from arkparse.api.structure_api import StructureApi
 from arkparse.classes import Classes
-from arkparse.enums import ArkMap
+from arkparse.enums import ArkEquipmentStat, ArkMap
 from arkparse.object_model.bases.base import Base
 from arkparse.object_model.misc.inventory import Inventory
 from arkparse.object_model.misc.item_factory import ItemFactory
@@ -166,4 +168,82 @@ def test_remove_at_location_removes_inventories_and_items():
         assert not save.is_in_db(key)
         for leftover in contents.get(key, []):
             assert not save.is_in_db(leftover), f"{leftover} of removed structure {key} is still in the save"
+    save.close()
+
+
+@pytest.mark.parametrize("force_bp", [True, False])
+def test_generate_equipment_honours_force_bp(force_bp):
+    save = AsaSave(SMALL_SAVE)
+    equipment_api = EquipmentApi(save)
+    for _ in range(5):
+        item = equipment_api.generate_equipment(EquipmentApi.Classes.ARMOR, Classes.equipment.armor.flak.helmet,
+                                                ArkEquipmentStat.ARMOR, 50, 100, force_bp=force_bp)
+        assert item.is_bp == force_bp
+    save.close()
+
+
+def _unnamed_and_named_tames(save: AsaSave):
+    tamed = list(DinoApi(save).get_all_tamed().values())
+    unnamed = next(d for d in tamed if not d.object.has_property("TamedName"))
+    named = next(d for d in tamed if d.object.has_property("TamedName"))
+    return unnamed, named
+
+
+@pytest.mark.parametrize("name", ["Rex Prime", "Ñandú über Zürich"])
+def test_set_name_on_tames(name, temp_file_folder: Path):
+    """Unnamed tames get a TamedName; named ones have theirs rewritten, also
+    when the length changes or the name needs UTF-16."""
+    save = AsaSave(LARGE_SAVE)
+    unnamed, named = _unnamed_and_named_tames(save)
+    other_props = {d.object.uuid: [p.name for p in d.object.properties if p.name != "TamedName"]
+                   for d in (unnamed, named)}
+
+    for dino in (unnamed, named):
+        dino.set_name(name)
+        assert dino.tamed_name == name
+
+    reopened = _reopen(save, temp_file_folder, f"named_{abs(hash(name))}")
+    for dino in (unnamed, named):
+        obj = reopened.get_game_object_by_id(dino.object.uuid)
+        assert obj.get_property_value("TamedName") == name
+        assert [p.name for p in obj.properties if p.name != "TamedName"] == other_props[dino.object.uuid]
+    reopened.close()
+    save.close()
+
+
+def test_item_count_is_recomputed_from_the_inventory(temp_file_folder: Path):
+    """A drifted (here: negative) CurrentItemCount is set from the inventory's
+    contents when items are added or removed, not adjusted by one."""
+    save = AsaSave(LARGE_SAVE)
+    anvils = GameObjectReaderConfiguration(
+        blueprint_name_filter=lambda n: n is not None and "AnvilBench" in n)
+    structure: StructureWithInventory = next(
+        s for s in StructureApi(save).get_all(anvils, bypass_inventory=False).values()
+        if isinstance(s, StructureWithInventory) and s.item_count < 0)
+    visible = structure.count_items()
+    assert visible >= 0
+
+    item = ItemFactory.generate(save, AMMO, owner_inventory_uuid=structure.inventory.object.uuid)
+    assert structure.add_item(item.object.uuid)
+    assert structure.item_count == visible + 1
+
+    reopened = _reopen(save, temp_file_folder, "recounted")
+    reread = StructureWithInventory(structure.object.uuid, reopened)
+    assert reread.object.get_property_value("CurrentItemCount") == visible + 1
+    assert reread.count_items() == visible + 1
+
+    reread.remove_item(item.object.uuid)
+    assert reread.item_count == visible
+    assert not reopened.is_in_db(item.object.uuid)
+    reopened.close()
+    save.close()
+
+
+def test_count_items_matches_consistent_stored_counts():
+    save = AsaSave(SMALL_SAVE)
+    structures = [s for s in StructureApi(save).get_all(bypass_inventory=False).values()
+                  if isinstance(s, StructureWithInventory) and s.inventory is not None]
+    matching = sum(1 for s in structures if s.count_items() == s.item_count)
+    # The stored counter drifts in a few structures; the definition must fit the rest.
+    assert matching >= 0.9 * len(structures)
     save.close()

@@ -165,11 +165,29 @@ class TamedDino(Dino):
         self.update_binary()
 
     def set_name(self, name: str):
-        if self.tamed_name is not None:
-            self.binary.replace_string(self.object.find_property("TamedName"), name)
-            self.tamed_name = name
-            self.update_binary()
-            self.update_object()
+        # A tame that was never named has no TamedName property at all (ARK
+        # leaves out the empty default), so it is rewritten rather than replaced:
+        # in place if present, otherwise directly before TamedTimeStamp, where
+        # named tames carry it.
+        current = next((p for p in self.object.properties if p.name == "TamedName"), None)
+        if current is not None:
+            position = current.name_position
+            self.binary.set_position(position)
+            self.binary.snip_bytes(len(current.bytes))
+        else:
+            anchor = next((p for anchor_name in ("TamedTimeStamp", "bServerInitializedDino", "bIsFemale")
+                           for p in self.object.properties if p.name == anchor_name), None)
+            if anchor is None:
+                raise ValueError(f"Dino {self.object.uuid} has no property to place TamedName before")
+            position = anchor.name_position
+            for table_name in ("TamedName", "StrProperty"):
+                if self.save.save_context.get_name_id(table_name) is None:
+                    self.save.add_name_to_name_table(table_name)
+
+        self.binary.insert_string_property(position, "TamedName", name)
+        self.tamed_name = name
+        self.update_binary()
+        self.update_object()
 
     def add_item(self, item: UUID):        
         if self.inventory is None:
