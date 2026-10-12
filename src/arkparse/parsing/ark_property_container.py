@@ -221,7 +221,10 @@ class ArkPropertyContainer:
     def property_names(self) -> set[str]:
         props = set()
         for prop in self.properties:
-            props.add(prop.name)
+            # Map entries are named by their key, which isn't always a string
+            # (object references, ints, structs) and isn't a property name.
+            if isinstance(prop.name, str):
+                props.add(prop.name)
 
             if isinstance(prop.value, ArkPropertyContainer):
                 props.update(prop.value.property_names)
