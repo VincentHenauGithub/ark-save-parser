@@ -13,6 +13,7 @@ from arkparse.logging import ArkSaveLogger
 from arkparse.logging.ark_save_logger import mark_as_worker_thread
 from arkparse.object_model.ark_game_object import ArkGameObject
 from arkparse.parsing import ArkBinaryParser, GameObjectReaderConfiguration
+from arkparse.parsing._legacy_parsing.ark_binary_parser import ArkBinaryParser as LegacyArkBinaryParser
 from arkparse.parsing.property_reuse import PropertyReuse
 from arkparse.saves.header_location import HeaderLocation
 from arkparse.saves.save_context import SaveContext
@@ -86,11 +87,18 @@ def _cache_satisfies(cached_obj, requested_selected: Optional[frozenset]) -> boo
     return requested_selected.issubset(cached_selected)
 
 
+def object_parser(binary: bytes, save_context: SaveContext) -> ArkBinaryParser:
+    """A parser for a game object binary of this save, in the save's object format."""
+    if save_context.uses_legacy_object_format():
+        return LegacyArkBinaryParser(binary, save_context)
+    return ArkBinaryParser(binary, save_context)
+
+
 def _parse_single_object(obj_uuid: UUID, class_name: str, binary_data: bytes, save_context: SaveContext,
                          selected_property_names: Optional[Collection[str]] = None,
                          property_reuse: Optional[PropertyReuse] = None) -> Optional[ArkGameObject]:
     """Parse a single game object. Thread-safe for use in parallel parsing."""
-    byte_buffer = ArkBinaryParser(binary_data, save_context)
+    byte_buffer = object_parser(binary_data, save_context)
     return SaveConnection.parse_as_predefined_object(obj_uuid, class_name, byte_buffer,
                                                      selected_property_names=selected_property_names,
                                                      property_reuse=property_reuse)
@@ -201,9 +209,12 @@ class SaveConnection:
             self.save_context.unknown_value = header_data.read_uint32()
             ArkSaveLogger.save_log(f"Unknown value: {self.save_context.unknown_value}")
 
+        # The map name is the first entry of the location list (after its count).
+        # Its offset depends on the header version, so it isn't hard-coded.
+        map_name_position = header_data.get_position() + 4
         self.save_context.sections = SaveConnection.read_locations(header_data)
 
-        header_data.set_position(30)
+        header_data.set_position(map_name_position)
         self.save_context.map_name = header_data.read_string()
 
         # check_uint64(header_data, 0)
@@ -237,7 +248,7 @@ class SaveConnection:
         for key_bytes, value_bytes in rows:
             obj_uuid = _fast_uuid_from_bytes(key_bytes)
             try:
-                reader = ArkBinaryParser(value_bytes, self.save_context)
+                reader = object_parser(value_bytes, self.save_context)
                 class_name, *_ = ArkGameObject.read_name(obj_uuid, reader)
                 self._class_cache[obj_uuid] = class_name
             except Exception:
@@ -247,7 +258,7 @@ class SaveConnection:
         if obj_uuid in self._class_cache:
             return self._class_cache[obj_uuid]
         bin = self.get_game_obj_binary(obj_uuid)
-        reader = ArkBinaryParser(bin, self.save_context)
+        reader = object_parser(bin, self.save_context)
         class_name, *_ = ArkGameObject.read_name(obj_uuid, reader)
         self._class_cache[obj_uuid] = class_name
         return class_name
@@ -293,7 +304,7 @@ class SaveConnection:
         cursor = self.connection.cursor()
         cursor.execute(query)
         for row in cursor:
-            reader = ArkBinaryParser(row[1], self.save_context)
+            reader = object_parser(row[1], self.save_context)
             result = reader.find_byte_sequence(value, adjust_offset=0)
 
             for r in result:
@@ -462,7 +473,7 @@ class SaveConnection:
         with self.connection as conn:
             cursor = conn.execute(query)
             for row in cursor:
-                byte_buffer = ArkBinaryParser(row[0], self.save_context)
+                byte_buffer = object_parser(row[0], self.save_context)
                 # String-name-aware read: some objects store their class as an
                 # inline string instead of a name-table id, which a raw
                 # read_name() can't resolve (raises when generate_unknown is off).
@@ -495,7 +506,7 @@ class SaveConnection:
         binary = self.get_game_obj_binary(obj_uuid)
         if binary is None:
             return None
-        return ArkBinaryParser(binary, self.save_context)
+        return object_parser(binary, self.save_context)
 
     def is_in_db(self, obj_uuid: uuid.UUID) -> bool:
         # Check caches first to avoid SQLite lock contention
@@ -533,7 +544,7 @@ class SaveConnection:
                 reuse.stats.changed_objects += 1
                 property_reuse = reuse.property_reuse(old, bin)
 
-        reader = ArkBinaryParser(bin, self.save_context)
+        reader = object_parser(bin, self.save_context)
 
         class_name, *_ = ArkGameObject.read_name(obj_uuid, reader)
 
@@ -630,7 +641,7 @@ class SaveConnection:
                     if old is not None and reader_config.blueprint_name_filter is not None:
                         # Reading the class is cheaper than fingerprinting the binary,
                         # and a blueprint filter usually rejects most objects.
-                        class_name, *_ = ArkGameObject.read_name(obj_uuid, ArkBinaryParser(binary_data, self.save_context))
+                        class_name, *_ = ArkGameObject.read_name(obj_uuid, object_parser(binary_data, self.save_context))
                         if not self._admit_class(class_name, reader_config):
                             continue
                     if (old is not None and _cache_satisfies(old, selected_property_names)
@@ -643,7 +654,7 @@ class SaveConnection:
                         continue
 
                 if class_name is None:
-                    byte_buffer = ArkBinaryParser(binary_data, self.save_context)
+                    byte_buffer = object_parser(binary_data, self.save_context)
                     class_name, *_ = ArkGameObject.read_name(obj_uuid, byte_buffer)
                     if not self._admit_class(class_name, reader_config):
                         continue
@@ -704,7 +715,7 @@ class SaveConnection:
             else:
                 # Sequential parsing (GIL enabled)
                 for obj_uuid, class_name, binary_data, property_reuse in items_to_parse:
-                    byte_buffer = ArkBinaryParser(binary_data, self.save_context)
+                    byte_buffer = object_parser(binary_data, self.save_context)
                     ark_game_object = self.parse_as_predefined_object(obj_uuid, class_name, byte_buffer,
                                                                       selected_property_names=selected_property_names,
                                                                       property_reuse=property_reuse)

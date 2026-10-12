@@ -10,7 +10,7 @@ from arkparse.parsing.ark_binary_parser import ArkBinaryParser
 from arkparse.object_model.misc.__parsed_object_base import ParsedObjectBase
 from arkparse.enums import ArkMap
 from arkparse.object_model.ark_game_object import ArkGameObject
-from .save_connection import SaveConnection
+from .save_connection import SaveConnection, object_parser
 from .save_context import SaveContext
 from .save_reuse import SaveReuse, ReuseStats
 from arkparse.parsing.struct.actor_transform import ActorTransform
@@ -171,12 +171,14 @@ class AsaSave:
         current_time = 0
         current_day = 0
 
-        for _, obj in objs.items():
-            day_id = obj.get_property_value("theDayNumberToMakeSerilizationWork", None)
-            if day_id is not None:
-                current_day = day_id
-                current_time = obj.get_property_value("CurrentTime", 0)
-                break
+        # Prefer the day cycle that carries a day number. The number is left out of
+        # the save while it is still 0 (the first day), so a day cycle with only a
+        # time of day still counts.
+        day_cycles = [obj for obj in objs.values() if obj.get_property_value("CurrentTime", None) is not None]
+        day_cycles.sort(key=lambda obj: obj.get_property_value("theDayNumberToMakeSerilizationWork", None) is None)
+        if day_cycles:
+            current_time = day_cycles[0].get_property_value("CurrentTime")
+            current_day = day_cycles[0].get_property_value("theDayNumberToMakeSerilizationWork", 0)
 
         self.save_context.current_time = current_time
         self.save_context.current_day = current_day
@@ -254,7 +256,7 @@ class AsaSave:
 
     def get_parser_for_game_object(self, obj_uuid: uuid.UUID) -> Optional[ArkBinaryParser]:
         if self.game_obj_binaries is not None and obj_uuid in self.game_obj_binaries:
-            return ArkBinaryParser(self.game_obj_binaries[obj_uuid], self.save_context)
+            return object_parser(self.game_obj_binaries[obj_uuid], self.save_context)
         if self.save_connection is not None:
             return self.save_connection.get_parser_for_game_object(obj_uuid)
         return None
@@ -403,7 +405,7 @@ class AsaSave:
                 return cached_obj
         if self.game_obj_binaries is not None and obj_uuid in self.game_obj_binaries:
             bin = self.game_obj_binaries[obj_uuid]
-            reader = ArkBinaryParser(bin, self.save_context)
+            reader = object_parser(bin, self.save_context)
             obj = SaveConnection.parse_as_predefined_object(
                 obj_uuid,
                 reader.read_name(),

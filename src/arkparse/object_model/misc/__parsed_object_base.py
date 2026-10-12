@@ -60,6 +60,12 @@ class ParsedObjectBase:
 
     @staticmethod
     def _generate(save: "AsaSave", template_path: str):
+        if save.save_context.uses_legacy_object_format():
+            # The templates were taken from a post-UE5.5 save; their property
+            # format can't be read back from an older save.
+            raise NotImplementedError(
+                f"Generating objects from templates needs a save of version 14 or newer "
+                f"(this save is version {save.save_context.save_version})")
         package = 'arkparse.assets'
         path = files(package) / template_path
         name_path = files(package) / (template_path + "_n.json")

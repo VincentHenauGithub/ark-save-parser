@@ -118,7 +118,11 @@ class ArkGameObject(ArkPropertyContainer):
                         return
 
                     self.section = binary_reader.read_part()
-                    self.unknown = binary_reader.read_short()
+                    if self.parser_type is LegacyArkProperty and not from_custom_bytes:
+                        # Game objects of pre-UE5.5 saves (version < 14) have a single byte here.
+                        self.unknown = binary_reader.read_byte()
+                    else:
+                        self.unknown = binary_reader.read_short()
 
                     ArkSaveLogger.parser_log(f"Section: {self.section}, Unknown: {self.unknown}")
                     
