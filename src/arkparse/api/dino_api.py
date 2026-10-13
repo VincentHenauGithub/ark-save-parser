@@ -890,3 +890,77 @@ class DinoApi:
                 return dino
 
         raise ValueError("No dino object found in the provided files. Please ensure the directory contains valid dino files.")
+
+    def cryopod_dino(self, dino: TamedDino, inventory: Inventory = None, remove_from_world: bool = True,
+                     discard_inventory: bool = False) -> Cryopod:
+        """Put a dino from the world into a new cryopod, optionally straight into
+        `inventory`; see `Cryopod.from_dino`."""
+        cryopod = Cryopod.from_dino(dino, inventory, remove_from_world=remove_from_world,
+                                    discard_inventory=discard_inventory)
+        if remove_from_world:
+            self.parsed_dinos.pop(dino.uuid, None)
+        self._collect_parsed_cryopod(cryopod, cryopod.uuid, {}, include_babies=True)
+        return cryopod
+
+    def export_as_cryopod(self, dino: TamedDino, path: Path, discard_inventory: bool = False):
+        """Store `dino` as a cryopod in `path`, to be read back with `import_cryopod`.
+
+        A dino already in a cryopod is exported with it; a dino in the world is
+        packed into a cryopod for the export and stays in the world. Its inventory
+        can't come along, so a dino carrying items is refused unless
+        `discard_inventory` is set.
+        """
+        if dino.cryopod is not None:
+            dino.cryopod.store_binary(path)
+            return
+        cryopod = Cryopod.from_dino(dino, remove_from_world=False, discard_inventory=discard_inventory)
+        try:
+            cryopod.store_binary(path)
+        finally:
+            self.save.remove_obj_from_db(cryopod.uuid)
+
+    def import_cryopod(self, path: Path, inventory: Inventory = None, new_dino_id: bool = True) -> Cryopod:
+        """Import a cryopod stored with `export_as_cryopod` (or `Cryopod.store_binary`).
+
+        `path` is the exported .bin file or a directory holding exactly one. The
+        cryopod gets a new UUID and item id, and -- like a dino brought in with
+        `import_dino`, unless `new_dino_id` is False -- its dino a new identity
+        (`Cryopod.reidentify_dino`), so importing it twice doesn't give two dinos
+        one. With `inventory` it is placed in it.
+        """
+        path = Path(path)
+        files = [ImportFile(str(path))] if path.is_file() else \
+            [f for f in self.__get_all_files_from_dir_recursive(path) if f.type == "cryo"]
+        if len(files) != 1:
+            raise ValueError(f"Expected one exported cryopod in {path}, found {len(files)}")
+        file = files[0]
+
+        new_uuid = uuid4()
+        parser = ArkBinaryParser(file.bytes, self.save.save_context)
+        parser.byte_buffer = parser.byte_buffer.replace(file.uuid.bytes, new_uuid.bytes)
+        parser.replace_name_ids(file.names, self.save)
+        self.save.add_obj_to_db(new_uuid, parser.byte_buffer)
+        InventoryItem(new_uuid, self.save).reidentify(new_uuid)
+
+        if inventory is not None:
+            inventory.add_item(new_uuid)
+        cryopod = Cryopod(new_uuid, self.save)
+        if new_dino_id:
+            cryopod.reidentify_dino()
+        self._collect_parsed_cryopod(cryopod, cryopod.uuid, {}, include_babies=True)
+        return cryopod
+
+    def import_dino_as_cryopod(self, path: Path, inventory: Inventory = None, discard_inventory: bool = False) -> Cryopod:
+        """Import a dino exported from the world (`TamedDino.store_binary`) directly
+        into a new cryopod, optionally placed in `inventory`.
+
+        A cryopod can't hold the dino's inventory, so an export that includes items
+        is refused unless `discard_inventory` is set.
+        """
+        if not discard_inventory and any(f.type == "itm" for f in self.__get_all_files_from_dir_recursive(path)):
+            raise ValueError(f"The dino exported in {path} carries items, which a cryopod cannot hold; "
+                             "pass discard_inventory=True to import it without them")
+        dino = self.import_dino(path)
+        if not isinstance(dino, TamedDino):
+            dino = TamedDino(dino.uuid, save=self.save)
+        return self.cryopod_dino(dino, inventory, remove_from_world=True, discard_inventory=True)

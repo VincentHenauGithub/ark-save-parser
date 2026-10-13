@@ -50,7 +50,7 @@ COMPRESSED_BYTES_NAME_CONSTANTS = {
         25: "DinoID2",
         31: "UploadedFromServerName",
         32: "TamedOnServerName",
-        34: "UnknownProperty", # !!!
+        34: "MyCharacterStatusComponent",
         36: "TargetingTeam",
         38: "bReplicateGlobalStatusValues",
         39: "bAllowLevelUps",
@@ -59,7 +59,7 @@ COMPRESSED_BYTES_NAME_CONSTANTS = {
         42: "CurrentStatusValues",
         44: "ArrayProperty",
         55: "bIsFemale",
-        56: "UnknowColor1", # !!!
+        56: "Unused",
     }
 
 class ArkBinaryParser(PropertyParser, PropertyReplacer):
@@ -294,6 +294,44 @@ class ArkBinaryParser(PropertyParser, PropertyReplacer):
         parser.position = 0
 
         return parser
+
+    @staticmethod
+    def _wildcard_compress(input_buffer: bytes) -> bytes:
+        """
+        Inverse of `_wildcard_decompress`: runs of zeros become one padding
+        byte, and bytes that would read as a control code are escaped.
+        """
+        output = bytearray()
+        pos = 0
+        size = len(input_buffer)
+        while pos < size:
+            byte = input_buffer[pos]
+            if byte == 0:
+                run = 1
+                while run < 14 and pos + run < size and input_buffer[pos + run] == 0:
+                    run += 1
+                if run >= 2:
+                    output.append(0xF0 | run)
+                    pos += run
+                    continue
+            elif byte >= 0xF0:
+                output.append(0xF0)
+            output.append(byte)
+            pos += 1
+        return bytes(output)
+
+    @staticmethod
+    def to_deflated_data(data: bytes, names_offset: int) -> bytes:
+        """
+        Inverse of `from_deflated_data`: pack an inflated embedded-data buffer
+        (objects followed by the name table at `names_offset`) the way the game
+        stores it in a cryopod.
+        """
+        compressed = ArkBinaryParser._wildcard_compress(data)
+        header = (0x0407).to_bytes(4, "little") \
+            + len(compressed).to_bytes(4, "little") \
+            + names_offset.to_bytes(4, "little")
+        return header + zlib.compress(compressed)
     
     def read_value_type_by_name(self):
         position = self.get_position()

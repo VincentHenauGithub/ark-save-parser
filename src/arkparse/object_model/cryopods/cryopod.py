@@ -1,9 +1,13 @@
+import json
+import os
+from pathlib import Path
 from uuid import UUID
 from enum import Enum
-from typing import List, Optional
+from typing import List, Optional, TYPE_CHECKING
 
 from arkparse import AsaSave
 from arkparse.object_model.ark_game_object import ArkGameObject
+from arkparse.object_model.misc.__parsed_object_base import ParsedObjectBase
 from arkparse.object_model.equipment.saddle import Saddle
 from arkparse.object_model.dinos.tamed_dino import TamedDino
 from arkparse.parsing import ArkBinaryParser
@@ -14,6 +18,10 @@ from arkparse.logging import ArkSaveLogger
 # legacy classes 
 from arkparse.parsing._legacy_parsing.ark_binary_parser import ArkBinaryParser as LegacyArkBinaryParser
 from arkparse.parsing._legacy_parsing.ark_property import ArkProperty as LegacyArkProperty
+
+if TYPE_CHECKING:
+    from arkparse.object_model.dinos.dino_id import DinoId
+    from arkparse.object_model.misc.inventory import Inventory
 
 class EmbeddedCryopodData:
     class Item:
@@ -78,7 +86,9 @@ class EmbeddedCryopodData:
 
                     if is_legacy:
                         ArkSaveLogger.parser_log("Parsed legacy cryopod data")
-                        
+
+                    # What the objects' property positions refer to, for set_dino_id.
+                    self.inflated_data = None if is_legacy else parser.byte_buffer
                     return objects[0], objects[1]
 
                 return None, None
@@ -185,6 +195,7 @@ class Cryopod(InventoryItem):
         if dino_obj is not None and status_obj is not None:
             self.dino = TamedDino.from_object(dino_obj, status_obj, self)
             self.dino.save = self.save
+            self.dino.is_cryopodded = True
             self.dino._location.in_cryopod = True
 
         # Parse saddle if any.
@@ -247,5 +258,119 @@ class Cryopod(InventoryItem):
         cryo._parse()
 
         return cryo
+
+    VANILLA_BLUEPRINT = "/Game/Extinction/CoreBlueprints/Weapons/PrimalItem_WeaponEmptyCryopod.PrimalItem_WeaponEmptyCryopod_C"
+
+    @staticmethod
+    def from_dino(dino: TamedDino, inventory: Optional["Inventory"] = None, remove_from_world: bool = True,
+                  discard_inventory: bool = False) -> "Cryopod":
+        """Put a dino from the world into a new cryopod, created in the dino's save.
+
+        With `inventory` the cryopod is placed in it; otherwise it belongs to no
+        inventory yet and can be added to one later with
+        `inventory.add_item(cryopod.uuid)`. The dino leaves the world unless
+        `remove_from_world` is False.
+
+        Only the dino and its status component go into the cryopod -- there is no
+        room for its inventory -- so a dino carrying items (a saddle included) is
+        refused unless `discard_inventory` is set, which deletes them with it.
+        """
+        from arkparse.object_model.cryopods import embedded_writer as writer
+
+        save = dino.save
+        if dino.cryopod is not None:
+            raise ValueError(f"{dino} is already in a cryopod")
+        if dino.stats is None or dino.stats.object is None:
+            raise ValueError(f"{dino} has no status component to put in the cryopod")
+        items = dino.inventory.items if dino.inventory is not None else {}
+        if items and not discard_inventory:
+            raise ValueError(f"{dino} carries {len(items)} item(s), which a cryopod cannot hold; "
+                             "remove them first or pass discard_inventory=True")
+
+        data = writer.build_cryopod_data(dino)
+
+        uuid, _ = ParsedObjectBase._generate(save, os.path.join("templates", "item", "cryopod_dino"))
+        item = InventoryItem(uuid, save)
+        item.reidentify(uuid, update=False)
+
+        binary = writer.replace_custom_item_data(bytearray(item.binary.byte_buffer),
+                                                 item.object.find_property("CustomItemDatas"),
+                                                 data.to_bytes(writer.save_name_writer(save)))
+        item.binary.byte_buffer = bytes(binary)
+        item.update_object()
+        item.binary.replace_u32(item.object.find_property("AssociatedDinoID1"), dino.id_.id1)
+        item.binary.replace_u32(item.object.find_property("AssociatedDinoID2"), dino.id_.id2)
+        item.binary.replace_float(item.object.find_property("SavedDurability"), 1.0)
+        item.binary.replace_double(item.object.find_property("LastAutoDurabilityDecreaseTime"),
+                                   save.save_context.game_time)
+        item.update_binary()
+
+        if inventory is not None:
+            inventory.add_item(uuid)
+        if remove_from_world:
+            dino.remove_from_save()
+
+        return Cryopod(uuid, save)
+
+    def reidentify_dino(self, dino_id: Optional["DinoId"] = None):
+        """Give the dino in the cryopod a new identity: a new DinoID (random unless
+        `dino_id` is given) and new UUIDs for it and its status component, as
+        `Dino.reidentify` does for a dino in the world."""
+        from uuid import uuid4
+        from arkparse.object_model.cryopods import embedded_writer as writer
+        from arkparse.object_model.dinos.dino_id import DinoId
+
+        datas = self.object.get_array_property_value("CustomItemDatas")
+        if self.is_empty() or len(datas) != 1:
+            raise NotImplementedError("Only vanilla cryopods holding a dino can be reidentified")
+        data = datas[0]
+        embedded = EmbeddedCryopodData(data)
+        dino_obj, _ = embedded.get_dino_obj()
+        if embedded.inflated_data is None:
+            raise NotImplementedError("Cryopods from before the UE5.5 update can't be reidentified")
+
+        dino_id = dino_id if dino_id is not None else DinoId.generate()
+        inflated = bytearray(embedded.inflated_data)
+        for name, value in (("DinoID1", dino_id.id1), ("DinoID2", dino_id.id2)):
+            prop = dino_obj.find_property(name)
+            inflated[prop.value_position:prop.value_position + 4] = value.to_bytes(4, "little")
+
+        # Both object headers carry the dino's UUID; the status component's own
+        # UUID closes its property block, which ends where the name table starts.
+        names_offset = int.from_bytes(data.byte_arrays[0].data[8:12], "little")
+        status_uuid = bytes(inflated[names_offset - 20:names_offset - 4])
+        inflated = inflated.replace(dino_obj.uuid.bytes, uuid4().bytes).replace(status_uuid, uuid4().bytes)
+
+        data.byte_arrays[0].data = ArkBinaryParser.to_deflated_data(bytes(inflated), names_offset)
+        data.byte_arrays[0].size = len(data.byte_arrays[0].data)
+
+        binary = writer.replace_custom_item_data(bytearray(self.binary.byte_buffer),
+                                                 self.object.find_property("CustomItemDatas"),
+                                                 data.to_bytes(writer.save_name_writer(self.save)))
+        self.binary.byte_buffer = bytes(binary)
+        self.update_object()
+        self.binary.replace_u32(self.object.find_property("AssociatedDinoID1"), dino_id.id1)
+        self.binary.replace_u32(self.object.find_property("AssociatedDinoID2"), dino_id.id2)
+        self.update_binary()
+        self.update_object()
+        self._parse()
+
+    def store_binary(self, path: Path, name: str = None, prefix: str = "cryo_", no_suffix: bool = False):
+        """Export the cryopod, dino included, for `DinoApi.import_cryopod`.
+
+        The names are located while parsing rather than by scanning the bytes for
+        name ids (as other exports do), which could also match inside the packed dino.
+        """
+        from arkparse.object_model.cryopods.embedded_writer import parse_with_name_positions
+
+        binary = self.binary.byte_buffer
+        _, positions = parse_with_name_positions(binary, self.uuid, self.blueprint, self.save.save_context)
+        names = {position: self.save.save_context.get_name(int.from_bytes(binary[position:position + 4], "little"))
+                 for position in positions}
+
+        name = name if name is not None else str(self.uuid)
+        path.mkdir(parents=True, exist_ok=True)
+        (path / (f"{prefix}{name}.bin" if not no_suffix else f"{prefix}{name}")).write_bytes(binary)
+        (path / f"{prefix}{name}_n.json").write_text(json.dumps(names, indent=4))
 
 
