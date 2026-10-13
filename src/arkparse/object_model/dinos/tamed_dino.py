@@ -20,6 +20,9 @@ from arkparse.utils.json_utils import DefaultJsonEncoder
 if TYPE_CHECKING:
     from arkparse.object_model.cryopods.cryopod import Cryopod
 
+# Team id cryopod mods give the dinos they hold; not a real tribe.
+PLACEHOLDER_TEAM = 2000000000
+
 class TamedDino(Dino):
     owner: DinoOwner
     inv_uuid: UUID
@@ -112,7 +115,7 @@ class TamedDino(Dino):
     @property
     def ancestor_ids(self) -> set[DinoId]:
         if self.object is None:
-            return []
+            return set()
         ancestors: List[ArkDinoAncestorEntry] = self.object.get_property_value("DinoAncestors", [])
         ancestors_m: List[ArkDinoAncestorEntry] = self.object.get_property_value("DinoAncestorsMale", [])
         ids = set()
@@ -123,6 +126,22 @@ class TamedDino(Dino):
             ids.add(anc.female.id_)
             ids.add(anc.male.id_)
         return ids
+
+    @property
+    def owning_team(self) -> Optional[int]:
+        """The team that owns this dino.
+
+        Cryopod mods store PLACEHOLDER_TEAM as the team of a dino they hold; its
+        owner is then whoever holds the cryopod. None when that can't be found.
+        """
+        team = self.owner.target_team if self.owner is not None else None
+        if team is not None and team != PLACEHOLDER_TEAM:
+            return team
+        if self.cryopod is None or self.cryopod.owner_inv_uuid is None or self.save is None:
+            return None
+        holder = self.save.get_container_of_inventory(self.cryopod.owner_inv_uuid)
+        holder_team = holder.get_property_value("TargetingTeam") if holder is not None else None
+        return holder_team if holder_team != PLACEHOLDER_TEAM else None
     
     def add_experience(self, amount: float):
         self.stats.add_experience(amount)

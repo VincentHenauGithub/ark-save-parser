@@ -25,7 +25,7 @@ from arkparse.logging import ArkSaveLogger
 from arkparse.classes.dinos import Dinos
 from arkparse.object_model.misc.inventory import Inventory
 from arkparse.object_model.misc.inventory_item import InventoryItem
-from arkparse.object_model.dinos.pedigree import Pedigree
+from arkparse.object_model.dinos.pedigree import Pedigree, PedigreeIndex
 from arkparse.logging.ark_save_logger import mark_as_worker_thread
 
 
@@ -471,7 +471,7 @@ class DinoApi:
     
     def get_owned_by_tribe(self, tribe_id: int, include_cryopodded: bool = True) -> Dict[UUID, TamedDino]:
         dinos = self.get_all_tamed(include_cryopodded=include_cryopodded)
-        tribe_dinos = {k: v for k, v in dinos.items() if v.owner is not None and v.owner.target_team == tribe_id}
+        tribe_dinos = {k: v for k, v in dinos.items() if v.owning_team == tribe_id}
 
         return tribe_dinos
     
@@ -738,9 +738,24 @@ class DinoApi:
             if dino.id_ == dino_id:
                 return dino
         return None
+
+    def get_tamed_by_dino_id(self, tamed: Optional[Dict[UUID, TamedDino]] = None) -> Dict[DinoId, TamedDino]:
+        """Tamed dinos (cryopodded included) keyed by their DinoId.
+
+        Use this instead of repeated get_by_id calls: each of those scans every
+        dino object in the save, this scans them once. ``tamed`` reuses an
+        earlier get_all_tamed(include_cryopodded=True) result.
+        """
+        if tamed is None:
+            tamed = self.get_all_tamed(include_cryopodded=True)
+        by_id: Dict[DinoId, TamedDino] = {}
+        for dino in tamed.values():
+            by_id.setdefault(dino.id_, dino)
+        return by_id
     
-    def get_childless_tamed_dinos(self) -> Dict[UUID, TamedDino]:
-        tamed = self.get_all_tamed(include_cryopodded=True)
+    def get_childless_tamed_dinos(self, tamed: Optional[Dict[UUID, TamedDino]] = None) -> Dict[UUID, TamedDino]:
+        if tamed is None:
+            tamed = self.get_all_tamed(include_cryopodded=True)
         childless = {}
 
         all_ancestors = set()
@@ -759,21 +774,25 @@ class DinoApi:
         return childless
     
     def get_all_pedigrees(self, player_api = None, min_generations: int = 2) -> List[Pedigree]:
-        childless = self.get_childless_tamed_dinos()
+        tamed = self.get_all_tamed(include_cryopodded=True)
+        childless = self.get_childless_tamed_dinos(tamed)
+        index = PedigreeIndex(self.get_tamed_by_dino_id(tamed))
 
         pedigrees: List[Pedigree] = []
 
         for key, dino in childless.items():
             if dino.generation >= min_generations:
+                ancestor_ids = dino.ancestor_ids
+                short_name = dino.get_short_name()
                 existing_ped = None
                 for ped in pedigrees:
-                    if (ped.has_ancestors_in_pedigree(dino) or (dino.id_ in ped.dino_id_map)) and dino.get_short_name() == ped.dino_type:
+                    if (not ancestor_ids.isdisjoint(ped.dino_id_map) or (dino.id_ in ped.dino_id_map)) and short_name == ped.dino_type:
                         existing_ped = ped
                         # print(f"Found overlapping pedigree for {dino}, skipping creation of new pedigree")
                         break
                 
                 if existing_ped is None:
-                    ped = Pedigree(dino, self, player_api)
+                    ped = Pedigree(dino, self, player_api, index)
                     pedigrees.append(ped)
                     ArkSaveLogger.api_log(f"Created new pedigree, current count: {len(pedigrees)}")
                 elif not dino.id_ in existing_ped.dino_id_map:

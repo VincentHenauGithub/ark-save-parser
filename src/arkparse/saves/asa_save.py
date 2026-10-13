@@ -65,6 +65,7 @@ class AsaSave:
         self.game_obj_binaries: Optional['Dict[uuid.UUID, Optional[bytes]]'] = None
         self.all_classes: Optional['list[str]'] = None
         self.containers: Optional[Dict[uuid.UUID, ArkGameObject]] = None
+        self._containers_by_inventory: Optional[Dict[uuid.UUID, ArkGameObject]] = None
 
         self.profile_data_in_db = False
         self.save_dir = path.parent if path is not None else None
@@ -205,12 +206,16 @@ class AsaSave:
             config.property_names = ["MyInventoryComponent"]
             self.containers = self.get_game_objects(config)
             ArkSaveLogger.save_log(f"Found {len(self.containers)} containers with MyInventoryComponent property")
+            self._containers_by_inventory = None
 
-        for _, container in self.containers.items():
-            # print(container.get_short_name())
-            if container.get_property_value("MyInventoryComponent") is not None and uuid.UUID(container.get_property_value("MyInventoryComponent").value) == inv_uuid:
-                return container
-        return None
+        if self._containers_by_inventory is None:
+            self._containers_by_inventory = {}
+            for _, container in self.containers.items():
+                inventory = container.get_property_value("MyInventoryComponent")
+                if inventory is not None:
+                    self._containers_by_inventory.setdefault(uuid.UUID(inventory.value), container)
+
+        return self._containers_by_inventory.get(inv_uuid)
 
     def read_actor_locations(self):
         actor_transforms = self.get_custom_value("ActorTransforms")
