@@ -74,8 +74,24 @@ class ParsedObjectBase:
         parser = ArkBinaryParser(bin, save.save_context)
         new_uuid = uuid4()
         parser.replace_name_ids(names, save)
+        ParsedObjectBase._replace_own_uuid(parser, new_uuid)
         save.add_obj_to_db(new_uuid, parser.byte_buffer)
         return new_uuid, parser
+
+    @staticmethod
+    def _replace_own_uuid(parser: ArkBinaryParser, new_uuid: UUID):
+        """An object's properties are followed by None, 1 and the object's own
+        UUID (and, for components, a flag). In a template that UUID is still the
+        one of the object it was taken from, so every object generated from it
+        would share it."""
+        from ..ark_game_object import ArkGameObject
+        template = ArkGameObject(uuid=new_uuid, binary_reader=parser)
+        last = template.properties[-1]
+        position = last.name_position + len(last.bytes) + 8  # past the closing None
+        parser.set_position(position)
+        if parser.read_uint32() != 1 or parser.size() - parser.position < 16:
+            raise ValueError(f"Template object has no UUID after its properties (at {position})")
+        parser.replace_bytes(new_uuid.bytes, position=position + 4)
 
     def reidentify(self, new_uuid: UUID = None, update=True):
         from ..ark_game_object import ArkGameObject
