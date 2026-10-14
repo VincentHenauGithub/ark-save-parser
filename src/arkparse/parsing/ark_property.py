@@ -253,6 +253,8 @@ class ArkProperty:
         elif value_type == ArkValueType.Set:
             byte_buffer.set_position(byte_buffer.get_position() - 4)
             prop = ArkProperty.read_set_property(key, value_type.name, position, byte_buffer, data_size)
+        elif value_type == ArkValueType.Enum:
+            prop, value_position = ArkProperty._read_enum_property(key, data_size, byte_buffer)
         else:
             print(
                 f"Unsupported property type {value_type} with data size {data_size} at position {start_data_position}"
@@ -314,6 +316,24 @@ class ArkProperty:
         return ArkProperty(key, ArkValueType.Enum, position, data_size, ArkEnumValue(enum_name)), value_position
 
     @staticmethod
+    def _read_enum_property(key: str, nr_of_type_params: int, bb: "ArkBinaryParser") -> Tuple["ArkProperty", int]:
+        """Read a top-level EnumProperty.
+
+        Its type tree is EnumProperty(<enum>(<module path>), <underlying type>),
+        so what read_property took for the data size is the parameter count, and
+        what it took for the array index is the first parameter's name. The value
+        is always the enumerator's name, whatever the underlying integer type.
+        """
+        bb.set_position(bb.get_position() - 4)
+        ArkProperty._skip_type_params(bb, nr_of_type_params)
+        size = bb.read_uint32()
+        position = bb.read_int() if bb.read_byte() & 0x01 else 0  # HasArrayIndex
+        value_position = bb.get_position()
+        enum_name = bb.read_name()
+        ArkSaveLogger.parser_log(f"[ENUM: key={key}; value={ArkEnumValue(enum_name)}; start_pos={value_position}]")
+        return ArkProperty(key, ArkValueType.Enum, position, size, ArkEnumValue(enum_name)), value_position
+
+    @staticmethod
     def _skip_property_value(value_type: ArkValueType, position: int, data_size: int, bb: "ArkBinaryParser") -> None:
         """Advance `bb` past an unwanted property's value without building it.
 
@@ -339,7 +359,7 @@ class ArkProperty:
             bb.set_position(bb.get_position() - 4)
             ArkProperty.read_set_property("_", value_type.name, position, bb, data_size)
         elif value_type == ArkValueType.Enum:
-            bb.skip_bytes(data_size)
+            ArkProperty._read_enum_property("_", data_size, bb)
         else:
             print(
                 f"Unsupported property type {value_type} with data size {data_size} at position {bb.get_position()}"
