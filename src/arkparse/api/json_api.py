@@ -39,10 +39,10 @@ class JsonApi:
     def get_actual_value(obj: ArkGameObject, stat: ArkEquipmentStat, internal_value: int) -> float:
         if stat == ArkEquipmentStat.ARMOR:
             d = EquipmentWithArmor.get_default_armor(obj.blueprint)
-            return round(d * (0.0002 * internal_value + 1), 1)
+            return round(d * (EquipmentWithArmor.armor_scale(obj.blueprint) * internal_value + 1), 1)
         elif stat == ArkEquipmentStat.DURABILITY:
             d = EquipmentWithDurability.get_default_dura(obj.blueprint)
-            return d * (0.00025 * internal_value + 1)
+            return d * (EquipmentWithDurability.durability_scale(obj.blueprint) * internal_value + 1)
         elif stat == ArkEquipmentStat.DAMAGE:
             return round(100.0 + internal_value * Weapon.damage_multiplier(obj.blueprint), 1)
         elif stat == ArkEquipmentStat.HYPOTHERMAL_RESISTANCE:

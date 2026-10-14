@@ -11,8 +11,21 @@ from ...utils.json_utils import DefaultJsonEncoder
 
 _LOGGED_WARNINGS = set()
 
+# Durability gained per internal stat point, as a fraction of the base durability.
+DURABILITY_SCALE = 0.00025
+# Tek armor scales less (cursed tek gloves at 3947 show 462 durability, tek
+# pants at 2316 show 395, both from a base of 300).
+TEK_ARMOR_DURABILITY_SCALE = 0.000137
+
+
 class EquipmentWithDurability(Equipment):
     durability: float = 0
+
+    @staticmethod
+    def durability_scale(bp: str) -> float:
+        if bp in ArmorBps.tek.all_bps or bp in ArmorBps.cursed_tek.all_bps:
+            return TEK_ARMOR_DURABILITY_SCALE
+        return DURABILITY_SCALE
 
     @staticmethod
     def get_default_dura(bp: str) -> float:
@@ -67,7 +80,8 @@ class EquipmentWithDurability(Equipment):
             return 100
         elif bp == Weapons.advanced.mining_drill:
             return 700
-        elif bp in [Weapons.advanced.tek_claws, Weapons.advanced.tek_sword, Weapons.advanced.tek_grenade_launcher]:
+        elif bp in [Weapons.advanced.tek_claws, Weapons.advanced.tek_sword, Weapons.advanced.tek_grenade_launcher,
+                    Weapons.advanced.tek_spear]:
             return 140
         elif bp in [Weapons.advanced.charge_lantern, Weapons.primitive.shotgun, Weapons.advanced.fabricated_shotgun, Weapons.cursed.fabricated_shotgun]:
             return 300
@@ -116,7 +130,7 @@ class EquipmentWithDurability(Equipment):
     def get_internal_value(self, stat: ArkEquipmentStat) -> int:
         if stat == ArkEquipmentStat.DURABILITY:
             d = EquipmentWithDurability.get_default_dura(self.object.blueprint)
-            value = int((self.durability - d)/(d*0.00025))
+            value = int((self.durability - d)/(d*EquipmentWithDurability.durability_scale(self.object.blueprint)))
             return value if value >= d else d
         else:
             raise ValueError(f"Stat {stat} is not valid for {self.class_name}")
@@ -127,7 +141,7 @@ class EquipmentWithDurability(Equipment):
     def get_actual_value(self, stat: ArkEquipmentStat, internal_value: int) -> float:
         if stat == ArkEquipmentStat.DURABILITY:
             d = EquipmentWithDurability.get_default_dura(self.object.blueprint)
-            value = d * (0.00025*internal_value + 1)
+            value = d * (EquipmentWithDurability.durability_scale(self.object.blueprint)*internal_value + 1)
             return value
         else:
             raise ValueError(f"Stat {stat} is not valid for {self.class_name}")

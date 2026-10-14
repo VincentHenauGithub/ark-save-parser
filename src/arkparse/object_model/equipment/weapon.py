@@ -12,12 +12,13 @@ from .__equipment import Equipment
 from .__equipment_with_durability import EquipmentWithDurability
 from arkparse.classes.equipment import Weapons
 
-# Tek weapons gain 0.3% damage per internal stat point instead of the usual 1%
+# Tek weapons gain 0.3% damage per internal stat point instead of the usual 1%.
+# The tek spear is not one of them: it scales at 1% (2267 shows 122.7%).
 TEK_DAMAGE_BPS = {
     Weapons.advanced.tek_rifle, Weapons.cursed.tek_rifle,
     Weapons.advanced.tek_sword, Weapons.cursed.tek_sword,
     Weapons.advanced.tek_claws, Weapons.advanced.mining_drill,
-    Weapons.advanced.tek_grenade_launcher, Weapons.advanced.tek_spear,
+    Weapons.advanced.tek_grenade_launcher,
 }
 
 
