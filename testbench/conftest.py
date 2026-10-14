@@ -11,7 +11,10 @@ any save works.
 """
 from __future__ import annotations
 
+import re
 import shutil
+import threading
+from collections import Counter
 
 import pytest
 from pathlib import Path
@@ -33,8 +36,55 @@ ArkSaveLogger.allow_invalid_objects(False)
 # Also hard-fail on mod-namespace objects (not just /Game/ & /Script/). Set to
 # True if your save uses mods arkparse can't fully parse and you want to proceed.
 ArkSaveLogger.allow_invalid_mod_objects(False)
+# Parallel parsing (free-threaded builds) runs in worker threads, whose logs are
+# dropped by default; without this their warnings never print.
+ArkSaveLogger.enable_worker_logging(True)
 
 TEST_SAVE_DIR = Path(__file__).parent / "test_save"
+
+
+class WarningCollector:
+    """Counts every ``ArkSaveLogger.warning_log`` call for an end-of-run summary.
+
+    Warnings are grouped by their shape (UUIDs and numbers masked), so the same
+    warning hit on many objects collapses into one line with a count.
+    """
+
+    _UUID = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
+    _NUMBER = re.compile(r"\d+")
+
+    def __init__(self):
+        self.counts: Counter[str] = Counter()
+        self.examples: dict[str, str] = {}
+        self._lock = threading.Lock()
+        original = ArkSaveLogger.warning_log
+
+        def warning_log(message: str):
+            self.record(message)
+            original(message)
+
+        ArkSaveLogger.warning_log = staticmethod(warning_log)
+
+    def record(self, message: str):
+        shape = self._NUMBER.sub("N", self._UUID.sub("<uuid>", str(message)))
+        with self._lock:
+            self.counts[shape] += 1
+            self.examples.setdefault(shape, str(message))
+
+
+WARNINGS = WarningCollector()
+
+
+def pytest_terminal_summary(terminalreporter):
+    if not WARNINGS.counts:
+        terminalreporter.write_sep("=", "arkparse warnings: none", green=True)
+        return
+    total = sum(WARNINGS.counts.values())
+    terminalreporter.write_sep(
+        "=", f"arkparse warnings: {total} total, {len(WARNINGS.counts)} distinct", yellow=True
+    )
+    for shape, count in WARNINGS.counts.most_common():
+        terminalreporter.write_line(f"{count:>7}x  {WARNINGS.examples[shape]}")
 
 
 def pytest_addoption(parser: pytest.Parser):
