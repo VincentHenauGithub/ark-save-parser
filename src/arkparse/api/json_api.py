@@ -44,7 +44,7 @@ class JsonApi:
             d = EquipmentWithDurability.get_default_dura(obj.blueprint)
             return d * (0.00025 * internal_value + 1)
         elif stat == ArkEquipmentStat.DAMAGE:
-            return round(100.0 + internal_value / 100, 1)
+            return round(100.0 + internal_value * Weapon.damage_multiplier(obj.blueprint), 1)
         elif stat == ArkEquipmentStat.HYPOTHERMAL_RESISTANCE:
             if internal_value == 0:
                 return 0
