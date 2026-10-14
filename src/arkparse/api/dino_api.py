@@ -10,6 +10,7 @@ from arkparse.object_model.cryopods.cryopod import Cryopod
 from arkparse.object_model.dinos.dino import Dino, DinoStats, DinoId
 from arkparse.object_model.dinos.tamed_baby import TamedBaby
 from arkparse.object_model.dinos.dino_ai_controller import DinoAiController
+from arkparse.object_model.dinos.dino_factory import DinoFactory
 from arkparse.object_model.dinos.baby import Baby
 from arkparse.object_model.dinos.tamed_dino import TamedDino
 from arkparse.object_model.ark_game_object import ArkGameObject
@@ -654,6 +655,18 @@ class DinoApi:
         if self.all_objects is not None and tamed.uuid in self.all_objects:
             self.all_objects[tamed.uuid] = tamed.object
         return tamed
+
+    def generate_dino(self, blueprint: str, location: ActorTransform, level: Optional[int] = None,
+                      owner: Optional[DinoOwner] = None, name: Optional[str] = None, **options) -> Dino | TamedDino:
+        """Create an adult dino of `blueprint` at `location`: wild, or tamed by
+        `owner` and named `name`. See `DinoFactory.generate` for the `options`
+        (stat points, gender, colors, ...)."""
+        dino = DinoFactory.generate(self.save, blueprint, location, level=level, owner=owner, name=name, **options)
+        self.parsed_dinos[dino.uuid] = dino
+        if self.all_objects is not None:
+            self.all_objects[dino.uuid] = dino.object
+            self.all_objects[dino.stats.uuid] = dino.stats.object
+        return dino
 
     def create_heatmap(self, map: ArkMap, resolution: int = 100, dinos: Dict[UUID, TamedDino] = None, classes: List[str] = None, owner: DinoOwner = None, only_tamed: bool = False):
         import math
