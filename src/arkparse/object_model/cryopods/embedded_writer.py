@@ -1,4 +1,4 @@
-"""Packing a world dino into the data a cryopod carries.
+"""Packing a world dino into the data a cryopod carries, and unpacking it again.
 
 A cryopod keeps its dino as a small archive in the first byte array of its
 CustomItemData: the dino and its status component, each with its own header,
@@ -389,3 +389,145 @@ def _null_reference() -> ObjectReference:
     ref.type = ObjectReference.TYPE_UUID
     ref.value = "00000000-0000-0000-0000-000000000000"
     return ref
+
+
+# --- Unpacking: a cryopod's dino back into the world ------------------------
+#
+# The reverse of `build_embedded_dino`: the archive's two objects become save
+# objects again, their names re-pointed at the save's name table, the status
+# component referenced by UUID and the `UTC_TIMERS` moved back to game time. The
+# properties the cryopod never kept stay out; the game fills in their defaults
+# (a world dino without an inventory component is not unusual either).
+
+# What a world dino and its status component carry between their names and
+# their properties: the section they are in, and a flag word (8 on every tamed
+# dino in the test saves, 0 on every status component).
+WORLD_SECTION = 0
+WORLD_DINO_FLAGS = 8
+WORLD_STATUS_FLAGS = 0
+
+
+def read_embedded_objects(data: ArkCustomItemData) -> tuple[ArkBinaryParser, List[ArkGameObject], List[int]]:
+    """The objects in a cryopod's archive, the parser over the inflated archive
+    (whose name lookup knows the archive's names) and the position of every name
+    read from their property blocks."""
+    raw = data.byte_arrays[0].data if data.byte_arrays else b""
+    if not raw:
+        raise ValueError("The cryopod is empty")
+    if ArkBinaryParser.is_legacy_compressed_data(raw):
+        raise NotImplementedError("Cryopods from before the UE5.5 update can't be unpacked")
+    parser = ArkBinaryParser.from_deflated_data(raw)
+    parser.in_cryopod = True
+    with parser.save_context.unknown_names_allowed(), recorded_name_positions(parser) as positions:
+        parser.skip_bytes(8)
+        objects = [ArkGameObject(binary_reader=parser, from_custom_bytes=True) for _ in range(parser.read_uint32())]
+        for obj in objects:
+            obj.read_props_at_offset(parser)
+    return parser, objects, positions
+
+
+def _world_reference(ref: ObjectReference, references: Dict[int, UUID], names: PropertyWriter) -> Optional[bytes]:
+    """A cryopod's object reference the way the save writes it: [type][UUID or name]."""
+    if ref.type == ObjectReference.TYPE_ID and ref.value in references:
+        return struct.pack("<h", ObjectReference.TYPE_UUID) + references[ref.value].bytes
+    if ref.type == ObjectReference.TYPE_PATH and isinstance(ref.value, str):
+        return struct.pack("<h", ObjectReference.TYPE_PATH) + names.name(ref.value)
+    return None
+
+
+def _world_properties(obj: ArkGameObject, inflated: bytes, name_positions: List[int], embedded_names,
+                      names: PropertyWriter, references: Dict[int, UUID], own_uuid: UUID,
+                      timer_shift: Optional[float] = None, extra: bytes = b"") -> bytes:
+    """`obj`'s property block as it goes into the save: names re-pointed from the
+    archive's table (`embedded_names`) at the save's, references written as the
+    save writes them and, with `timer_shift`, the `UTC_TIMERS` moved to game time.
+    `extra` holds properties to add at the end."""
+
+    def reencode_names(start: int, chunk: bytearray, stop: int):
+        for position in name_positions:
+            if start <= position < min(stop, start + len(chunk) - 3):
+                name_id = int.from_bytes(chunk[position - start:position - start + 4], "little")
+                name = embedded_names.get_name(name_id)
+                if name is None or name.startswith(("Unknown_", "UnknownName_")):
+                    raise ValueError(f"Name id {name_id:#x} at {position} of the cryopod's {obj.blueprint} is unknown")
+                chunk[position - start:position - start + 4] = names.encode_name(name).to_bytes(4, "little")
+
+    out = bytearray()
+    end = None
+    for prop in obj.properties:
+        start = prop.name_position
+        end = start + len(prop.bytes)
+        chunk = bytearray(inflated[start:end])
+        names_end = end
+
+        if prop.type == "Object":
+            value = _world_reference(prop.value, references, names)
+            if value is None:
+                ArkSaveLogger.warning_log(f"Leaving {prop.name} out of the released dino: it refers to {prop.value}")
+                continue
+            header = chunk[:prop.value_position - start]
+            header[20:24] = len(value).to_bytes(4, "little")
+            chunk = header + value
+            names_end = prop.value_position
+        elif _contains_reference(prop.value):
+            ArkSaveLogger.warning_log(f"Leaving {prop.name} out of the released dino: it holds references to other objects")
+            continue
+        elif timer_shift is not None and prop.name in UTC_TIMERS and prop.type == "Double":
+            chunk[-8:] = struct.pack("<d", max(0.0, prop.value + timer_shift))
+
+        reencode_names(start, chunk, names_end)
+        out += chunk
+
+    if end is None:
+        raise ValueError(f"The cryopod's {obj.blueprint} has no properties")
+    # After the None: [1][the object's own UUID][flag], as in the archive.
+    flag = inflated[end + 8 + 20:end + 8 + 24]
+    return bytes(out) + extra + names.name("None") + struct.pack("<I", 1) + own_uuid.bytes + flag
+
+
+def _world_header(blueprint: str, object_names: List[str], flags: int, names: PropertyWriter, save_context) -> bytes:
+    out = names.name(blueprint) + struct.pack("<I", 0) + struct.pack("<i", len(object_names))
+    for name in object_names:
+        out += PropertyWriter.string(name) if save_context.is_read_names_as_strings() else names.name(name)
+    return out + struct.pack("<iH", WORLD_SECTION, flags)
+
+
+def world_actor_name(blueprint: str) -> str:
+    """A fresh instance name for an actor of `blueprint`, the way the game numbers them."""
+    return f"{blueprint.split('.')[-1]}_{random.randint(2_100_000_000, 2_147_483_647)}"
+
+
+def build_world_dino(data: ArkCustomItemData, save: "AsaSave", dino_uuid: UUID, status_uuid: UUID,
+                     location: Optional[tuple] = None, utc_now: Optional[float] = None) -> tuple[bytes, bytes, str]:
+    """The save objects of the dino a cryopod holds (its CustomItemData `data`):
+    (dino binary, status component binary, the dino's actor name).
+
+    Every tamed dino in the world carries its position as SavedBaseWorldLocation
+    too (what `TamedDino.location` reads); `location` (x, y, z) is written there.
+
+    The mating timer the cryopod keeps in UTC is turned back into game time at
+    `utc_now` (default: now), the way the game does when the dino is released.
+    """
+    parser, objects, positions = read_embedded_objects(data)
+    if len(objects) < 2:
+        raise ValueError("The cryopod holds no status component for its dino")
+    dino_obj, status_obj = objects[0], objects[1]
+    inflated = parser.byte_buffer
+    context = save.save_context
+    names = save_name_writer(save)
+    references = {0: dino_uuid, 1: status_uuid}
+    utc_now = time.time() if utc_now is None else utc_now
+    timer_shift = context.game_time - utc_now
+
+    actor_name = world_actor_name(dino_obj.blueprint)
+    extra = b""
+    if location is not None:
+        # Flag 8: serialized natively, as on every world dino.
+        extra = names.property("SavedBaseWorldLocation", ("StructProperty", "Vector", "/Script/CoreUObject"),
+                               struct.pack("<3d", *location), flags=8)
+    dino_binary = _world_header(dino_obj.blueprint, [actor_name], WORLD_DINO_FLAGS, names, context) + \
+        _world_properties(dino_obj, inflated, positions, parser.save_context, names, references, dino_uuid,
+                          timer_shift, extra)
+    status_binary = _world_header(status_obj.blueprint, [status_obj.names[0], actor_name], WORLD_STATUS_FLAGS, names, context) + \
+        _world_properties(status_obj, inflated, positions, parser.save_context, names, references, status_uuid)
+    return dino_binary, status_binary, actor_name

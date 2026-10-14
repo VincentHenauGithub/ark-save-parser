@@ -31,4 +31,14 @@ print(f"Imported {imported}")
 # a dino exported from the world (TamedDino.store_binary, see ex_13) can be imported straight into a cryopod too:
 # dino_api.import_dino_as_cryopod(path_of_world_export, inventory=vault.inventory)
 
+# 4. take a dino out of its cryopod, into the world next to the vault (the cryopod is used up)
+from arkparse.parsing.struct.actor_transform import ActorTransform
+location = ActorTransform()
+location.x, location.y, location.z = vault.location.x + 500, vault.location.y, vault.location.z + 100
+released = dino_api.release_from_cryopod(imported, location)
+print(f"Released {released.get_short_name()} at {location}")
+
+# an exported cryopod can also go straight into the world:
+# dino_api.import_cryopod_to_world(export_path, location)
+
 save.store_db(Path.cwd() / "Ragnarok_WP_cryopods.ark")

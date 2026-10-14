@@ -1004,3 +1004,26 @@ class DinoApi:
         if not isinstance(dino, TamedDino):
             dino = TamedDino(dino.uuid, save=self.save)
         return self.cryopod_dino(dino, inventory, remove_from_world=True, discard_inventory=True)
+
+    def release_from_cryopod(self, cryopod: Cryopod, location: ActorTransform, discard_saddle: bool = False) -> TamedDino:
+        """Take the dino out of `cryopod` into the world at `location`; the cryopod
+        is deleted. See `Cryopod.release_dino`."""
+        dino = cryopod.release_dino(location, discard_saddle=discard_saddle)
+        self.parsed_cryopods.pop(cryopod.uuid, None)
+        if cryopod.dino is not None:
+            self.parsed_dinos.pop(cryopod.dino.uuid, None)
+        self.parsed_dinos[dino.uuid] = dino
+        return dino
+
+    def import_cryopod_to_world(self, path: Path, location: ActorTransform, new_dino_id: bool = True,
+                                discard_saddle: bool = False) -> TamedDino:
+        """Import a cryopod export (see `import_cryopod`) and release its dino into
+        the world at `location`, leaving no cryopod behind."""
+        cryopod = self.import_cryopod(path, new_dino_id=new_dino_id)
+        try:
+            return self.release_from_cryopod(cryopod, location, discard_saddle=discard_saddle)
+        except Exception:
+            if self.save.is_in_db(cryopod.uuid):
+                self.save.remove_obj_from_db(cryopod.uuid)
+            self.parsed_cryopods.pop(cryopod.uuid, None)
+            raise

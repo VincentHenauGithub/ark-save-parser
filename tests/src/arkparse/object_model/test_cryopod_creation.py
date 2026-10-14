@@ -74,9 +74,13 @@ def api(writable_save: AsaSave) -> DinoApi:
     return DinoApi(writable_save)
 
 
+def _carries_items(dino: TamedDino) -> bool:
+    return dino.inventory is not None and bool(dino.inventory.items or dino.inventory.equipped_items)
+
+
 def _world_dinos(api: DinoApi, with_items: bool = False) -> List[TamedDino]:
     return [d for d in api.get_all_tamed(include_cryopodded=False).values()
-            if d.cryopod is None and (d.inventory is not None and len(d.inventory.items) > 0) == with_items]
+            if d.cryopod is None and _carries_items(d) == with_items]
 
 
 @pytest.fixture(scope="module")
@@ -184,3 +188,129 @@ def test_exported_world_dino_imports_into_a_cryopod(api: DinoApi, container: Inv
     # import_dino gives the dino a new DinoID; the cryopod follows it.
     assert _comparable(cryopod.dino.object.properties, DINO_ID) == expected
     assert _associated_id(cryopod) == (cryopod.dino.id_.id1, cryopod.dino.id_.id2)
+
+
+def _released_location():
+    from arkparse.parsing.struct.actor_transform import ActorTransform
+    location = ActorTransform()
+    location.x, location.y, location.z = 1000.0, -2000.0, 3000.0
+    return location
+
+
+def _modern_cryopods(api: DinoApi, saddled: bool = False) -> List[Cryopod]:
+    pods = []
+    for dino in api.get_all_in_cryopod().values():
+        data = dino.cryopod.custom_dino_data()
+        if data is None or ArkBinaryParser.is_legacy_compressed_data(data.byte_arrays[0].data):
+            continue
+        if (dino.cryopod.saddle is not None) == saddled:
+            pods.append(dino.cryopod)
+    return pods
+
+
+def _comparable_released(properties, left_out=frozenset()):
+    # Enum properties keep their enum's name id in `position`, which differs between name tables.
+    left_out = left_out | {"SavedBaseWorldLocation"}
+    return [(p.name, str(p.value)) for p in properties
+            if p.name not in left_out and p.name not in embedded_writer.UTC_TIMERS and p.type not in ("Object", "Array")]
+
+
+def test_cryopod_dino_is_released_into_the_world(api: DinoApi, writable_save: AsaSave, temp_file_folder: Path):
+    pod = _modern_cryopods(api)[0]
+    dino = pod.dino
+    expected = _comparable_released(dino.object.properties)
+    expected_status = _comparable_released(dino.stats.object.properties)
+    inventory_uuid = pod.owner_inv_uuid
+
+    released = api.release_from_cryopod(pod, _released_location())
+
+    stored = temp_file_folder / "cryopod_released.db"
+    writable_save.store_db(stored)
+    reread = AsaSave(path=stored)
+    world = TamedDino(released.uuid, save=reread)
+    assert world.cryopod is None and not world.is_cryopodded
+    assert _comparable_released(world.object.properties) == expected
+    assert _comparable_released(world.stats.object.properties) == expected_status
+    assert world.stats.current_level == dino.stats.current_level
+    assert world.id_ == dino.id_, "a released dino keeps its DinoID"
+    assert world.object.get_property_value("MyCharacterStatusComponent").value == str(world.stats.uuid)
+    location = reread.get_actor_transform(released.uuid)
+    assert (location.x, location.y, location.z) == pytest.approx((1000.0, -2000.0, 3000.0))
+    assert (world.location.x, world.location.y, world.location.z) == pytest.approx((1000.0, -2000.0, 3000.0)), \
+        "a tame in the world also keeps its position as SavedBaseWorldLocation"
+    mating = world.object.get_property_value("NextAllowedMatingTime", 0.0)
+    assert mating <= reread.save_context.game_time + 7 * 24 * 3600, "the mating timer should be back in game time"
+
+    assert not reread.is_in_db(pod.uuid), "the cryopod is used up"
+    if inventory_uuid is not None:
+        assert pod.uuid not in Inventory(inventory_uuid, reread).items
+    assert released.uuid in DinoApi(reread).get_all_tamed(include_cryopodded=False)
+
+
+def test_released_dino_goes_back_into_a_cryopod(api: DinoApi):
+    pod = _modern_cryopods(api)[0]
+    expected = _comparable_released(pod.dino.object.properties)
+    released = api.release_from_cryopod(pod, _released_location())
+    again = api.cryopod_dino(released)
+    assert _comparable_released(again.dino.object.properties) == expected
+
+
+def test_saddled_cryopod_is_not_released_without_discarding_the_saddle(api: DinoApi):
+    saddled = _modern_cryopods(api, saddled=True)
+    if not saddled:
+        pytest.skip("no cryopod with a saddle in this save")
+    pod = saddled[0]
+    with pytest.raises(ValueError, match="saddle"):
+        api.release_from_cryopod(pod, _released_location())
+    assert api.save.is_in_db(pod.uuid)
+    released = api.release_from_cryopod(pod, _released_location(), discard_saddle=True)
+    assert released.stats.current_level == pod.dino.stats.current_level
+
+
+def test_cryopod_export_imports_into_the_world(api: DinoApi, temp_file_folder: Path):
+    pod = _modern_cryopods(api)[0]
+    path = temp_file_folder / "cryopod_to_world"
+    api.export_as_cryopod(pod.dino, path)
+    world = api.import_cryopod_to_world(path, _released_location())
+    assert api.save.is_in_db(pod.uuid), "importing leaves the exported cryopod alone"
+    assert world.id_ != pod.dino.id_, "an imported dino gets a new identity"
+    assert _comparable_released(world.object.properties, DINO_ID) == \
+        _comparable_released(pod.dino.object.properties, DINO_ID)
+
+
+def _saddled_world_dino(api: DinoApi) -> TamedDino:
+    dino = next((d for d in api.get_all_tamed(include_cryopodded=False).values()
+                 if d.cryopod is None and d.inventory is not None and d.inventory.equipped_items
+                 and all(api.save.is_in_db(u) for u in d.inventory.equipped_items)), None)
+    if dino is None:
+        pytest.skip("no tame with an equipped saddle in this save")
+    return dino
+
+
+def test_an_equipped_saddle_counts_as_carried(api: DinoApi):
+    dino = _saddled_world_dino(api)
+    saddles = dino.inventory.equipped_items
+    with pytest.raises(ValueError, match="saddle"):
+        Cryopod.from_dino(dino)
+    api.cryopod_dino(dino, discard_inventory=True)
+    assert not any(api.save.is_in_db(u) for u in saddles), "a discarded saddle must not stay behind as an orphan"
+
+
+def test_unequipped_saddle_moves_to_another_inventory(api: DinoApi, container: Inventory):
+    dino = _saddled_world_dino(api)
+    saddle = dino.inventory.equipped_items[0]
+    dino.inventory.unequip_item(saddle)
+    container.add_item(saddle)
+    assert saddle not in dino.inventory.equipped_items
+    assert saddle in Inventory(container.uuid, api.save).items
+    from arkparse.object_model.misc.inventory_item import InventoryItem
+    item = InventoryItem(saddle, api.save)
+    assert item.owner_inv_uuid == container.uuid
+    assert item.object.get_property_value("bEquippedItem", False) is False
+
+
+def test_world_export_takes_the_equipped_saddle_along(api: DinoApi, temp_file_folder: Path):
+    dino = _saddled_world_dino(api)
+    path = temp_file_folder / "saddled_export"
+    dino.store_binary(path)
+    assert any(f"itm_{u}.bin" in os.listdir(path) for u in dino.inventory.equipped_items)

@@ -159,7 +159,7 @@ class TamedDino(Dino):
     
     def remove_from_save(self):
         if self.inventory is not None:
-            for item in list(self.inventory.items.keys()):
+            for item in [*self.inventory.items.keys(), *self.inventory.equipped_items]:
                 self.save.remove_obj_from_db(item)
             self.save.remove_obj_from_db(self.inv_uuid)
         super().remove_from_save()

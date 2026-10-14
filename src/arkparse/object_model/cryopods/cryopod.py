@@ -274,8 +274,9 @@ class Cryopod(InventoryItem):
         `remove_from_world` is False.
 
         Only the dino and its status component go into the cryopod -- there is no
-        room for its inventory -- so a dino carrying items (a saddle included) is
-        refused unless `discard_inventory` is set, which deletes them with it.
+        room for its inventory -- so a dino carrying items (an equipped saddle
+        included, see `Inventory.equipped_items`) is refused unless
+        `discard_inventory` is set, which deletes them with it.
         """
         from arkparse.object_model.cryopods import embedded_writer as writer
 
@@ -284,10 +285,10 @@ class Cryopod(InventoryItem):
             raise ValueError(f"{dino} is already in a cryopod")
         if dino.stats is None or dino.stats.object is None:
             raise ValueError(f"{dino} has no status component to put in the cryopod")
-        items = dino.inventory.items if dino.inventory is not None else {}
+        items = [*dino.inventory.items, *dino.inventory.equipped_items] if dino.inventory is not None else []
         if items and not discard_inventory:
-            raise ValueError(f"{dino} carries {len(items)} item(s), which a cryopod cannot hold; "
-                             "remove them first or pass discard_inventory=True")
+            raise ValueError(f"{dino} carries {len(items)} item(s) (an equipped saddle included), which a cryopod "
+                             "cannot hold; remove them first or pass discard_inventory=True")
 
         data = writer.build_cryopod_data(dino)
 
@@ -313,6 +314,54 @@ class Cryopod(InventoryItem):
             dino.remove_from_save()
 
         return Cryopod(uuid, save)
+
+    def custom_dino_data(self) -> Optional[ArkCustomItemData]:
+        """The CustomItemData element that holds the dino (`None` for an empty cryopod)."""
+        datas = self.object.get_array_property_value("CustomItemDatas") if self.object is not None else None
+        if not datas:
+            return None
+        if "Mod_C" in self.object.blueprint:
+            return datas[2] if len(datas) > 2 else None
+        return datas[0]
+
+    def release_dino(self, location: "ActorTransform", discard_saddle: bool = False,
+                     utc_now: Optional[float] = None) -> TamedDino:
+        """Take the dino out of the cryopod and put it in the world at `location`.
+
+        The dino and its status component become save objects again (see
+        `embedded_writer.build_world_dino`), with new UUIDs and a new actor name;
+        the dino keeps its DinoID. The cryopod is taken out of its inventory and
+        deleted. A saddle stored in the cryopod can't come along (the released
+        dino has no inventory yet), so such a cryopod is refused unless
+        `discard_saddle` is set.
+        """
+        from uuid import uuid4
+        from arkparse.object_model.cryopods import embedded_writer as writer
+        from arkparse.object_model.misc.inventory import Inventory
+
+        if self.is_empty():
+            raise ValueError("The cryopod is empty")
+        if self.saddle is not None and not discard_saddle:
+            raise ValueError(f"The cryopod also holds a saddle ({self.saddle.get_short_name()}), which the released "
+                             "dino can't take along; pass discard_saddle=True to release it without")
+        data = self.custom_dino_data()
+        dino_uuid, status_uuid = uuid4(), uuid4()
+        dino_binary, status_binary, _ = writer.build_world_dino(data, self.save, dino_uuid, status_uuid,
+                                                                     (location.x, location.y, location.z), utc_now)
+
+        # The transform goes in first: an object is read (and kept) as it is added.
+        self.save.add_actor_transforms(dino_uuid.bytes + location.to_bytes())
+        self.save.read_actor_locations()
+        self.save.add_obj_to_db(status_uuid, status_binary)
+        self.save.add_obj_to_db(dino_uuid, dino_binary)
+
+        if self.owner_inv_uuid is not None:
+            inventory = Inventory(self.owner_inv_uuid, self.save)
+            if inventory.object is not None:
+                inventory.remove_item(self.uuid)
+        self.save.remove_obj_from_db(self.uuid)
+
+        return TamedDino(dino_uuid, save=self.save)
 
     def reidentify_dino(self, dino_id: Optional["DinoId"] = None):
         """Give the dino in the cryopod a new identity: a new DinoID (random unless
