@@ -645,6 +645,16 @@ class DinoApi:
                 dino.owner.replace_with(new_owner, dino.binary)
                 dino.update_binary()
 
+    def tame(self, dino: Dino, owner: DinoOwner, name: Optional[str] = None,
+             server_name: Optional[str] = None) -> TamedDino:
+        """Make a wild dino a tame of `owner`; see `Dino.tame`. Get the owner of a
+        tribe with `PlayerApi.get_as_owner(PlayerApi.OwnerType.DINO, tribe_id=...)`."""
+        tamed = dino.tame(owner, name=name, server_name=server_name)
+        self.parsed_dinos[tamed.uuid] = tamed
+        if self.all_objects is not None and tamed.uuid in self.all_objects:
+            self.all_objects[tamed.uuid] = tamed.object
+        return tamed
+
     def create_heatmap(self, map: ArkMap, resolution: int = 100, dinos: Dict[UUID, TamedDino] = None, classes: List[str] = None, owner: DinoOwner = None, only_tamed: bool = False):
         import math
         import numpy as np
