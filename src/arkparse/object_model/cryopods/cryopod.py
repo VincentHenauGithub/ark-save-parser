@@ -13,7 +13,9 @@ from arkparse.object_model.dinos.tamed_dino import TamedDino
 from arkparse.parsing import ArkBinaryParser
 from arkparse.object_model.misc.inventory_item import InventoryItem
 from arkparse.parsing.struct.ark_custom_item_data import ArkCustomItemData
+from arkparse.parsing.struct.actor_transform import ActorTransform
 from arkparse.logging import ArkSaveLogger
+from arkparse.utils.import_file import store_export_info
 
 # legacy classes 
 from arkparse.parsing._legacy_parsing.ark_binary_parser import ArkBinaryParser as LegacyArkBinaryParser
@@ -372,5 +374,6 @@ class Cryopod(InventoryItem):
         path.mkdir(parents=True, exist_ok=True)
         (path / (f"{prefix}{name}.bin" if not no_suffix else f"{prefix}{name}")).write_bytes(binary)
         (path / f"{prefix}{name}_n.json").write_text(json.dumps(names, indent=4))
+        store_export_info(path, f"{prefix}{name}", self.save.save_context)
 
 

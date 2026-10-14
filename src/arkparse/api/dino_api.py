@@ -857,9 +857,8 @@ class DinoApi:
         for file in files:
             if file.type == "itm":
                 new_uuid = uuid_translation_map[file.uuid]
-                parser = ArkBinaryParser(file.bytes, self.save.save_context)
+                parser = file.parser_for(self.save)
                 parser.byte_buffer = replace_uuids(uuid_translation_map, parser.byte_buffer)
-                parser.replace_name_ids(file.names, self.save)
                 self.save.add_obj_to_db(new_uuid, parser.byte_buffer)
                 item = InventoryItem(uuid=new_uuid, save=self.save)
                 item.reidentify(new_uuid)
@@ -870,9 +869,8 @@ class DinoApi:
         for file in files:
             if file.type == "inv":
                 new_uuid = uuid_translation_map[file.uuid]
-                parser = ArkBinaryParser(file.bytes, self.save.save_context)
+                parser = file.parser_for(self.save)
                 parser.byte_buffer = replace_uuids(uuid_translation_map, parser.byte_buffer)
-                parser.replace_name_ids(file.names, self.save)
                 self.save.add_obj_to_db(new_uuid, parser.byte_buffer)
                 inventory = Inventory(uuid=new_uuid, save=self.save)
                 inventory.reidentify(new_uuid)
@@ -882,9 +880,8 @@ class DinoApi:
         for file in files:
             if file.type == "status":
                 new_uuid = uuid_translation_map[file.uuid]
-                parser = ArkBinaryParser(file.bytes, self.save.save_context)
+                parser = file.parser_for(self.save)
                 parser.byte_buffer = replace_uuids(uuid_translation_map, parser.byte_buffer)
-                parser.replace_name_ids(file.names, self.save)
                 self.save.add_obj_to_db(new_uuid, parser.byte_buffer)
                 stats = DinoStats(uuid=new_uuid, save=self.save)
                 stats.reidentify(new_uuid)
@@ -894,9 +891,8 @@ class DinoApi:
         for file in files:
             if file.type == "ai":
                 new_uuid = uuid_translation_map[file.uuid]
-                parser = ArkBinaryParser(file.bytes, self.save.save_context)
+                parser = file.parser_for(self.save)
                 parser.byte_buffer = replace_uuids(uuid_translation_map, parser.byte_buffer)
-                parser.replace_name_ids(file.names, self.save)
                 self.save.add_obj_to_db(new_uuid, parser.byte_buffer)
                 ai_controller = DinoAiController(uuid=new_uuid, save=self.save)
                 ai_controller.reidentify(new_uuid)
@@ -906,9 +902,8 @@ class DinoApi:
         for file in files:
             if file.type == "obj":
                 new_uuid = uuid_translation_map[file.uuid]
-                parser = ArkBinaryParser(file.bytes, self.save.save_context)
+                parser = file.parser_for(self.save)
                 parser.byte_buffer = replace_uuids(uuid_translation_map, parser.byte_buffer)
-                parser.replace_name_ids(file.names, self.save)
                 self.save.add_obj_to_db(new_uuid, parser.byte_buffer)
                 dino = Dino(uuid=new_uuid, save=self.save)
                 dino.reidentify(new_uuid)
@@ -977,17 +972,21 @@ class DinoApi:
         file = files[0]
 
         new_uuid = uuid4()
-        parser = ArkBinaryParser(file.bytes, self.save.save_context)
+        parser = file.parser_for(self.save)
         parser.byte_buffer = parser.byte_buffer.replace(file.uuid.bytes, new_uuid.bytes)
-        parser.replace_name_ids(file.names, self.save)
         self.save.add_obj_to_db(new_uuid, parser.byte_buffer)
-        InventoryItem(new_uuid, self.save).reidentify(new_uuid)
+        try:
+            InventoryItem(new_uuid, self.save).reidentify(new_uuid)
+            cryopod = Cryopod(new_uuid, self.save)
+            if new_dino_id:
+                cryopod.reidentify_dino()
+        except Exception:
+            self.save.remove_obj_from_db(new_uuid)
+            raise
 
         if inventory is not None:
             inventory.add_item(new_uuid)
-        cryopod = Cryopod(new_uuid, self.save)
-        if new_dino_id:
-            cryopod.reidentify_dino()
+            cryopod = Cryopod(new_uuid, self.save)
         self._collect_parsed_cryopod(cryopod, cryopod.uuid, {}, include_babies=True)
         return cryopod
 

@@ -144,7 +144,8 @@ def test_cryopod_exports_and_imports(api: DinoApi, container: Inventory, temp_fi
     source = next(iter(api.get_all_in_cryopod().values()))
     path = temp_file_folder / "cryopod_export"
     api.export_as_cryopod(source, path)
-    assert sorted(os.listdir(path)) == [f"cryo_{source.cryopod.uuid}.bin", f"cryo_{source.cryopod.uuid}_n.json"]
+    assert sorted(os.listdir(path)) == [f"cryo_{source.cryopod.uuid}.bin", f"cryo_{source.cryopod.uuid}_info.json",
+                                        f"cryo_{source.cryopod.uuid}_n.json"]
 
     imported = api.import_cryopod(path, inventory=container, new_dino_id=False)
     assert imported.uuid != source.cryopod.uuid

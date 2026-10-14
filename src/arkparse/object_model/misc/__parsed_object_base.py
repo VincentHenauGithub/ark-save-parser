@@ -4,6 +4,7 @@ import json
 from arkparse.parsing import ArkBinaryParser
 from pathlib import Path
 from arkparse.logging import ArkSaveLogger
+from arkparse.utils.import_file import store_export_info
 from importlib.resources import files
 from typing import Collection, Dict, TYPE_CHECKING, Optional
 
@@ -149,6 +150,8 @@ class ParsedObjectBase:
 
         with open(name_path, "w") as file:
             json.dump(self.binary.find_names(), file, indent=4)
+
+        store_export_info(path, f"{prefix}{name}", self.save.save_context)
 
     def update_binary(self):
 
