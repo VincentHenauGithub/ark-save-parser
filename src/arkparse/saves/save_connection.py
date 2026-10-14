@@ -159,9 +159,10 @@ class SaveConnection:
         self.close()
 
         # clean up temp file
-        if self.sqlite_db is not None and self.sqlite_db.exists():
+        sqlite_db = getattr(self, "sqlite_db", None)
+        if sqlite_db is not None and sqlite_db.exists():
             try:
-                self.sqlite_db.unlink()
+                sqlite_db.unlink()
             except PermissionError:
                 pass  # File still locked by SQLite, will be cleaned up later
 
@@ -231,7 +232,8 @@ class SaveConnection:
         # print(f"Length of actor transforms: {len(self.save_context.actor_transforms)}")
 
     def close(self):
-        if self.connection:
+        # getattr: __del__ also runs on an instance whose __init__ raised early
+        if getattr(self, "connection", None):
             self.connection.close()
             self.connection = None
 
