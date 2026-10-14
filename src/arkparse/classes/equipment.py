@@ -132,6 +132,7 @@ class Saddles:
     jackalope: str = "/Game/ASA/Dinos/Jackalope/PrimalItemArmor_JackalopeSaddle.PrimalItemArmor_JackalopeSaddle_C"
     lumina: str = "/Game/Dragontopia/Dragons/Eclipsar/Lumina/PrimalItemArmor_LuminaSaddle.PrimalItemArmor_LuminaSaddle_C"
     umbra: str = "/Game/Dragontopia/Dragons/Eclipsar/Umbra/Saddle/PrimalItemArmor_UmbraSaddle.PrimalItemArmor_UmbraSaddle_C"
+    gargantar: str = "/Game/Dragontopia/Dragons/GasBagRhino/Saddle/PrimalItemArmor_GargantarSaddle.PrimalItemArmor_GargantarSaddle_C"
     space_whale_tek: str = "/Game/Genesis/Dinos/SpaceWhale/PrimalItemArmor_SpaceWhaleSaddle_Tek.PrimalItemArmor_SpaceWhaleSaddle_Tek_C"
     spiney_lizard_promo: str = "/Game/ScorchedEarth/Dinos/SpineyLizard/PrimalItemArmor_SpineyLizardPromoSaddle.PrimalItemArmor_SpineyLizardPromoSaddle_C"
 
@@ -150,7 +151,7 @@ class Saddles:
                velonosaur, gigantoraptor, desmodus, soulwyn, gigadesmodus_platform, gigadesmodus, maelwyn,
                aureliax, ossidon, megaraptor, pyromane, crylophosaurus, deinonychus, acrocanthosaurus,
                axolotl, cherufe, giant_turtle, palaeoctopus, spirit_bear_saddle, boaratos, concavenator,
-               grand_tortuga, grand_tortuga_platform, jackalope, lumina, umbra, space_whale_tek,
+               grand_tortuga, grand_tortuga_platform, jackalope, lumina, umbra, gargantar, space_whale_tek,
                spiney_lizard_promo]
     
 class Hazard:

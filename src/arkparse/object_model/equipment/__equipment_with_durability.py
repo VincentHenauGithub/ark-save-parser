@@ -86,7 +86,7 @@ class EquipmentWithDurability(Equipment):
                     Weapons.advanced.assault_rifle, Weapons.primitive.slingshot, Weapons.primitive.stone_club,
                     Weapons.primitive.pike, Weapons.primitive.lance, Weapons.advanced.flamethrower, Weapons.primitive.torch,
                     Weapons.cursed.metal_hatchet, Weapons.cursed.metal_pick, Weapons.cursed.assault_rifle,
-                    Weapons.cursed.pike, Weapons.cursed.flamethrower, Weapons.cursed.tek_sword, Weapons.primitive.whip]  or bp in Arma.all_bps:
+                    Weapons.cursed.pike, Weapons.cursed.flamethrower, Weapons.cursed.tek_sword, Weapons.primitive.whip]  or bp in Arma.all_bps or bp in Arma.gear:
             return 40
         elif bp == Tools.climb_pick:
             return 65
