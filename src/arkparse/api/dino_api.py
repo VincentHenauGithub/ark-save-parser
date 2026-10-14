@@ -49,7 +49,6 @@ _KNOWN_SPECIAL_CASES = [
     "/Game/Genesis/Dinos/Swarms/InsectSwarmChar_BP.InsectSwarmChar_BP_C",
     "/Game/Genesis/Dinos/Swarms/MicrobeSwarmChar_BP.MicrobeSwarmChar_BP_C",
     "/Game/LostColony/Dinos/LostChargePet/LostCharge_LanternPet_Char_BP.LostCharge_LanternPet_Char_BP_C",
-    "/Game/LostColony/Structures/CompanionBed/Structure/BP_CompanionBed_Base.BP_CompanionBed_Base_C",
     "/Game/Water/Vessels/Brig/BrigShipBP.BrigShipBP_C",
     "/Game/Water/Vessels/Brig/BrigShipPlayerFollowingBP_Miniboss.BrigShipPlayerFollowingBP_Miniboss_C",
     "/Game/Water/Vessels/Sloop/SloopShipBP.SloopShipBP_C",
