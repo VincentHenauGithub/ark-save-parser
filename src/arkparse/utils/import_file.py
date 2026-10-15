@@ -91,6 +91,21 @@ class ImportFile:
         parser.replace_name_ids(self.names, save)
         return object_parser(parser.byte_buffer, context)
 
+    def standalone_parser(self) -> "ArkBinaryParser":
+        """A parser for the binary on its own, without a save: its names are read from
+        the export's own name table. For reading an export; not for adding to a save."""
+        from arkparse.saves.save_context import SaveContext
+        from arkparse.saves.save_connection import object_parser
+
+        if self.names is None:
+            raise ValueError(f"{self.path.name} has no name table")
+        context = SaveContext()
+        # The version only selects the object format here; 14 is the first of the newer one.
+        context.save_version = self.save_version or (13 if self.uses_legacy_object_format() else 14)
+        context.set_names({int.from_bytes(self.bytes[int(position):int(position) + 4], "little"): name
+                           for position, name in self.names.items()})
+        return object_parser(self.bytes, context)
+
 
 def _name_encoder(save: "AsaSave") -> Callable[[str], int]:
     """The id of a name in `save`'s name table, adding it when missing."""

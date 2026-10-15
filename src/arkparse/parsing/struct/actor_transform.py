@@ -1,5 +1,5 @@
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Optional, List
+from typing import TYPE_CHECKING, Optional, List, Tuple
 
 import struct
 import re
@@ -16,6 +16,14 @@ from .ark_rotator import ArkRotator
 
 
 FOUNDATION_DISTANCE = 300  # 300 units in ark is 1 foundation
+
+
+def _stored_w(data: dict) -> Optional[float]:
+    """The quaternion's w as stored in a transform's JSON: as "quaternion", or in
+    older exports as "unknown", the bit pattern of the double read as an integer."""
+    if data.get("unknown") is not None:
+        return struct.unpack("<d", struct.pack("<Q", int(data["unknown"]) & 0xFFFFFFFFFFFFFFFF))[0]
+    return data.get("quaternion")
 
 
 def _resolve_sub_map_name(sub_map_name: Optional[str | SubMap]) -> Optional[str]:
@@ -303,6 +311,7 @@ class ActorTransform:
             self.roll = reader.read_double()
             self.yaw = reader.read_double()
             self._quaternion = reader.read_double()
+            self._canonicalise_rotation(self._quaternion)
         elif vector:
             # Initialize from ArkVector and ArkRotator
             self.x = vector.x
@@ -327,6 +336,19 @@ class ActorTransform:
                 self.pitch = data["pitch"]
                 self.yaw = data["yaw"] if data.get("unknown", None) is None else data["roll"]
                 self.roll = data["roll"] if data.get("unknown", None) is None else data["yaw"]
+                self._canonicalise_rotation(_stored_w(data))
+
+    def _canonicalise_rotation(self, w: Optional[float]) -> None:
+        # The rotation is a quaternion (pitch, roll, yaw = its x, y, z) whose w is
+        # recomputed as +sqrt(1 - x² - y² - z²). q and -q are the same rotation, so a
+        # stored negative w is kept by negating x, y and z instead; otherwise the
+        # piece would come back as a different (mirrored) rotation.
+        if w is not None and w < 0:
+            self.pitch, self.roll, self.yaw = -self.pitch, -self.roll, -self.yaw
+
+    def as_quaternion(self) -> Tuple[float, float, float, float]:
+        """The rotation as a unit quaternion (x, y, z, w) with w >= 0."""
+        return (self.pitch, self.roll, self.yaw, self.quaternion)
 
     def __calc_quaterion(self):
         self._quaternion = math.sqrt(1-self.pitch**2 - self.yaw**2 - self.roll**2) if (1-self.pitch**2 - self.yaw**2 - self.roll**2) > 0 else 0
@@ -410,6 +432,7 @@ class ActorTransform:
         loc.pitch = data["pitch"] 
         loc.yaw = data["yaw"] if data.get("unknown", None) is None else data["roll"]
         loc.roll = data["roll"] if data.get("unknown", None) is None else data["yaw"]
+        loc._canonicalise_rotation(_stored_w(data))
         loc.__calc_quaterion()
 
         return loc
