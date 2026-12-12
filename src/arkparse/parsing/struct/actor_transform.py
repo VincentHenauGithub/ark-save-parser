@@ -150,6 +150,14 @@ class MapCoordinateParameters:
                     sub_map_name="OtherBiomes"
                 )
             ]
+        elif map == ArkMap.DRAGONTOPIA:
+            self.map_data = [
+                MapData(
+                    origin=Bounds(-1900000.0, -1900000.0, -500000.0, 1899999.0, 1900000.0, 500000.0),
+                    playable=Bounds(-1900000.0, -1900000.0, -500000.0, 1899999.0, 1900000.0, 500000.0),
+                    sub_map_name=None
+                )
+            ]
         else:  # Fallback MinimapData_Base (ex : The Island)
             self.map_data = [
                 MapData(
