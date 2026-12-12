@@ -77,6 +77,23 @@ def log_property_read(key: str, vtype: ArkValueType, start_pos: int, data_size: 
 # Lookup tables
 # -------------------------------------------------------------------------------------------------
 
+def _read_custom_item_data(bb: "ArkBinaryParser", data_size: int) -> Any:
+    """Reads a CustomItemData struct.
+    The full format (CustomDataBytes, CustomDataDoubles, CustomDataStrings, CustomDataFloats...) is read by ArkCustomItemData.
+    But like any Unreal struct, a CustomItemData may only contain its non-default fields: for example the CachedFuelData
+    of Dragontopia's PrimalItemArmor_IncubatorBackpack only contains CustomDataStrings. ArkCustomItemData expects the full
+    format and failed on it ("Expected CustomDataBytes but got CustomDataStrings"), which made the whole object unreadable.
+    Such partial structs are read generically, as a property list (the struct size keeps the reading aligned)."""
+    start = bb.get_position()
+    if bb.peek_name() == "CustomDataBytes":
+        try:
+            return ArkCustomItemData(bb)
+        except Exception as e:
+            ArkSaveLogger.parser_log(f"CustomItemData at position {start} is not in the full format ({e}): reading it as a property list")
+            bb.set_position(start)
+    return ArkProperty.read_struct_properties(bb, struct_end=start + data_size)
+
+
 # Map ArkStructType enum to constructors. Some need data_size, so we wrap with lambdas of (bb, ds)
 _STRUCT_READERS: Dict[ArkStructType, Callable[["ArkBinaryParser", int], Any]] = {
     ArkStructType.Color: lambda bb, ds: ArkColor(bb),
@@ -93,7 +110,7 @@ _STRUCT_READERS: Dict[ArkStructType, Callable[["ArkBinaryParser", int], Any]] = 
     ArkStructType.ItemNetId: lambda bb, ds: ArkItemNetId(bb),
     ArkStructType.ArkDinoAncestor: lambda bb, ds: ArkDinoAncestorEntry(bb),
     ArkStructType.ArkIntPoint: lambda bb, ds: ArkIntPoint(bb),
-    ArkStructType.ArkCustomItemData: lambda bb, ds: ArkCustomItemData(bb),
+    ArkStructType.ArkCustomItemData: _read_custom_item_data,
     ArkStructType.ArkServerCustomFolder: lambda bb, ds: ArkServerCustomFolder(bb),
     ArkStructType.ArkCraftingResourceRequirement: lambda bb, ds: ArkCraftingResourceRequirement(bb),
     ArkStructType.ArkPlayerDeathReason: lambda bb, ds: ArkPlayerDeathReason(bb),
