@@ -17,6 +17,7 @@ class ArkMap(Enum):
     LOST_COLONY = 13
     GENESIS1 = 14
     DEIMOS_MAP = 15
+    DRAGONTOPIA = 16
 
     def to_file_name(self) -> str:
         """
