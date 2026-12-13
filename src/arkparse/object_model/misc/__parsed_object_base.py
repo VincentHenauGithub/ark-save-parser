@@ -43,7 +43,7 @@ class ParsedObjectBase:
             return
 
         self.save = save
-        if not save.is_in_db(uuid):
+        if not save.is_in_db(uuid) and not save.is_hibernated(uuid):
             ArkSaveLogger.error_log(f"Could not find binary for game object {uuid} in save")
         else:
             self.object = save.get_game_object_by_id(
@@ -54,7 +54,13 @@ class ParsedObjectBase:
         self.__init_props__()
 
     @property
+    def is_hibernated(self) -> bool:
+        return self.object is not None and self.object.is_hibernated
+
+    @property
     def binary(self) -> ArkBinaryParser:
+        if self.is_hibernated:
+            raise ValueError(f"{self.object.blueprint} ({self.object.uuid}) is in the hibernation store: it can be read, not edited")
         if self._binary is None and self.object is not None and self.save is not None:
             self._binary = self.save.get_parser_for_game_object(self.object.uuid)
         return self._binary
