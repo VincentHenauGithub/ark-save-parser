@@ -78,10 +78,19 @@ class Structure(ParsedObjectBase):
     def set_actor_transform(self, actor_transform: ActorTransform):
         self.location = actor_transform
 
-    def set_max_health(self, health: float):
-        self.max_health = health
-        self.binary.replace_float(self.object.find_property("MaxHealth"), float(health))
-        self.update_binary()
+    def set_max_health(self, health: float, heal: bool = True):
+        """Set the structure's MaxHealth (added when the structure doesn't store one yet) and,
+        with `heal`, its current Health to match."""
+        from arkparse.parsing.object_properties import set_properties
+        props = {"MaxHealth": float(health)}
+        if heal:
+            props["Health"] = float(health)
+        set_properties(self.save, self.object.uuid, **props)
+        self._binary = None
+        self.object = self.save.get_game_object_by_id(self.object.uuid)
+        self.max_health = float(health)
+        if heal:
+            self.current_health = float(health)
 
     def heal(self):
         if self.current_health == self.max_health:
@@ -102,6 +111,11 @@ class Structure(ParsedObjectBase):
         new_id = random.randint(0, 2**31 - 1)
         self.id_ = new_id
         self.binary.replace_u32(self.object.find_property("StructureID"), new_id)
+        # Beds, sleeping bags and tek teleporters are listed as spawn / teleport points by
+        # BedID: copies sharing one show up as a single point (or none) in game.
+        bed = self.object.find_property("BedID")
+        if bed is not None:
+            self.binary.replace_u32(bed, random.randint(0, 2**31 - 1))
         super().reidentify(new_uuid, update=update)
 
     def remove_from_save(self, save: AsaSave):

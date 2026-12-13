@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from typing import Optional
 
 from arkparse.player.ark_player import ArkPlayer
 from arkparse.ark_tribe import ArkTribe
@@ -79,12 +80,15 @@ class DinoOwner:
         self.player = player_name if self.player is None else self.player
 
     @staticmethod
-    def from_profile(tribe: ArkTribe, profile: ArkPlayer):
+    def from_profile(tribe: ArkTribe, profile: Optional[ArkPlayer]):
+        """Owner for `tribe`, tamed by `profile` (None for a tribe-only owner,
+        e.g. a tribe without a player profile in the save)."""
         o = DinoOwner()
-        o.imprinter_unique_id = profile.unique_id
-        o.imprinter = profile.char_name
-        o.player = profile.name
-        o.id_ = profile.id_
+        if profile is not None:
+            o.imprinter_unique_id = profile.unique_id
+            o.imprinter = profile.char_name
+            o.player = profile.name
+            o.id_ = profile.id_
         o.tribe = tribe.name
         o.tamer_tribe_id = tribe.tribe_id
         o.tamer_string = tribe.name

@@ -17,7 +17,7 @@ from arkparse.parsing.struct.ark_item_net_id import ArkItemNetId
 from arkparse.parsing.struct import ActorTransform
 from arkparse.parsing.struct import ObjectReference
 from arkparse.saves.asa_save import AsaSave
-from arkparse.saves.save_connection import SaveConnection
+from arkparse.saves.save_connection import SaveConnection, object_parser
 from arkparse.utils.json_utils import DefaultJsonEncoder
 
 from arkparse.enums import ArkEquipmentStat
@@ -39,12 +39,12 @@ class JsonApi:
     def get_actual_value(obj: ArkGameObject, stat: ArkEquipmentStat, internal_value: int) -> float:
         if stat == ArkEquipmentStat.ARMOR:
             d = EquipmentWithArmor.get_default_armor(obj.blueprint)
-            return round(d * (0.0002 * internal_value + 1), 1)
+            return round(d * (EquipmentWithArmor.armor_scale(obj.blueprint) * internal_value + 1), 1)
         elif stat == ArkEquipmentStat.DURABILITY:
             d = EquipmentWithDurability.get_default_dura(obj.blueprint)
-            return d * (0.00025 * internal_value + 1)
+            return d * (EquipmentWithDurability.durability_scale(obj.blueprint) * internal_value + 1)
         elif stat == ArkEquipmentStat.DAMAGE:
-            return round(100.0 + internal_value / 100, 1)
+            return round(100.0 + internal_value * Weapon.damage_multiplier(obj.blueprint), 1)
         elif stat == ArkEquipmentStat.HYPOTHERMAL_RESISTANCE:
             if internal_value == 0:
                 return 0
@@ -454,7 +454,7 @@ class JsonApi:
             for row in cursor:
                 try:
                     obj_uuid = SaveConnection.byte_array_to_uuid(row[0])
-                    byte_buffer = ArkBinaryParser(row[1], self.save.save_context)
+                    byte_buffer = object_parser(row[1], self.save.save_context)
                     # Use the string-name-aware reader: some objects store their
                     # class as an inline string instead of a name-table id, which
                     # a raw read_name() can't resolve (raises when generate_unknown

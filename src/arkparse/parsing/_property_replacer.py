@@ -48,33 +48,28 @@ class PropertyReplacer(PropertyInsertor):
         return None   
 
     def replace_string(self, property : "ArkProperty", value: str):
-        # from arkparse.object_model.ark_game_object import ArkGameObject
-        # ArkSaveLogger.enable_debug = True
-        # ArkSaveLogger.set_file(self, "debug.bin")
-        # obj = ArkGameObject(uuid='', blueprint='', binary_reader=self)
-        # ArkSaveLogger.open_hex_view(True)
+        from ._property_writer import PropertyWriter
 
         self.__check_property_alignment(property)
 
         original_position = self.position
-        new_length = len(value) + 1
-        new_length_byte = (new_length + 4).to_bytes(1, byteorder="little")
+        size_position = property.value_position - 5
 
-        self.position = property.value_position - 5
-        self.read_int() # full length
+        self.position = size_position
+        size = self.read_int()  # the property's payload size
         self.validate_byte(0)
-        current_string = self.read_string()
-        current_nr_of_bytes = len(current_string) + 4
+        # Size the old string by its length prefix, not its decoded text: non-ASCII bytes
+        # are dropped when decoding, and UTF-16 strings (negative length) take 2 bytes a char.
+        length = self.read_int()
+        current_nr_of_bytes = 4 + (length if length >= 0 else -2 * length)
 
-        # replace total length
-        self.replace_bytes(new_length_byte, nr_to_replace=1, position=property.value_position - 5)
-
-        # replace string
-        lengthu32 = new_length.to_bytes(4, byteorder="little")
-        self.replace_bytes(lengthu32 + value.encode("utf-8"), nr_to_replace=current_nr_of_bytes, position=property.value_position)
+        # ASCII, or UTF-16 when the text needs it, terminator included.
+        encoded = PropertyWriter.string(value)
+        self.replace_bytes(struct.pack("<i", size - current_nr_of_bytes + len(encoded)), nr_to_replace=4,
+                           position=size_position)
+        self.replace_bytes(encoded, nr_to_replace=current_nr_of_bytes, position=property.value_position)
 
         self.set_position(original_position)
-        # print(f"Replaced string {current_string} (length={current_nr_of_bytes}) at {property_position} with {value} at {string_pos}")
 
     def replace_u16(self, property : "ArkProperty", new_value: int):
         self.__check_property_alignment(property)

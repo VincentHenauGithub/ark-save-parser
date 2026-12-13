@@ -89,6 +89,8 @@ class Stone:
     bp_ramp_stone = "/Game/PrimalEarth/StructuresPlus/Structures/Ramps/Stone/BP_Ramp_Stone.BP_Ramp_Stone_C"
     large_wall = "/Game/PrimalEarth/StructuresPlus/Structures/Walls_L/Stone/BP_LargeWall_Stone.BP_LargeWall_Stone_C"
 
+    sky_platfom = "/Game/Dragontopia/Structures/SkyPlatform/StructureBP_SkyPlatfom_Stone.StructureBP_SkyPlatfom_Stone_C"
+
     all_bps = [floor, ceiling, doorframe, wall, beam, triangle_foundation, roof, door, gateframe, pillar,
                tri_roof, platform, platform_medium, platform_small, wall_sloped_left, wall_sloped_right,
                stair, tree_platform, ceiling_door_giant, fence_foundation, railing, ramp, ceiling_door,
@@ -106,7 +108,7 @@ class Stone:
                wall_sloped_left_inverted, wall_sloped_right_inverted, wall_sloped_shallow_left_inverted,
                wall_sloped_shallow_left, wall_sloped_shallow_right_inverted, wall_sloped_shallow_right,
                stair_inverted, stairs_half, floor_thin, tri_roof_inverted, double_door, tri_ceiling,
-               double_doorframe, fence_support, bp_ramp_stone, large_wall]
+               double_doorframe, fence_support, bp_ramp_stone, large_wall, sky_platfom]
 class Metal:
     floor = "/Game/PrimalEarth/Structures/Metal/Floor_Metal.Floor_Metal_C"
     wall = "/Game/PrimalEarth/Structures/Metal/Wall_Metal.Wall_Metal_C"
@@ -694,9 +696,11 @@ class Turrets:
     rocket = "/Game/PrimalEarth/Structures/BuildingBases/StructureTurretRocket.StructureTurretRocket_C"
     plant = "/Game/PrimalEarth/Structures/StructureTurretPlant.StructureTurretPlant_C"
 
+    drop_ship_gunner = "/Game/GalaxyWars/Vehicles/Dropship/StructureBP_DropShip_GunnerTurret.StructureBP_DropShip_GunnerTurret_C"
+
     all_bps = [auto, heavy, tek, ballista_thrall, standing_minigun_thrall, base_outpost_attack, anti_flyer,
                standing_cannon, standing_flamethrower, standing_minigun, ballista_base, catapult, minigun,
-               rocket, plant]
+               rocket, plant, drop_ship_gunner]
 
 class Aberration:
     gas_collector = "/Game/Aberration/Structures/GasCollector/GasVein_Base_BP.GasVein_Base_BP_C"
@@ -933,12 +937,17 @@ class Lights:
     standing_torch: str = "/Game/PrimalEarth/Structures/StandingTorch.StandingTorch_C"
     wall_torch: str = "/Game/PrimalEarth/Structures/WallTorch.WallTorch_C"
 
+    dt_ceiling: str = "/Game/Dragontopia/Structures/Lights/StructureBP_DT_Light_Ceiling.StructureBP_DT_Light_Ceiling_C"
+    dt_desk: str = "/Game/Dragontopia/Structures/Lights/StructureBP_DT_Light_Desk.StructureBP_DT_Light_Desk_C"
+    dt_wall: str = "/Game/Dragontopia/Structures/Lights/StructureBP_DT_Light_Wall.StructureBP_DT_Light_Wall_C"
+
     all_bps = [lc_ceiling, lc_desk, lc_ground, lc_wall, chandelier, oil_lamp, oil_lamp_wall,
                oil_lamp_standing, spot, steam_ceiling, steam_desk, steam_ground, steam_wall,
                tof_lights_ceiling, tof_lights_desk, tof_lights_ground, tof_lights_wall,
                wasteland_lights_bonfire, wasteland_lights_ceiling, wasteland_lights_desk,
                wasteland_lights_ground, wasteland_lights_wall, string_double_ww, string_single_droopy_ww,
-               string_single_ww, lamp_post, lamp_post_omni, standing_torch, wall_torch]
+               string_single_ww, lamp_post, lamp_post_omni, standing_torch, wall_torch, dt_ceiling, dt_desk,
+               dt_wall]
 
 class Storage:
     ammo_container: str = "/Game/Genesis2/Structures/AmmoBox/StructureAmmoContainer.StructureAmmoContainer_C"
@@ -999,8 +1008,16 @@ class Ships:
     drivers_seat: str = "/Game/Water/Vessels/Seats/StructureBP_Ship_DriversSeat.StructureBP_Ship_DriversSeat_C"
     drivers_seat_npc: str = "/Game/Water/Vessels/Seats/StructureBP_Ship_DriversSeat_NPC.StructureBP_Ship_DriversSeat_NPC_C"
 
+    shipyard_air_large: str = "/Game/Dragontopia/Structures/AirShipyard/Structure_Shipyard_Air_Large.Structure_Shipyard_Air_Large_C"
+    air_deck_brig: str = "/Game/Dragontopia/Vehicles/AirBrigatine/StructureBP_AirShipDeck_Brig.StructureBP_AirShipDeck_Brig_C"
+    air_deck_sloop: str = "/Game/Dragontopia/Vehicles/AirSloop/StructureBP_AirShipDeck_Sloop.StructureBP_AirShipDeck_Sloop_C"
+    drop_deck_brig: str = "/Game/GalaxyWars/Vehicles/Dropship/StructureBP_DropShipDeck_Brig.StructureBP_DropShipDeck_Brig_C"
+    drop_drivers_seat: str = "/Game/GalaxyWars/Vehicles/Dropship/StructureBP_DropShip_DriversSeat.StructureBP_DropShip_DriversSeat_C"
+    air_drivers_seat: str = "/Game/Water/Vessels/Seats/StructureBP_AirShip_DriversSeat.StructureBP_AirShip_DriversSeat_C"
+
     all_bps = [portable_rope_ladder_preplaced_shipyard, shipyard_large, deck_brig, deck_sloop, door_brig,
-               door_sloop, ladder_mast, ladder_side_new, drivers_seat, drivers_seat_npc]
+               door_sloop, ladder_mast, ladder_side_new, drivers_seat, drivers_seat_npc, shipyard_air_large,
+               air_deck_brig, air_deck_sloop, drop_deck_brig, drop_drivers_seat, air_drivers_seat]
 
 class Displays:
     display_case: str = "/Game/PrimalEarth/Structures/DisplayCase/BP_DisplayCase.BP_DisplayCase_C"
@@ -1099,6 +1116,19 @@ class Misc:
     water_well: str = "/Game/ScorchedEarth/Structures/WaterWell/WaterWell.WaterWell_C"
     wind_trubine: str = "/Game/ScorchedEarth/Structures/WindTurbine/WindTrubine.WindTrubine_C"
 
+    watchtower_big_trees: str = "/Game/Dragontopia/CoreBlueprints/WindBoosts/BP_Watchtower_BigTrees.BP_Watchtower_BigTrees_C"
+    watchtower_electric_island: str = "/Game/Dragontopia/CoreBlueprints/WindBoosts/BP_Watchtower_ElectricIsland.BP_Watchtower_ElectricIsland_C"
+    watchtower_elemental_island: str = "/Game/Dragontopia/CoreBlueprints/WindBoosts/BP_Watchtower_ElementalIsland.BP_Watchtower_ElementalIsland_C"
+    watchtower_glaciar: str = "/Game/Dragontopia/CoreBlueprints/WindBoosts/BP_Watchtower_Glaciar.BP_Watchtower_Glaciar_C"
+    watchtower_volcano: str = "/Game/Dragontopia/CoreBlueprints/WindBoosts/BP_Watchtower_Volcano.BP_Watchtower_Volcano_C"
+    alchemy_cannon_player_down: str = "/Game/Dragontopia/Structures/AlchemyCannon/StructureBP_AlchemyCannon_PlayerDown.StructureBP_AlchemyCannon_PlayerDown_C"
+    alchemy_cannon_player_owned: str = "/Game/Dragontopia/Structures/AlchemyCannon/StructureBP_AlchemyCannon_PlayerOwned.StructureBP_AlchemyCannon_PlayerOwned_C"
+    alchemy_cannon_player_placed: str = "/Game/Dragontopia/Structures/AlchemyCannon/StructureBP_AlchemyCannon_PlayerPlaced.StructureBP_AlchemyCannon_PlayerPlaced_C"
+    alchemy_cannon_player_up: str = "/Game/Dragontopia/Structures/AlchemyCannon/StructureBP_AlchemyCannon_PlayerUp.StructureBP_AlchemyCannon_PlayerUp_C"
+    potion_station: str = "/Game/Dragontopia/Structures/PotionStation/BP_PotionStation.BP_PotionStation_C"
+    sky_platform_generator: str = "/Game/Dragontopia/Structures/SkyPlatformGenerator/BP_SkyPlatformGenerator.BP_SkyPlatformGenerator_C"
+    creature_recall_beacon: str = "/Game/GalaxyWars/Structures/CreatureRecallBeacon/Structure_CreatureRecallBeacon.Structure_CreatureRecallBeacon_C"
+
     all_bps = [shastasaurus_submarine_base, radio_active_lantern_ground_charge, level_heater_core,
                thrall_fire_bowl, thrall_training_dummy, thrall_training_dummy_female, thrall_workbench,
                bloodforge_base, cryo_hospital_base, medical_stand, shoulder_pet_display_stand_primitive_tri,
@@ -1115,7 +1145,10 @@ class Misc:
                air_conditioner, feeding_trough, fireplace, fish_basket, scarecrow, training_dummy, keypad2,
                birthday_cake, ghost, template_tool, wardrums, water_tap, beaver_dam, gate, ladder,
                ladder_rope, vessel, oil_pump, oil_vein_2, oil_vein_base, tent, water_vein_base, water_well,
-               wind_trubine]
+               wind_trubine, watchtower_big_trees, watchtower_electric_island, watchtower_elemental_island,
+               watchtower_glaciar, watchtower_volcano, alchemy_cannon_player_down,
+               alchemy_cannon_player_owned, alchemy_cannon_player_placed, alchemy_cannon_player_up,
+               potion_station, sky_platform_generator, creature_recall_beacon]
 
 
 

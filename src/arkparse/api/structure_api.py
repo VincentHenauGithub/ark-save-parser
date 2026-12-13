@@ -264,7 +264,8 @@ class StructureApi:
         removed = []
         for uuid, obj in structures.items():
             if (owner_tribe_id is None and owner_tribe_name is None) or obj.owner.tribe_id == owner_tribe_id or obj.owner.tribe_name == owner_tribe_name:
-                self.save.remove_obj_from_db(uuid)
+                # The structure's own removal also takes its inventory and items.
+                obj.remove_from_save(self.save)
                 removed.append(uuid)
                 self.parsed_structures.pop(uuid, None)
 

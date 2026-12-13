@@ -16,8 +16,21 @@ from ...utils.json_utils import DefaultJsonEncoder
 
 _LOGGED_WARNINGS = set()
 
+# Armor gained per internal stat point, as a fraction of the base armor.
+ARMOR_SCALE = 0.0002
+# Tek armor scales less: 0.015% per point (cursed tek gloves at 3947 show
+# 286.6 armor, tek pants at 2316 show 242.5, both from a base of 180).
+TEK_ARMOR_SCALE = 0.00015
+
+
 class EquipmentWithArmor(EquipmentWithDurability):
     armor: float = 0
+
+    @staticmethod
+    def armor_scale(bp: str) -> float:
+        if bp in ArmorBps.tek.all_bps or bp in ArmorBps.cursed_tek.all_bps:
+            return TEK_ARMOR_SCALE
+        return ARMOR_SCALE
 
     @staticmethod
     def get_default_armor(bp: str):
@@ -95,7 +108,7 @@ class EquipmentWithArmor(EquipmentWithDurability):
     def get_internal_value(self, stat: ArkEquipmentStat) -> int:
         if stat == ArkEquipmentStat.ARMOR:
             d = EquipmentWithArmor.get_default_armor(self.object.blueprint)
-            value = int((self.armor - d)/(d*0.0002))
+            value = int((self.armor - d)/(d*EquipmentWithArmor.armor_scale(self.object.blueprint)))
             return value if value >= d else d
         else:
             return super().get_internal_value(stat)
@@ -106,7 +119,7 @@ class EquipmentWithArmor(EquipmentWithDurability):
     def get_actual_value(self, stat: ArkEquipmentStat, internal_value: int) -> float:
         if stat == ArkEquipmentStat.ARMOR:
             d = EquipmentWithArmor.get_default_armor(self.object.blueprint)
-            return round(d*(0.0002*internal_value + 1), 1)
+            return round(d*(EquipmentWithArmor.armor_scale(self.object.blueprint)*internal_value + 1), 1)
         else:
             return super().get_actual_value(stat, internal_value)
         

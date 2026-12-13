@@ -9,6 +9,9 @@ from arkparse.object_model.ark_game_object import ArkGameObject
 from .structure import Structure
 from ...parsing import ArkBinaryParser
 
+# Items CurrentItemCount leaves out.
+_NOT_COUNTED_FLAGS = ("bIsEngram", "bHideFromInventoryDisplay")
+
 
 class StructureWithInventory(Structure):
     inventory_uuid: UUID
@@ -46,21 +49,62 @@ class StructureWithInventory(Structure):
         return self.item_count == 0
 
     def set_item_quantity(self, quantity: int):
-        if self.item_count != None:
-            self.binary.replace_u32(self.object.find_property("CurrentItemCount"), quantity)
-            self.item_count = quantity
-            self.update_binary()
+        if self.item_count is None:
+            return
+        current = self.object.find_property("CurrentItemCount")
+        if current is None:
+            self.__insert_item_count(quantity)
+        else:
+            self.binary.replace_u32(current, quantity)
+        self.item_count = quantity
+        self.update_binary()
+
+    def __insert_item_count(self, quantity: int):
+        """Give an empty structure its CurrentItemCount.
+
+        ARK leaves the property out while the count is at its default of 0. In
+        every structure that does carry it, it sits directly before MaxItemCount.
+        """
+        for name in ("CurrentItemCount", "IntProperty"):
+            if self.save.save_context.get_name_id(name) is None:
+                self.save.add_name_to_name_table(name)
+
+        anchor = self.object.find_property("MaxItemCount")
+        if anchor is None:
+            raise ValueError(
+                f"{self.object.blueprint} ({self.object.uuid}) has no MaxItemCount property "
+                "to place CurrentItemCount before")
+        self.binary.insert_int_property(anchor.name_position, "CurrentItemCount", quantity)
+        self.update_object()
+
+    def count_items(self) -> int:
+        """The number of items CurrentItemCount stands for: everything in the
+        inventory except engrams and hidden items.
+
+        The stored counter isn't reliable - ARK lets it drift from the contents,
+        even below zero - so writes set it from this instead of adjusting it.
+        """
+        inventory = self.inventory
+        if inventory is None or inventory.object is None:
+            return 0
+        count = 0
+        for item_uuid in inventory.item_classes:
+            if not self.save.is_in_db(item_uuid):
+                continue
+            item = self.save.get_game_object_by_id(item_uuid, selected_property_names=_NOT_COUNTED_FLAGS)
+            if item is not None and not any(item.get_property_value(flag, False) for flag in _NOT_COUNTED_FLAGS):
+                count += 1
+        return count
 
     def add_item(self, item: UUID):
-        if self.item_count == self.max_item_count:
+        if self.inventory is None:
+            raise ValueError(f"{self.object.blueprint} ({self.object.uuid}) has no inventory")
+
+        if self.count_items() >= self.max_item_count:
             return False
-        
-        if self.item_count == 0:
-            raise ValueError("Currently, adding stuff to empty inventories is not supported!")
-            
-        self.set_item_quantity(self.item_count + 1)
+
         self.inventory.add_item(item)
-        self.update_binary()
+        self.set_item_quantity(self.count_items())
         return True
     
     def update_binary(self):
@@ -69,18 +113,20 @@ class StructureWithInventory(Structure):
         super().update_binary()
 
     def remove_item(self, item: UUID):
-        if self.item_count == 0:
+        if self.inventory is None:
             return
 
-        self.set_item_quantity(self.item_count - 1)
         self.inventory.remove_item(item)
-        self.update_binary()
         self.save.remove_obj_from_db(item)
+        self.set_item_quantity(self.count_items())
 
     def remove_from_save(self, save: AsaSave):
-        for key, _ in self.inventory.items.items():
-            save.remove_obj_from_db(key)
-        save.remove_obj_from_db(self.inventory.object.uuid)
+        inventory = self.inventory
+        if inventory is not None and inventory.object is not None:
+            # item_classes holds exactly the items present in the save.
+            for key in list(inventory.item_classes):
+                save.remove_obj_from_db(key)
+            save.remove_obj_from_db(inventory.object.uuid)
         super().remove_from_save(save)
 
     def clear_items(self):

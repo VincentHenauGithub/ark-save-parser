@@ -79,18 +79,16 @@ def log_property_read(key: str, vtype: ArkValueType, start_pos: int, data_size: 
 
 def _read_custom_item_data(bb: "ArkBinaryParser", data_size: int) -> Any:
     """Reads a CustomItemData struct.
-    The full format (CustomDataBytes, CustomDataDoubles, CustomDataStrings, CustomDataFloats...) is read by ArkCustomItemData.
-    But like any Unreal struct, a CustomItemData may only contain its non-default fields: for example the CachedFuelData
-    of Dragontopia's PrimalItemArmor_IncubatorBackpack only contains CustomDataStrings. ArkCustomItemData expects the full
-    format and failed on it ("Expected CustomDataBytes but got CustomDataStrings"), which made the whole object unreadable.
-    Such partial structs are read generically, as a property list (the struct size keeps the reading aligned)."""
+    Like any Unreal struct, a CustomItemData may hold only its non-default fields: the CachedFuelData of
+    Dragontopia's PrimalItemArmor_IncubatorBackpack has only CustomDataStrings. ArkCustomItemData reads each
+    section only when present, so full and partial structs alike come back as an ArkCustomItemData. A struct
+    it still can't read is read generically, as a property list (the struct size keeps the reading aligned)."""
     start = bb.get_position()
-    if bb.peek_name() == "CustomDataBytes":
-        try:
-            return ArkCustomItemData(bb)
-        except Exception as e:
-            ArkSaveLogger.parser_log(f"CustomItemData at position {start} is not in the full format ({e}): reading it as a property list")
-            bb.set_position(start)
+    try:
+        return ArkCustomItemData(bb)
+    except Exception as e:
+        ArkSaveLogger.parser_log(f"CustomItemData at position {start} could not be read ({e}): reading it as a property list")
+        bb.set_position(start)
     return ArkProperty.read_struct_properties(bb, struct_end=start + data_size)
 
 
@@ -253,6 +251,8 @@ class ArkProperty:
         elif value_type == ArkValueType.Set:
             byte_buffer.set_position(byte_buffer.get_position() - 4)
             prop = ArkProperty.read_set_property(key, value_type.name, position, byte_buffer, data_size)
+        elif value_type == ArkValueType.Enum:
+            prop, value_position = ArkProperty._read_enum_property(key, data_size, byte_buffer)
         else:
             print(
                 f"Unsupported property type {value_type} with data size {data_size} at position {start_data_position}"
@@ -314,6 +314,24 @@ class ArkProperty:
         return ArkProperty(key, ArkValueType.Enum, position, data_size, ArkEnumValue(enum_name)), value_position
 
     @staticmethod
+    def _read_enum_property(key: str, nr_of_type_params: int, bb: "ArkBinaryParser") -> Tuple["ArkProperty", int]:
+        """Read a top-level EnumProperty.
+
+        Its type tree is EnumProperty(<enum>(<module path>), <underlying type>),
+        so what read_property took for the data size is the parameter count, and
+        what it took for the array index is the first parameter's name. The value
+        is always the enumerator's name, whatever the underlying integer type.
+        """
+        bb.set_position(bb.get_position() - 4)
+        ArkProperty._skip_type_params(bb, nr_of_type_params)
+        size = bb.read_uint32()
+        position = bb.read_int() if bb.read_byte() & 0x01 else 0  # HasArrayIndex
+        value_position = bb.get_position()
+        enum_name = bb.read_name()
+        ArkSaveLogger.parser_log(f"[ENUM: key={key}; value={ArkEnumValue(enum_name)}; start_pos={value_position}]")
+        return ArkProperty(key, ArkValueType.Enum, position, size, ArkEnumValue(enum_name)), value_position
+
+    @staticmethod
     def _skip_property_value(value_type: ArkValueType, position: int, data_size: int, bb: "ArkBinaryParser") -> None:
         """Advance `bb` past an unwanted property's value without building it.
 
@@ -339,7 +357,7 @@ class ArkProperty:
             bb.set_position(bb.get_position() - 4)
             ArkProperty.read_set_property("_", value_type.name, position, bb, data_size)
         elif value_type == ArkValueType.Enum:
-            bb.skip_bytes(data_size)
+            ArkProperty._read_enum_property("_", data_size, bb)
         else:
             print(
                 f"Unsupported property type {value_type} with data size {data_size} at position {bb.get_position()}"
@@ -412,7 +430,7 @@ class ArkProperty:
         map_name = "None"
 
         if key_type == ArkValueType.Struct:
-            value_type = bb.read_name()
+            return ArkProperty._read_struct_keyed_map(key, position, bb, struct_names)
         else:
             if key_type == ArkValueType.Byte and ArkValueType.from_name(bb.peek_name()) is None:
                 # Enum-keyed map (e.g. TMap<TEnumAsByte<EFoo>, ...>): the key's
@@ -450,12 +468,6 @@ class ArkProperty:
         map_items = bb.read_uint32()
         ArkSaveLogger.parser_log(f"Map has {map_items} items")
 
-        if key_type == ArkValueType.Struct:
-            ArkSaveLogger.warning_log( f"Map with key type {key_type} is currently not supported, skipping map prop")
-            bb.set_position(start_of_data + data_size)
-            return None
-        
-
         entries: List[ArkProperty] = []
         for _ in range(map_items):
             if value_type == ArkValueType.Struct:
@@ -477,6 +489,82 @@ class ArkProperty:
         prop = ArkProperty(key, value_type_name, position, 0, ArkPropertyContainer(entries))
         
         return prop
+
+    @staticmethod
+    def _skip_type_params(bb: "ArkBinaryParser", count: int) -> None:
+        """Skip `count` entries of a property tag's type tree ([name][param count][params...])."""
+        for _ in range(count):
+            bb.read_name()
+            ArkProperty._skip_type_params(bb, bb.read_uint32())
+
+    @staticmethod
+    def _read_map_struct(bb: "ArkBinaryParser", struct_type: str) -> Any:
+        """A struct inside a map: its dedicated reader, or a None-terminated property list."""
+        ark_struct_type = ArkStructType.from_type_name(struct_type)
+        if ark_struct_type in _STRUCT_READERS:
+            return _STRUCT_READERS[ark_struct_type](bb, 0)
+        props: List[ArkProperty] = []
+        while bb.has_more():
+            p = ArkProperty.read_property(bb)
+            if p is None:
+                break
+            props.append(p)
+        return ArkPropertyContainer(props)
+
+    @staticmethod
+    def _read_struct_keyed_map(key: str, position: int, bb: "ArkBinaryParser", key_params: int) -> "ArkProperty":
+        """A TMap with struct keys (e.g. TMap<FVector, UObject*>).
+
+        Read from the type tree the tag spells out: [key struct name][its params],
+        [value type][value params], then [data size][tag flags], the entries to
+        remove, the entry count and the entries. The data size gives the exact
+        end, so an entry layout that can't be read skips the map instead of
+        losing the rest of the object.
+        """
+        key_struct = None
+        for i in range(key_params):
+            name = bb.read_name()
+            if i == 0:
+                key_struct = name
+            ArkProperty._skip_type_params(bb, bb.read_uint32())
+
+        value_type = bb.read_value_type_by_name()
+        value_params = bb.read_uint32()
+        value_struct = None
+        for i in range(value_params):
+            name = bb.read_name()
+            if i == 0:
+                value_struct = name
+            ArkProperty._skip_type_params(bb, bb.read_uint32())
+
+        data_size = bb.read_int()
+        flags = bb.read_byte()
+        if flags & 0x01:  # array index
+            position = bb.read_int()
+        if flags & 0x02:  # property guid
+            bb.skip_bytes(16)
+        end = bb.get_position() + data_size
+
+        entries: List[ArkProperty] = []
+        try:
+            bb.read_int()  # entries to remove
+            count = bb.read_int()
+            for _ in range(count):
+                map_key = ArkProperty._read_map_struct(bb, key_struct)
+                if value_type == ArkValueType.Struct:
+                    value = ArkProperty._read_map_struct(bb, value_struct)
+                else:
+                    value = ArkProperty.read_property_value(value_type, bb)
+                entries.append(ArkProperty(map_key, value_type.name, 0, 0, value))
+            if bb.get_position() != end:
+                raise ValueError(f"read up to {bb.get_position()}, map ends at {end}")
+        except Exception as e:
+            ArkSaveLogger.warning_log(
+                f"Could not read map {key} (key {key_struct}, value {value_type.name}): {e}; skipping it")
+            entries = []
+            bb.set_position(end)
+
+        return ArkProperty(key, ArkValueType.Map.name, position, 0, ArkPropertyContainer(entries))
 
     @staticmethod
     def read_struct_map(key_type: ArkValueType, bb: "ArkBinaryParser", map_name: str) -> "ArkProperty":

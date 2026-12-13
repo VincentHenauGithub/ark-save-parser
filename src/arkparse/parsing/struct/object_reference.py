@@ -1,3 +1,4 @@
+import struct
 from dataclasses import dataclass
 from uuid import UUID
 from typing import TYPE_CHECKING
@@ -5,6 +6,7 @@ from arkparse.logging import ArkSaveLogger
 
 if TYPE_CHECKING:
     from arkparse.parsing import ArkBinaryParser
+    from arkparse.parsing._property_writer import PropertyWriter
 
 @dataclass
 class ObjectReference:
@@ -34,6 +36,9 @@ class ObjectReference:
             ArkSaveLogger.parser_log(f"Reading type at position {reader.position} with name table")
             type = reader.read_short()
             ArkSaveLogger.parser_log(f"ObjectReference type: {type}, position: {reader.position}")
+            # Kept so the reference can be written back as it was read (paths
+            # come with either of two type codes).
+            self.raw_type = type
 
             if type == ObjectReference.TYPE_PATH or type == ObjectReference.TYPE_NAME_2:
                 self.type = ObjectReference.TYPE_PATH
@@ -91,6 +96,17 @@ class ObjectReference:
     
     def __str__(self):
         return f"ObjectReference(type={self.type}, value={self.value})"
+
+    def to_bytes(self, writer: "PropertyWriter") -> bytes:
+        """The reference as a save (one with a name table) stores it."""
+        if self.type == ObjectReference.TYPE_UUID:
+            return struct.pack("<H", ObjectReference.TYPE_UUID) + UUID(self.value).bytes
+        if self.type == ObjectReference.TYPE_PATH:
+            raw_type = getattr(self, "raw_type", ObjectReference.TYPE_PATH)
+            return struct.pack("<H", raw_type) + writer.name(self.value)
+        if self.type == ObjectReference.TYPE_ID:
+            return struct.pack("<Hi", ObjectReference.TYPE_ID, self.value)
+        raise ValueError(f"Cannot write an ObjectReference of type {self.type}")
 
 def get_uuid_reference_bytes(uuid: UUID) -> bytes:
     bytes_ = bytearray()

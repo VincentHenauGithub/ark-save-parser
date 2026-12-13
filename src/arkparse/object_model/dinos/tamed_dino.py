@@ -20,6 +20,9 @@ from arkparse.utils.json_utils import DefaultJsonEncoder
 if TYPE_CHECKING:
     from arkparse.object_model.cryopods.cryopod import Cryopod
 
+# Team id cryopod mods give the dinos they hold; not a real tribe.
+PLACEHOLDER_TEAM = 2000000000
+
 class TamedDino(Dino):
     owner: DinoOwner
     inv_uuid: UUID
@@ -112,7 +115,7 @@ class TamedDino(Dino):
     @property
     def ancestor_ids(self) -> set[DinoId]:
         if self.object is None:
-            return []
+            return set()
         ancestors: List[ArkDinoAncestorEntry] = self.object.get_property_value("DinoAncestors", [])
         ancestors_m: List[ArkDinoAncestorEntry] = self.object.get_property_value("DinoAncestorsMale", [])
         ids = set()
@@ -123,6 +126,22 @@ class TamedDino(Dino):
             ids.add(anc.female.id_)
             ids.add(anc.male.id_)
         return ids
+
+    @property
+    def owning_team(self) -> Optional[int]:
+        """The team that owns this dino.
+
+        Cryopod mods store PLACEHOLDER_TEAM as the team of a dino they hold; its
+        owner is then whoever holds the cryopod. None when that can't be found.
+        """
+        team = self.owner.target_team if self.owner is not None else None
+        if team is not None and team != PLACEHOLDER_TEAM:
+            return team
+        if self.cryopod is None or self.cryopod.owner_inv_uuid is None or self.save is None:
+            return None
+        holder = self.save.get_container_of_inventory(self.cryopod.owner_inv_uuid)
+        holder_team = holder.get_property_value("TargetingTeam") if holder is not None else None
+        return holder_team if holder_team != PLACEHOLDER_TEAM else None
     
     def add_experience(self, amount: float):
         self.stats.add_experience(amount)
@@ -140,7 +159,7 @@ class TamedDino(Dino):
     
     def remove_from_save(self):
         if self.inventory is not None:
-            for item in list(self.inventory.items.keys()):
+            for item in [*self.inventory.items.keys(), *self.inventory.equipped_items]:
                 self.save.remove_obj_from_db(item)
             self.save.remove_obj_from_db(self.inv_uuid)
         super().remove_from_save()
@@ -165,11 +184,29 @@ class TamedDino(Dino):
         self.update_binary()
 
     def set_name(self, name: str):
-        if self.tamed_name is not None:
-            self.binary.replace_string(self.object.find_property("TamedName"), name)
-            self.tamed_name = name
-            self.update_binary()
-            self.update_object()
+        # A tame that was never named has no TamedName property at all (ARK
+        # leaves out the empty default), so it is rewritten rather than replaced:
+        # in place if present, otherwise directly before TamedTimeStamp, where
+        # named tames carry it.
+        current = next((p for p in self.object.properties if p.name == "TamedName"), None)
+        if current is not None:
+            position = current.name_position
+            self.binary.set_position(position)
+            self.binary.snip_bytes(len(current.bytes))
+        else:
+            anchor = next((p for anchor_name in ("TamedTimeStamp", "bServerInitializedDino", "bIsFemale")
+                           for p in self.object.properties if p.name == anchor_name), None)
+            if anchor is None:
+                raise ValueError(f"Dino {self.object.uuid} has no property to place TamedName before")
+            position = anchor.name_position
+            for table_name in ("TamedName", "StrProperty"):
+                if self.save.save_context.get_name_id(table_name) is None:
+                    self.save.add_name_to_name_table(table_name)
+
+        self.binary.insert_string_property(position, "TamedName", name)
+        self.tamed_name = name
+        self.update_binary()
+        self.update_object()
 
     def add_item(self, item: UUID):        
         if self.inventory is None:

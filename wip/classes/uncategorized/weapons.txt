@@ -1,0 +1,5 @@
+/Game/Dragontopia/Weapons/DragonfireLauncher/PrimalItem_Alchemy_Potion.PrimalItem_Alchemy_Potion_C
+/Game/Dragontopia/Weapons/DragonfireLauncher/PrimalItem_WeaponDragonfireLauncher.PrimalItem_WeaponDragonfireLauncher_C
+/Game/PrimalEarth/CoreBlueprints/Weapons/WeapSpyglass.WeapSpyglass_C
+/Game/PrimalEarth/CoreBlueprints/Weapons/WeapStoneHatchet.WeapStoneHatchet_C
+/Game/PrimalEarth/CoreBlueprints/Weapons/WeapStonePick.WeapStonePick_C

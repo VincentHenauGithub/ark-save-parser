@@ -45,7 +45,9 @@ def test_game_time(save: AsaSave, snapshot: Snapshot):
     ctx = save.save_context
     print(f"Map: {ctx.map_name}  Day: {ctx.current_day}  Time: {ctx.current_time}")
     assert ctx.current_time != 0, "current_time is 0"
-    assert ctx.current_day != 0, "current_day is 0"
+    # Day 0 is legitimate (a new world): the day number is only saved once it
+    # leaves its default.
+    snapshot.check("current_day", ctx.current_day)
     snapshot.check("map_name", str(ctx.map_name))
 
 

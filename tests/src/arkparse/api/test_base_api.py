@@ -9,13 +9,18 @@ from arkparse.object_model.misc.object_owner import ObjectOwner
 from arkparse.parsing.struct import ActorTransform, ArkVector
 from arkparse.object_model.misc.inventory import Inventory
 
+def _is_export_file(file: Path) -> bool:
+    # The fixture bases were exported before the save version was recorded next
+    # to each binary (in an _info.json), so those files are left out of comparisons.
+    return file.is_file() and not file.name.endswith("_info.json")
+
 def count_files_in_folder(folder: Path) -> int:
     """
     Counts the number of files in a given folder.
     """
     if not folder.exists():
         return 0
-    return sum(1 for _ in folder.iterdir() if _.is_file())
+    return sum(1 for _ in folder.iterdir() if _is_export_file(_))
 
 def get_file_names_in_folder(folder: Path) -> set:
     """
@@ -23,7 +28,7 @@ def get_file_names_in_folder(folder: Path) -> set:
     """
     if not folder.exists():
         return set()
-    all_files = {f.name for f in folder.iterdir() if f.is_file()}
+    all_files = {f.name for f in folder.iterdir() if _is_export_file(f)}
     all_files.remove("base.json")  # Exclude base.json if it exists
     return all_files
 

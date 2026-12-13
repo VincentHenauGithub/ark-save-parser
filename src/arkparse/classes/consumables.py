@@ -177,6 +177,8 @@ class Misc:
     consumable_eatable_rhynio_pheromone: str = "/Game/PrimalEarth/Dinos/Rhyniognatha/Impregnation/PrimalItemConsumableEatable_RhynioPheromone.PrimalItemConsumableEatable_RhynioPheromone_C"
     cactus_sap: str = "/Game/ScorchedEarth/CoreBlueprints/Consumables/PrimalItemConsumable_CactusSap.PrimalItemConsumable_CactusSap_C"
 
+    cooked_meat_bacon: str = "/Game/ASA/Dinos/Boaratos/Loot/PrimalItemConsumable_CookedMeat_Bacon.PrimalItemConsumable_CookedMeat_Bacon_C"
+
     all_bps = [sweet_veggie_cake, soap, bio_toxin, honey, bison_milk, hemogoblin_cocktail_asa,
                cooked_meat_jerky_fire_lion_craftable, cooked_prime_meat_jerky_fire_lion_craftable,
                kibble_ratfish_treats, nameless_venom, gacha_pod, owl_pellet, blood_sap,
@@ -184,7 +186,7 @@ class Misc:
                crafted_anniversary_candy, dino_poop_large, dino_poop_medium, dino_poop_medium_on_fire,
                dino_poop_small, fe_crafted_candy_corn, festive_dino_candy, human_poop, iced_canteen,
                iced_canteen_refill, iced_water_jar, iced_water_jar_refill, raw_prime_meat_fish,
-               consumable_eatable_rhynio_pheromone, cactus_sap]
+               consumable_eatable_rhynio_pheromone, cactus_sap, cooked_meat_bacon]
 
 class UnderwaterEggs:
     underwater_helicoprion: str = "/Game/ASA/Dinos/Helicoprion/Egg/PrimalItemConsumable_UnderwaterEgg_Helicoprion.PrimalItemConsumable_UnderwaterEgg_Helicoprion_C"
@@ -295,6 +297,11 @@ class FertilizedEggs:
     vulture: str = "/Game/ScorchedEarth/Dinos/Vulture/PrimalItemConsumable_Egg_Vulture_Fertilized.PrimalItemConsumable_Egg_Vulture_Fertilized_C"
     deinonychus: str = "/Game/Valguero/Dinos/Deinonychus/PrimalItemConsumable_Egg_Deinonychus_Fertilized.PrimalItemConsumable_Egg_Deinonychus_Fertilized_C"
 
+    draco_classic_crystal: str = "/Game/Dragontopia/Dragons/Classic/Crystal/Egg/PrimalItemConsumable_Egg_Draco_Classic_Crystal_Fertilized.PrimalItemConsumable_Egg_Draco_Classic_Crystal_Fertilized_C"
+    draco_lumina: str = "/Game/Dragontopia/Dragons/Eclipsar/Lumina/Eggs/PrimalItemConsumable_Egg_Draco_Fertilized_Lumina.PrimalItemConsumable_Egg_Draco_Fertilized_Lumina_C"
+    draco_porcupine: str = "/Game/Dragontopia/Dragons/Porcupine/Egg/PrimalItemConsumable_Egg_Draco_Porcupine_Fertilized.PrimalItemConsumable_Egg_Draco_Porcupine_Fertilized_C"
+    wyvern_poison_nest: str = "/Game/Dragontopia/Missions/Outpost/DragonNest/Base/Eggs/PrimalItemConsumable_Egg_Wyvern_Fertilized_Poison_Nest.PrimalItemConsumable_Egg_Wyvern_Fertilized_Poison_Nest_C"
+
     all_bps = [acro, archelon_asa, cerato_asa, cryolophosaurus, deino_asa, dreadnoughtus, fasola,
                fasola_aberrant, gigantoraptor, maelizard_large, maelizard_medium, maelizard_small,
                maelizard_special, maelizard_x_large, maelizard_x_small, shoulder_dragon_autumn,
@@ -308,7 +315,8 @@ class FertilizedEggs:
                quetz_bionic, raptor, raptor_bionic, rex, rex_bionic, sarco, sarco_aberrant, spider, spino,
                spino_aberrant, stego, stego_aberrant, stego_bionic, tapejara, therizino, trike, turtle,
                turtle_aberrant, wyvern_fire, wyvern_lightning, wyvern_poison, yuty, mantis, moth,
-               spiney_lizard, vulture, deinonychus]
+               spiney_lizard, vulture, deinonychus, draco_classic_crystal, draco_lumina, draco_porcupine,
+               wyvern_poison_nest]
 
 class Eggs:
     acro: str = "/Game/ASA/Dinos/Acrocanthosaurus/Egg/PrimalItemConsumable_Egg_Acro.PrimalItemConsumable_Egg_Acro_C"
@@ -400,6 +408,8 @@ class Eggs:
     vulture: str = "/Game/ScorchedEarth/Dinos/Vulture/PrimalItemConsumable_Egg_Vulture.PrimalItemConsumable_Egg_Vulture_C"
     deinonychus: str = "/Game/Valguero/Dinos/Deinonychus/PrimalItemConsumable_Egg_Deinonychus.PrimalItemConsumable_Egg_Deinonychus_C"
 
+    draco_porcupine: str = "/Game/Dragontopia/Dragons/Porcupine/Egg/PrimalItemConsumable_Egg_Draco_Porcupine.PrimalItemConsumable_Egg_Draco_Porcupine_C"
+
     all_bps = [acro, archelon_asa, cerato_asa, concavenator, cryolophosaurus, deino_asa, dreadnoughtus,
                fasola, gigantoraptor, maelizard_large, maelizard_medium, maelizard_small, maelizard_special,
                maelizard_x_large, maelizard_x_small, val_megaraptor, shoulder_dragon, yi_ling, basilisk,
@@ -410,7 +420,7 @@ class Eggs:
                oviraptor, pachy, pachyrhino, para, para_bionic, pegomastax, pela, phoenix, ptero, quetz,
                quetz_bionic, raptor, raptor_bionic, rex, rex_bionic, sarco, spino, stego, stego_bionic,
                tapejara, terror_bird, therizino, trike, trike_bionic, troodon, turtle, yuty, camelsaurus,
-               spiney_lizard, vulture, deinonychus]
+               spiney_lizard, vulture, deinonychus, draco_porcupine]
 
 class Emotes:
     dj_craftable: str = "/Game/PrimalEarth/CoreBlueprints/Items/Consumables/Emotes/Craftables/PrimalItemConsumable_UnlockEmote_DJ_Craftable.PrimalItemConsumable_UnlockEmote_DJ_Craftable_C"

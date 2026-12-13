@@ -63,9 +63,12 @@ class Stone:
     tri_roof: str = "/Game/PrimalEarth/StructuresPlus/Structures/Roofs_Tri/Stone/PrimalItemStructure_TriRoof_Stone.PrimalItemStructure_TriRoof_Stone_C"
     large_wall: str = "/Game/PrimalEarth/StructuresPlus/Structures/Walls_L/Stone/PrimalItemStructure_LargeWall_Stone.PrimalItemStructure_LargeWall_Stone_C"
 
+    sky_platform: str = "/Game/Dragontopia/Structures/SkyPlatform/PrimalItemStructure_SkyPlatform_Stone.PrimalItemStructure_SkyPlatform_Stone_C"
+
     all_bps = [cliff_platform, pipe_intake, pipe_tap, wall_sloped_left, ceiling, ceiling_door_giant, door,
                fence_foundation, floor, gate, gate_large, gateframe, gateframe_large, pillar, railing, wall,
-               tree_platform, ladder, ceiling_door_xl, tri_ceiling, tri_foundation, ramp, tri_roof, large_wall]
+               tree_platform, ladder, ceiling_door_xl, tri_ceiling, tri_foundation, ramp, tri_roof,
+               large_wall, sky_platform]
 
 class Metal:
     cliff_platform: str = "/Game/Aberration/Structures/CliffPlatforms/Metal_CliffPlatform/PrimalItemStructure_Metal_CliffPlatform.PrimalItemStructure_Metal_CliffPlatform_C"
@@ -317,8 +320,10 @@ class Lights:
     standing_torch: str = "/Game/PrimalEarth/CoreBlueprints/Items/Structures/Misc/PrimalItemStructure_StandingTorch.PrimalItemStructure_StandingTorch_C"
     wall_torch: str = "/Game/PrimalEarth/CoreBlueprints/Items/Structures/Misc/PrimalItemStructure_WallTorch.PrimalItemStructure_WallTorch_C"
 
+    dt_lights: str = "/Game/Dragontopia/Structures/Lights/PrimalItemStructure_DT_Lights.PrimalItemStructure_DT_Lights_C"
+
     all_bps = [lc_lights, oil_lamp, spot, steam_lights, tof_lights, wasteland_lights, lamppost, lamppost_omni,
-               standing_torch, wall_torch]
+               standing_torch, wall_torch, dt_lights]
 
 class Storage:
     balloon: str = "/Game/Extinction/Structures/ItemBalloon/PrimalItemStructure_StorageBox_Balloon.PrimalItemStructure_StorageBox_Balloon_C"
@@ -360,7 +365,10 @@ class Plants:
 class Ships:
     shipyard_large: str = "/Game/Packs/TidesOfFortune/Structures/Shipyard/PrimalItemStructure_Shipyard_Large.PrimalItemStructure_Shipyard_Large_C"
 
-    all_bps = [shipyard_large]
+    shipyard_air_large: str = "/Game/Dragontopia/Structures/AirShipyard/PrimalItemStructure_Shipyard_Air_Large.PrimalItemStructure_Shipyard_Air_Large_C"
+    drop_deployment_module: str = "/Game/GalaxyWars/Vehicles/Dropship/PrimalItemStructure_DropShipDeploymentModule.PrimalItemStructure_DropShipDeploymentModule_C"
+
+    all_bps = [shipyard_large, shipyard_air_large, drop_deployment_module]
 
 class Displays:
     painting_canvas: str = "/Game/PrimalEarth/CoreBlueprints/Items/Structures/Misc/PrimalItemStructure_PaintingCanvas.PrimalItemStructure_PaintingCanvas_C"
@@ -442,6 +450,11 @@ class Misc:
     water_well: str = "/Game/ScorchedEarth/Structures/WaterWell/PrimalItemStructure_WaterWell.PrimalItemStructure_WaterWell_C"
     wind_turbine: str = "/Game/ScorchedEarth/Structures/WindTurbine/PrimalItemStructure_WindTurbine.PrimalItemStructure_WindTurbine_C"
 
+    alchemy_cannon: str = "/Game/Dragontopia/Structures/AlchemyCannon/PrimalItemStructure_AlchemyCannon.PrimalItemStructure_AlchemyCannon_C"
+    potion_station: str = "/Game/Dragontopia/Structures/PotionStation/PrimalItemStructure_PotionStation.PrimalItemStructure_PotionStation_C"
+    sky_platform_generator: str = "/Game/Dragontopia/Structures/SkyPlatformGenerator/PrimalItemStructure_SkyPlatformGenerator.PrimalItemStructure_SkyPlatformGenerator_C"
+    creature_recall_beacon: str = "/Game/GalaxyWars/Structures/CreatureRecallBeacon/PrimalItemStructure_CreatureRecallBeacon.PrimalItemStructure_CreatureRecallBeacon_C"
+
     all_bps = [dark_altar, gas_collector, portable_ladder, cryo_fridge, pressure_plate,
                lost_colony_bloodforge, lost_colony_cryo_hospital, lost_colony_medical_stand,
                lost_colony_shoulder_pet_display_stand, lost_colony_warbench, drawing_sheet, saloon_piano,
@@ -451,7 +464,8 @@ class Misc:
                underwater_base, stocking, easter_egg, hw_grave, scarecrow, training_dummy, air_conditioner,
                beer_barrel, cannon, feeding_trough, fireplace, keypad, sea_mine, sleeping_bag_hide,
                power_generator, toilet, tree_tap, fish_basket, rope_ladder, war_map, wardrums, bee_hive,
-               birthday_cake, vessel, oil_pump, tent, water_well, wind_turbine]
+               birthday_cake, vessel, oil_pump, tent, water_well, wind_turbine, alchemy_cannon,
+               potion_station, sky_platform_generator, creature_recall_beacon]
 
 class StructureItems:
     adobe: Adobe = Adobe()

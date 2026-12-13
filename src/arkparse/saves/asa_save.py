@@ -10,18 +10,53 @@ from arkparse.parsing.ark_binary_parser import ArkBinaryParser
 from arkparse.object_model.misc.__parsed_object_base import ParsedObjectBase
 from arkparse.enums import ArkMap
 from arkparse.object_model.ark_game_object import ArkGameObject
-from .save_connection import SaveConnection
+from .save_connection import SaveConnection, object_parser
 from .save_context import SaveContext
+from .save_reuse import SaveReuse, ReuseStats
+from arkparse.parsing.struct.actor_transform import ActorTransform
+
+_ACTOR_TRANSFORM_SIZE = 7 * 8
+
+
+def _is_full_parse(config: GameObjectReaderConfiguration) -> bool:
+    return (
+        config.uuid_filter is None
+        and config.blueprint_name_filter is None
+        and not config.property_names
+        and not config.selected_property_names
+        and not config.excluded_property_names
+    )
 
 class AsaSave:
     # Populate manually if constructor parameter use_connection is False
     
 
-    def __init__(self, path: Path = None, contents: bytes = None, read_only: bool = False, use_connection: bool = True, map: ArkMap = None):
+    def __init__(self, path: Path = None, contents: bytes = None, read_only: bool = False, use_connection: bool = True, map: ArkMap = None,
+                 previous_save: Optional["AsaSave"] = None, reuse_properties: bool = True):
+        """
+        previous_save: an earlier parse of the same save (e.g. the previous
+            autosave). Objects whose binary is unchanged are taken over from it
+            instead of being parsed again, and changed objects reuse their
+            unchanged properties (unless `reuse_properties` is False); see
+            arkparse.saves.save_reuse. Only objects `previous_save` has already
+            parsed can be reused, so parse it fully first for the most benefit.
+            Its database isn't read, so it may be closed. The new save holds on
+            to `previous_save` until it has parsed all objects (an unfiltered
+            `get_game_objects()`) or `release_previous_save()` is called.
+            Adopted objects share their parsed property values with
+            `previous_save`; treat those as read-only (arkparse's own editing
+            goes through the binary and a reparse). Requires `use_connection`.
+        """
 
         self.save_context = SaveContext()
         self.parsed_objects: Dict[uuid.UUID, ArkGameObject] = {}
+        if map is None and previous_save is not None:
+            map = previous_save._map
         self._map = map
+        self._reuse: Optional[SaveReuse] = None
+        self._reuse_stats: Optional[ReuseStats] = None
+        # Bytes the actor transforms were parsed from, so a later save can reuse them.
+        self._actor_transforms_source: Optional[bytes] = None
 
         # Populate manually if constructor parameter use_connection is False
         self.custom_value_GameModeCustomBytes: Optional['ArkBinaryParser'] = None
@@ -30,16 +65,45 @@ class AsaSave:
         self.game_obj_binaries: Optional['Dict[uuid.UUID, Optional[bytes]]'] = None
         self.all_classes: Optional['list[str]'] = None
         self.containers: Optional[Dict[uuid.UUID, ArkGameObject]] = None
+        self._containers_by_inventory: Optional[Dict[uuid.UUID, ArkGameObject]] = None
 
         self.profile_data_in_db = False
         self.save_dir = path.parent if path is not None else None
         self.save_connection = None
         if use_connection:
             self.save_connection = SaveConnection(save_context=self.save_context, path=path, contents=contents, read_only=read_only)
+            if previous_save is not None:
+                self._attach_previous_save(previous_save, reuse_properties)
             self.initialize()
 
     def __del__(self):
         self.close()
+
+    def _attach_previous_save(self, previous_save: "AsaSave", reuse_properties: bool):
+        # Only one generation is kept: the previous save drops its own predecessor,
+        # so reparsing a series of saves doesn't chain them all in memory.
+        previous_save.release_previous_save()
+        reuse = SaveReuse(previous_save, self.save_context, reuse_properties=reuse_properties)
+        self._reuse_stats = reuse.stats
+        if reuse.enabled:
+            self._reuse = reuse
+            self.save_connection.reuse = reuse
+
+    def release_previous_save(self):
+        """Stop reusing the previous save and drop the reference to it."""
+        # getattr: also runs from __del__ -> close() on a partially constructed save.
+        reuse = getattr(self, "_reuse", None)
+        if reuse is not None:
+            reuse.release()
+            self._reuse = None
+        connection = getattr(self, "save_connection", None)
+        if connection is not None:
+            connection.reuse = None
+
+    @property
+    def reuse_stats(self) -> Optional[ReuseStats]:
+        """What was taken over from `previous_save` (None if none was given)."""
+        return self._reuse_stats
 
     def set_map(self, map: ArkMap):
         self._map = map
@@ -108,12 +172,14 @@ class AsaSave:
         current_time = 0
         current_day = 0
 
-        for _, obj in objs.items():
-            day_id = obj.get_property_value("theDayNumberToMakeSerilizationWork", None)
-            if day_id is not None:
-                current_day = day_id
-                current_time = obj.get_property_value("CurrentTime", 0)
-                break
+        # Prefer the day cycle that carries a day number. The number is left out of
+        # the save while it is still 0 (the first day), so a day cycle with only a
+        # time of day still counts.
+        day_cycles = [obj for obj in objs.values() if obj.get_property_value("CurrentTime", None) is not None]
+        day_cycles.sort(key=lambda obj: obj.get_property_value("theDayNumberToMakeSerilizationWork", None) is None)
+        if day_cycles:
+            current_time = day_cycles[0].get_property_value("CurrentTime")
+            current_day = day_cycles[0].get_property_value("theDayNumberToMakeSerilizationWork", 0)
 
         self.save_context.current_time = current_time
         self.save_context.current_day = current_day
@@ -140,20 +206,30 @@ class AsaSave:
             config.property_names = ["MyInventoryComponent"]
             self.containers = self.get_game_objects(config)
             ArkSaveLogger.save_log(f"Found {len(self.containers)} containers with MyInventoryComponent property")
+            self._containers_by_inventory = None
 
-        for _, container in self.containers.items():
-            # print(container.get_short_name())
-            if container.get_property_value("MyInventoryComponent") is not None and uuid.UUID(container.get_property_value("MyInventoryComponent").value) == inv_uuid:
-                return container
-        return None
+        if self._containers_by_inventory is None:
+            self._containers_by_inventory = {}
+            for _, container in self.containers.items():
+                inventory = container.get_property_value("MyInventoryComponent")
+                if inventory is not None:
+                    self._containers_by_inventory.setdefault(uuid.UUID(inventory.value), container)
+
+        return self._containers_by_inventory.get(inv_uuid)
 
     def read_actor_locations(self):
         actor_transforms = self.get_custom_value("ActorTransforms")
         ArkSaveLogger.save_log("Actor transforms table retrieved")
         if actor_transforms:
-            at, atp = actor_transforms.read_actor_transforms()
+            result = None
+            if self._reuse is not None:
+                result = self._reuse.read_actor_transforms(actor_transforms)
+            if result is None:
+                result = actor_transforms.read_actor_transforms()
+            at, atp = result
             self.save_context.actor_transforms = at
             self.save_context.actor_transform_positions = atp
+            self._actor_transforms_source = actor_transforms.byte_buffer
         # print(f"Length of actor transforms: {len(self.save_context.actor_transforms)}")
 
     def get_actor_transform(self, uuid: uuid.UUID):
@@ -185,7 +261,7 @@ class AsaSave:
 
     def get_parser_for_game_object(self, obj_uuid: uuid.UUID) -> Optional[ArkBinaryParser]:
         if self.game_obj_binaries is not None and obj_uuid in self.game_obj_binaries:
-            return ArkBinaryParser(self.game_obj_binaries[obj_uuid], self.save_context)
+            return object_parser(self.game_obj_binaries[obj_uuid], self.save_context)
         if self.save_connection is not None:
             return self.save_connection.get_parser_for_game_object(obj_uuid)
         return None
@@ -203,7 +279,11 @@ class AsaSave:
             self.save_connection.replace_value_in_custom_tables(search, replace)
 
     def get_obj_uuids(self) -> Collection[uuid.UUID]:
-        return self.get_obj_uuids()
+        if self.game_obj_binaries is not None:
+            return list(self.game_obj_binaries.keys())
+        if self.save_connection is not None:
+            return self.save_connection.get_obj_uuids()
+        return []
     
     def print_tables_and_sizes(self):
         if self.save_connection is not None:
@@ -244,8 +324,34 @@ class AsaSave:
             self.save_connection.add_actor_transforms(new_actor_transforms)
 
     def modify_actor_transform(self, uuid: uuid.UUID, binary_data: bytes):
+        if self.save_connection is not None and self.save_connection.modify_actor_transform(uuid, binary_data):
+            self._update_actor_transform_in_memory(uuid, binary_data)
+
+    def _update_actor_transform_in_memory(self, obj_uuid: uuid.UUID, binary_data: bytes):
+        """Make a transform written to the database visible without rereading
+        every transform: in the save context and on parsed objects."""
+        transform = ActorTransform(ArkBinaryParser(binary_data, self.save_context))
+        self.save_context.actor_transforms[obj_uuid] = transform
+        caches = [self.parsed_objects]
         if self.save_connection is not None:
-            self.save_connection.modify_actor_transform(uuid, binary_data)
+            caches.append(self.save_connection.parsed_objects)
+        for cache in caches:
+            obj = cache.get(obj_uuid)
+            if obj is not None:
+                obj.location = transform
+
+        # A later save reusing this one compares its records against these bytes,
+        # so they must keep matching the transforms in memory.
+        source = self._actor_transforms_source
+        position = self.save_context.actor_transform_positions.get(obj_uuid)
+        if source is None or position is None:
+            return
+        if len(binary_data) != _ACTOR_TRANSFORM_SIZE:
+            self._actor_transforms_source = None
+            return
+        if not isinstance(source, bytearray):
+            source = self._actor_transforms_source = bytearray(source)
+        source[position + 16:position + 16 + _ACTOR_TRANSFORM_SIZE] = binary_data
 
     def store_db(self, path: Path):
         if self.save_connection is not None:
@@ -266,7 +372,11 @@ class AsaSave:
             return self.parsed_objects
         else:
             if self.save_connection is not None:
-                return self.save_connection.get_game_objects(reader_config)
+                objects = self.save_connection.get_game_objects(reader_config)
+                if self._reuse is not None and _is_full_parse(reader_config):
+                    # Everything is parsed now; nothing left to take from the previous save.
+                    self.release_previous_save()
+                return objects
             return {}
     
     def get_all_present_classes(self):
@@ -300,7 +410,7 @@ class AsaSave:
                 return cached_obj
         if self.game_obj_binaries is not None and obj_uuid in self.game_obj_binaries:
             bin = self.game_obj_binaries[obj_uuid]
-            reader = ArkBinaryParser(bin, self.save_context)
+            reader = object_parser(bin, self.save_context)
             obj = SaveConnection.parse_as_predefined_object(
                 obj_uuid,
                 reader.read_name(),
@@ -332,5 +442,6 @@ class AsaSave:
         return None
 
     def close(self):
+        self.release_previous_save()
         if self.save_connection is not None:
             self.save_connection.close()
