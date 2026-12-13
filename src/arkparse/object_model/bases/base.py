@@ -231,6 +231,9 @@ class Base:
             stack = Ammo.generate_from_template(Classes.equipment.ammo.advanced_rifle_bullet, save, parent_uuid)
         elif item_class == Classes.resources.Basic.element_shard:
             stack = Resource.generate_from_template(Classes.resources.Basic.element_shard, save, parent_uuid)
+        elif "/Resources/PrimalItemResource_" in item_class:
+            # Any other resource (sparkpowder for torches, say): the resource template fits them all.
+            stack = Resource.generate_from_template(item_class, save, parent_uuid)
         else:
             raise ValueError(f"Unknown fuel item class: {item_class}")
 
