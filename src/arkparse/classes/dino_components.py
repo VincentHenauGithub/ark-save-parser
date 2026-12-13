@@ -224,6 +224,22 @@ class StatusComponents:
     dino_status_brig_ship_player_following_miniboss: str = "/Game/Water/Vessels/Brig/DinoCharacterStatusComponent_BP_BrigShipPlayerFollowing_Miniboss.DinoCharacterStatusComponent_BP_BrigShipPlayerFollowing_Miniboss_C"
     dino_status_sloop_ship: str = "/Game/Water/Vessels/Sloop/DinoCharacterStatusComponent_BP_SloopShip.DinoCharacterStatusComponent_BP_SloopShip_C"
 
+    dino_status_cerberus: str = "/Game/ASA/Dinos/Cerberus/DinoCharacterStatusComponent_BP_Cerberus.DinoCharacterStatusComponent_BP_Cerberus_C"
+    dino_status_stone_construct_base: str = "/Game/Dragontopia/Dinos/Bots/StoneConstruct/DinoCharacterStatusComponent_BP_StoneConstruct_Base.DinoCharacterStatusComponent_BP_StoneConstruct_Base_C"
+    dino_status_classic_dragon_crystal: str = "/Game/Dragontopia/Dragons/Classic/Crystal/DinoCharacterStatusComponent_BP_ClassicDragon_Crystal.DinoCharacterStatusComponent_BP_ClassicDragon_Crystal_C"
+    dino_status_classic_dragon_fire: str = "/Game/Dragontopia/Dragons/Classic/Fire/DinoCharacterStatusComponent_BP_ClassicDragon_Fire.DinoCharacterStatusComponent_BP_ClassicDragon_Fire_C"
+    dino_status_classic_dragon_grass: str = "/Game/Dragontopia/Dragons/Classic/Grass/DinoCharacterStatusComponent_BP_ClassicDragon_Grass.DinoCharacterStatusComponent_BP_ClassicDragon_Grass_C"
+    dino_status_classic_dragon_ice: str = "/Game/Dragontopia/Dragons/Classic/Ice/DinoCharacterStatusComponent_BP_ClassicDragon_Ice.DinoCharacterStatusComponent_BP_ClassicDragon_Ice_C"
+    dino_status_draco_umbra: str = "/Game/Dragontopia/Dragons/Eclipsar/Umbra/DinoCharacterStatusComponent_BP_Draco_Umbra.DinoCharacterStatusComponent_BP_Draco_Umbra_C"
+    dino_status_draco_gargantar: str = "/Game/Dragontopia/Dragons/GasBagRhino/DinoCharacterStatusComponent_BP_Draco_Gargantar.DinoCharacterStatusComponent_BP_Draco_Gargantar_C"
+    dino_status_draco_hydra: str = "/Game/Dragontopia/Dragons/Hydra/DinoCharacterStatusComponent_BP_Draco_Hydra.DinoCharacterStatusComponent_BP_Draco_Hydra_C"
+    dino_status_draco_porcupine: str = "/Game/Dragontopia/Dragons/Porcupine/DinoCharacterStatusComponent_BP_DracoPorcupine.DinoCharacterStatusComponent_BP_DracoPorcupine_C"
+    dino_status_draco_qilin: str = "/Game/Dragontopia/Dragons/Qilin/DinoCharacterStatusComponent_BP_Draco_Qilin.DinoCharacterStatusComponent_BP_Draco_Qilin_C"
+    dino_status_x_wing: str = "/Game/Dragontopia/Dragons/XWing/DinoCharacterStatusComponent_BP_XWing.DinoCharacterStatusComponent_BP_XWing_C"
+    dino_status_dropship: str = "/Game/GalaxyWars/Vehicles/Dropship/DinoCharacterStatusComponent_BP_Dropship.DinoCharacterStatusComponent_BP_Dropship_C"
+    dino_status_hover_skiff: str = "/Game/Genesis/Dinos/TEKHoverSkiff/DinoCharacterStatusComponent_BP_HoverSkiff.DinoCharacterStatusComponent_BP_HoverSkiff_C"
+    dino_status_deinonychus: str = "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Deinonychus.DinoCharacterStatusComponent_BP_Deinonychus_C"
+
     all_bps = [dino_status_acrocanthosaurus, dino_status_archelon_asa, dino_status_bison,
                dino_status_boaratos, dino_status_cat, dino_status_ceratosaurus_asa, dino_status_concavenator,
                dino_status_cryolophosaurus, dino_status_dark_pegasus, dino_status_deino_asa,
@@ -284,7 +300,12 @@ class StatusComponents:
                dino_status_deathworm_minion, dino_status_mantis, dino_status_moth, dino_status_rock_golem,
                dino_status_rubble_golem, dino_status_spiney_lizard, dino_status_vulture,
                dino_status_mega_wyvern, dino_status_wyvern, dino_status_brig_ship,
-               dino_status_brig_ship_player_following_miniboss, dino_status_sloop_ship]
+               dino_status_brig_ship_player_following_miniboss, dino_status_sloop_ship, dino_status_cerberus,
+               dino_status_stone_construct_base, dino_status_classic_dragon_crystal,
+               dino_status_classic_dragon_fire, dino_status_classic_dragon_grass,
+               dino_status_classic_dragon_ice, dino_status_draco_umbra, dino_status_draco_gargantar,
+               dino_status_draco_hydra, dino_status_draco_porcupine, dino_status_draco_qilin,
+               dino_status_x_wing, dino_status_dropship, dino_status_hover_skiff, dino_status_deinonychus]
 
 class InventoryComponents:
     acrocanthosaurus: str = "/Game/ASA/Dinos/Acrocanthosaurus/DinoTamedInventoryComponent_Acrocanthosaurus.DinoTamedInventoryComponent_Acrocanthosaurus_C"
@@ -446,6 +467,11 @@ class InventoryComponents:
     rock_golem: str = "/Game/ScorchedEarth/Dinos/RockGolem/DinoTamedInventoryComponent_BP_RockGolem.DinoTamedInventoryComponent_BP_RockGolem_C"
     vulture: str = "/Game/ScorchedEarth/Dinos/Vulture/DinoTamedInventoryComponent_Vulture.DinoTamedInventoryComponent_Vulture_C"
 
+    classic_dragon_crystal: str = "/Game/Dragontopia/Dragons/Classic/Crystal/DinoTamedInventoryComponent_BP_ClassicDragon_Crystal.DinoTamedInventoryComponent_BP_ClassicDragon_Crystal_C"
+    draco_porcupine: str = "/Game/Dragontopia/Dragons/Porcupine/DinoTamedInventoryComponent_DracoPorcupine.DinoTamedInventoryComponent_DracoPorcupine_C"
+    qilin: str = "/Game/Dragontopia/Dragons/Qilin/DinoTamedInventoryComponent_Qilin.DinoTamedInventoryComponent_Qilin_C"
+    hover_skiff: str = "/Game/Genesis/Dinos/TEKHoverSkiff/DinoTamedInventoryComponent_HoverSkiff.DinoTamedInventoryComponent_HoverSkiff_C"
+
     all_bps = [acrocanthosaurus, archelon_asa, bison, boaratos, cat, cryolophosaurus, dark_pegasus, deino_asa,
                dreadnoughtus, fasola, fire_lion, gigantoraptor, helicoprion, val_megaraptor, shasta,
                shoulder_dragon_autumn, shoulder_dragon_spring, shoulder_dragon_summer, shoulder_dragon_winter,
@@ -467,7 +493,7 @@ class InventoryComponents:
                raptor, rex, rhino, saber, sarco, sauro, scorpion, spider_s, spiney_beaver, spino, stag, stego,
                tapejara, terrorbird, therizino, thyla, titan, toad, trike, turtle, wyvern, zom_wyvern,
                dino_wild_inventory_pegomastax, rhynio, dino_inventory_motor_raft, camelsaurus, mantis, moth,
-               rock_golem, vulture]
+               rock_golem, vulture, classic_dragon_crystal, draco_porcupine, qilin, hover_skiff]
 
 class AIControllers:
     acro: str = "/Game/ASA/Dinos/Acrocanthosaurus/Acro_AIController_BP.Acro_AIController_BP_C"
@@ -630,6 +656,16 @@ class AIControllers:
     wyvern: str = "/Game/ScorchedEarth/Dinos/Wyvern/Wyvern_AIController_BP.Wyvern_AIController_BP_C"
     wyvern_lightning: str = "/Game/ScorchedEarth/Dinos/Wyvern/Wyvern_AIController_BP_Lightning.Wyvern_AIController_BP_Lightning_C"
 
+    val_megaraptor: str = "/Game/ASA/Dinos/Megaraptor/ValMegaraptor_AIController_BP.ValMegaraptor_AIController_BP_C"
+    spirit_bear: str = "/Game/ASA/Dinos/SpiritBear/Gameplay/SpiritBear_AIController_BP.SpiritBear_AIController_BP_C"
+    lantern_lizard: str = "/Game/Aberration/Dinos/LanternLizard/LanternLizard_AIController_BP.LanternLizard_AIController_BP_C"
+    draco_tamed: str = "/Game/Dragontopia/Dragons/Base/DracoTamed_AIController_BP.DracoTamed_AIController_BP_C"
+    draco: str = "/Game/Dragontopia/Dragons/Base/Draco_AIController_BP.Draco_AIController_BP_C"
+    gargantar: str = "/Game/Dragontopia/Dragons/GasBagRhino/Gargantar_AIController_BP.Gargantar_AIController_BP_C"
+    draco_porcupine: str = "/Game/Dragontopia/Dragons/Porcupine/DracoPorcupine_AIController_BP.DracoPorcupine_AIController_BP_C"
+    qilin: str = "/Game/Dragontopia/Dragons/Qilin/Qilin_AI_Controller.Qilin_AI_Controller_C"
+    gas_bags: str = "/Game/Extinction/Dinos/GasBag/AI/GasBags_AIController_BP.GasBags_AIController_BP_C"
+
     all_bps = [acro, archelon_asa, bison, cat, cat_tamed, cerato_asa, cryolophosaurus, dark_pegasus,
                deinosuchus_asa, deinotherium_asa, fasola, fire_lion, gigantoraptor, helicoprion,
                rag_ice_wyvern, shoulder_dragon, xiphactinus_asa, yi_ling, cave_wolf, chupa_cabra, crab,
@@ -647,7 +683,9 @@ class AIControllers:
                purlovia, quetz, mega_raptor, raptor, rex, rhynio, saber, salmon, sarco, sauropod, scorpion,
                sheep, spider, spino, stag, stego, tapejara, terror_bird, therizino, thylacoleo, toad, trike,
                trilobite, troodon, turtle, tusoteuthis, rhino, yutyrannus, camelsaurus, jerboa, jugbug,
-               mantis, moth, phoenix, rock_golem, spiney_lizard, vulture, wyvern, wyvern_lightning]
+               mantis, moth, phoenix, rock_golem, spiney_lizard, vulture, wyvern, wyvern_lightning,
+               val_megaraptor, spirit_bear, lantern_lizard, draco_tamed, draco, gargantar, draco_porcupine,
+               qilin, gas_bags]
 
 class HarvestComponents:
     gargoyle_harvest: str = "/Game/LostColony/Dinos/Gargoyle/GargoyleHarvestComponent.GargoyleHarvestComponent_C"
@@ -669,9 +707,13 @@ class HarvestComponents:
     huge_wyvern: str = "/Game/ScorchedEarth/CoreBlueprints/HarvestComponents/DinoDeathHarvestingComponent_Huge_Wyvern.DinoDeathHarvestingComponent_Huge_Wyvern_C"
     tiny_lots_hide: str = "/Game/ScorchedEarth/CoreBlueprints/HarvestComponents/DinoDeathHarvestingComponent_Tiny_LotsHide.DinoDeathHarvestingComponent_Tiny_LotsHide_C"
 
+    medium_some_keratin: str = "/Game/PrimalEarth/CoreBlueprints/HarvestComponents/DinoDeathHarvestingComponent_Medium_SomeKeratin.DinoDeathHarvestingComponent_Medium_SomeKeratin_C"
+    small_silk: str = "/Game/ScorchedEarth/CoreBlueprints/HarvestComponents/DinoDeathHarvestingComponent_Small_Silk.DinoDeathHarvestingComponent_Small_Silk_C"
+
     all_bps = [gargoyle_harvest, huge, huge_more_meat, lamb, large, large_less_keratin, medium,
                medium_keratin_and_hide, medium_more_hide, small, small_less_keratin, small_pelt, tiny,
-               tiny_meat_only, tiny_organo_polymer, tiny_pelt, huge_wyvern, tiny_lots_hide]
+               tiny_meat_only, tiny_organo_polymer, tiny_pelt, huge_wyvern, tiny_lots_hide,
+               medium_some_keratin, small_silk]
 
 class DinoComponents:
     status_components: StatusComponents = StatusComponents()

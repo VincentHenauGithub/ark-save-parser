@@ -90,10 +90,24 @@ class Alphas:
     mega_palaeoctopus = "/Game/Packs/TidesOfFortune/Dinos/Paleoctopus/MegaPalaeoctopus_Character_BP.MegaPalaeoctopus_Character_BP_C"
     megalosaurus_tek_cave = "/Game/PrimalEarth/Dinos/Megalosaurus/Megalosaurus_Character_BP_TekCave.Megalosaurus_Character_BP_TekCave_C"
 
+    classic_dragon_crystal_alpha = "/Game/Dragontopia/Dragons/Classic/Crystal/Alpha/ClassicDragon_Crystal_Alpha_Character_BP.ClassicDragon_Crystal_Alpha_Character_BP_C"
+    classic_dragon_fire_alpha = "/Game/Dragontopia/Dragons/Classic/Fire/Alpha/ClassicDragon_Fire_Alpha_Character_BP.ClassicDragon_Fire_Alpha_Character_BP_C"
+    classic_dragon_grass_alpha = "/Game/Dragontopia/Dragons/Classic/Grass/Alpha/ClassicDragon_Grass_Alpha_Character_BP.ClassicDragon_Grass_Alpha_Character_BP_C"
+    classic_dragon_ice_alpha = "/Game/Dragontopia/Dragons/Classic/Ice/Alpha/ClassicDragon_Ice_Alpha_Character_BP.ClassicDragon_Ice_Alpha_Character_BP_C"
+    alpha_lumina = "/Game/Dragontopia/Dragons/Eclipsar/Lumina/Alpha/Alpha_Lumina_Character_BP.Alpha_Lumina_Character_BP_C"
+    alpha_umbra = "/Game/Dragontopia/Dragons/Eclipsar/Umbra/Alpha/Alpha_Umbra_Character_BP.Alpha_Umbra_Character_BP_C"
+    alpha_gargantar = "/Game/Dragontopia/Dragons/GasBagRhino/Alpha/Alpha_Gargantar_Character_BP.Alpha_Gargantar_Character_BP_C"
+    alpha_draco_hydra = "/Game/Dragontopia/Dragons/Hydra/Alpha/Alpha_DracoHydra_Character_BP.Alpha_DracoHydra_Character_BP_C"
+    alpha_draco_porcupine = "/Game/Dragontopia/Dragons/Porcupine/Alpha/Alpha_DracoPorcupine_Character_BP.Alpha_DracoPorcupine_Character_BP_C"
+    alpha_qilin = "/Game/Dragontopia/Dragons/Qilin/Alpha/Alpha_Qilin_Character_BP.Alpha_Qilin_Character_BP_C"
+
     all_bps = [alpha_reaper_king, alpha_karkinos, alpha_basilisk, alpha_carnotaurus, alpha_megalodon,
                alpha_mosasaurus, alpha_raptor, alpha_deathworm, alpha_rex, alpha_tuso, alpha_leedsichthys,
                alpha_fire_wyvern, alpha_revenant, alpha_ossidon, alpha_chupa_cabra, ocean_megalodon,
-               astral_megalodon, mega_palaeoctopus, megalosaurus_tek_cave]
+               astral_megalodon, mega_palaeoctopus, megalosaurus_tek_cave, classic_dragon_crystal_alpha,
+               classic_dragon_fire_alpha, classic_dragon_grass_alpha, classic_dragon_ice_alpha, alpha_lumina,
+               alpha_umbra, alpha_gargantar, alpha_draco_hydra, alpha_draco_porcupine, alpha_qilin] + \
+              paleo.all_bps
 
 class Flyers:
     class Wyverns:
@@ -305,7 +319,7 @@ class Paleo:
 
     all_bps = [yuti, fasola, gigantoraptor, kentro, megalosaur, moschops,
                purlovia, raptor, sarco, spino, stego, thyla, trike,
-               giga, rex, legacy_rex, paleo_rex, mosa, mosa2, deinotherium]
+               giga, giga2, rex, legacy_rex, paleo_rex, mosa, mosa2, deinotherium]
 
 class Thralls:
     carno_thrall: str = "/Game/LostColony/Dinos/Thrall/Characters/RideableCreatures/Carno_Character_BP_Thrall.Carno_Character_BP_Thrall_C"
@@ -438,11 +452,45 @@ class Misc:
     purlovia_polar: str = "/Game/PrimalEarth/Dinos/Purlovia/Purlovia_Character_BP_Polar.Purlovia_Character_BP_Polar_C"
     bionic_trike: str = "/Game/PrimalEarth/Dinos/Trike/BionicTrike_Character_BP.BionicTrike_Character_BP_C"
 
+    cerberus: str = "/Game/ASA/Dinos/Cerberus/Cerberus_Character_BP.Cerberus_Character_BP_C"
+    stone_construct_armored: str = "/Game/Dragontopia/Dinos/Bots/StoneConstruct/StoneConstruct_Character_BP_Armored.StoneConstruct_Character_BP_Armored_C"
+    stone_construct_armored_flying: str = "/Game/Dragontopia/Dinos/Bots/StoneConstruct/StoneConstruct_Character_BP_Armored_Flying.StoneConstruct_Character_BP_Armored_Flying_C"
+    tek_hover_skiff: str = "/Game/Genesis/Dinos/TEKHoverSkiff/TekHoverSkiff_Character_BP.TekHoverSkiff_Character_BP_C"
+    dodo_birthday: str = "/Game/PrimalEarth/Dinos/Dodo/Dodo_Character_BP_Birthday.Dodo_Character_BP_Birthday_C"
+    deinonychus: str = "/Game/PrimalEarth/Dinos/Raptor/Uberraptor/Deinonychus_Character_BP.Deinonychus_Character_BP_C"
+
     all_bps = [boaratos, concavenator, ice_golem, jackalope, xenomorph_male_chupa, xenomorph_male_lunar,
                pteroteuthis, pteroteuthis_surface, bog_spider, cherufe, giant_turtle, shapeshifter_small,
                space_whale, boss_bat, devil_fox, young_ice_fox_dino_companion_wild_clone, kirayli,
                cave_minotaur_new, axolotl_small, palaeoctopus, parrot, ammonite, mosa_cave, purlovia_polar,
-               bionic_trike]
+               bionic_trike, cerberus, stone_construct_armored, stone_construct_armored_flying,
+               tek_hover_skiff, dodo_birthday, deinonychus]
+
+class Dragons:
+    classic_dragon_crystal: str = "/Game/Dragontopia/Dragons/Classic/Crystal/ClassicDragon_Crystal_Character_BP.ClassicDragon_Crystal_Character_BP_C"
+    classic_dragon_fire: str = "/Game/Dragontopia/Dragons/Classic/Fire/ClassicDragon_Fire_Character_BP.ClassicDragon_Fire_Character_BP_C"
+    classic_dragon_grass: str = "/Game/Dragontopia/Dragons/Classic/Grass/ClassicDragon_Grass_Character_BP.ClassicDragon_Grass_Character_BP_C"
+    classic_dragon_ice: str = "/Game/Dragontopia/Dragons/Classic/Ice/ClassicDragon_Ice_Character_BP.ClassicDragon_Ice_Character_BP_C"
+    gargantar: str = "/Game/Dragontopia/Dragons/GasBagRhino/Gargantar_Character_BP.Gargantar_Character_BP_C"
+    draco_hydra: str = "/Game/Dragontopia/Dragons/Hydra/DracoHydra_Character_BP.DracoHydra_Character_BP_C"
+    draco_porcupine: str = "/Game/Dragontopia/Dragons/Porcupine/DracoPorcupine_Character_BP.DracoPorcupine_Character_BP_C"
+    qilin: str = "/Game/Dragontopia/Dragons/Qilin/Qilin_Character_BP.Qilin_Character_BP_C"
+    x_wing: str = "/Game/Dragontopia/Dragons/XWing/XWing_Character_BP.XWing_Character_BP_C"
+    classic_dragon_crystal_outpost: str = "/Game/Dragontopia/Missions/Outpost/Creatures/ClassicDragon_Crystal_Character_BP_Outpost.ClassicDragon_Crystal_Character_BP_Outpost_C"
+    classic_dragon_fire_outpost: str = "/Game/Dragontopia/Missions/Outpost/Creatures/ClassicDragon_Fire_Character_BP_Outpost.ClassicDragon_Fire_Character_BP_Outpost_C"
+    classic_dragon_grass_outpost: str = "/Game/Dragontopia/Missions/Outpost/Creatures/ClassicDragon_Grass_Character_BP_Outpost.ClassicDragon_Grass_Character_BP_Outpost_C"
+    classic_dragon_ice_outpost: str = "/Game/Dragontopia/Missions/Outpost/Creatures/ClassicDragon_Ice_Character_BP_Outpost.ClassicDragon_Ice_Character_BP_Outpost_C"
+    draco_hydra_outpost: str = "/Game/Dragontopia/Missions/Outpost/Creatures/DracoHydra_Character_BP_Outpost.DracoHydra_Character_BP_Outpost_C"
+    gargantar_outpost: str = "/Game/Dragontopia/Missions/Outpost/Creatures/Gargantar_Character_BP_Outpost.Gargantar_Character_BP_Outpost_C"
+    lumina_outpost: str = "/Game/Dragontopia/Missions/Outpost/Creatures/Lumina_Character_BP_Outpost.Lumina_Character_BP_Outpost_C"
+    qilin_outpost: str = "/Game/Dragontopia/Missions/Outpost/Creatures/Qilin_Character_BP_Outpost.Qilin_Character_BP_Outpost_C"
+    umbra_outpost: str = "/Game/Dragontopia/Missions/Outpost/Creatures/Umbra_Character_BP_Outpost.Umbra_Character_BP_Outpost_C"
+
+    all_bps = [classic_dragon_crystal, classic_dragon_fire, classic_dragon_grass, classic_dragon_ice,
+               gargantar, draco_hydra, draco_porcupine, qilin, x_wing, classic_dragon_crystal_outpost,
+               classic_dragon_fire_outpost, classic_dragon_grass_outpost, classic_dragon_ice_outpost,
+               draco_hydra_outpost, gargantar_outpost, lumina_outpost, qilin_outpost, umbra_outpost]
+
 
 
 
@@ -581,6 +629,7 @@ class Dinos:
     astral: Astral = Astral()
     biome_variants: BiomeVariants = BiomeVariants()
     misc: Misc = Misc()
+    dragons: Dragons = Dragons()
 
     all_bps = [
         roll_rat, rock_drake, basilisk, ravager, reaper_queen, cosmo,
@@ -612,4 +661,5 @@ class Dinos:
     ]  + abberant.all_bps + flyers.all_bps + \
         dlc_dinos.all_bps + shoulder_pets.all_bps + non_tameable.all_bps + \
         paleo.all_bps + \
-            thralls.all_bps + lightning.all_bps + astral.all_bps + biome_variants.all_bps + misc.all_bps
+            thralls.all_bps + lightning.all_bps + astral.all_bps + biome_variants.all_bps + misc.all_bps + \
+            dragons.all_bps

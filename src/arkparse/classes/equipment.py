@@ -136,6 +136,17 @@ class Saddles:
     space_whale_tek: str = "/Game/Genesis/Dinos/SpaceWhale/PrimalItemArmor_SpaceWhaleSaddle_Tek.PrimalItemArmor_SpaceWhaleSaddle_Tek_C"
     spiney_lizard_promo: str = "/Game/ScorchedEarth/Dinos/SpineyLizard/PrimalItemArmor_SpineyLizardPromoSaddle.PrimalItemArmor_SpineyLizardPromoSaddle_C"
 
+    cerberus: str = "/Game/ASA/Dinos/Cerberus/PrimalItemArmor_CerberusSaddle.PrimalItemArmor_CerberusSaddle_C"
+    chameleon: str = "/Game/ASA/Dinos/Chameleon/PrimalItemArmor_ChameleonSaddle.PrimalItemArmor_ChameleonSaddle_C"
+    classic_dragon_crystal: str = "/Game/Dragontopia/Dragons/Classic/Crystal/Saddle/PrimalItemArmor_ClassicDragon_CrystalSaddle.PrimalItemArmor_ClassicDragon_CrystalSaddle_C"
+    classic_dragon_fire: str = "/Game/Dragontopia/Dragons/Classic/Fire/Saddle/PrimalItemArmor_ClassicDragon_FireSaddle.PrimalItemArmor_ClassicDragon_FireSaddle_C"
+    classic_dragon_grass: str = "/Game/Dragontopia/Dragons/Classic/Grass/Saddle/PrimalItemArmor_ClassicDragon_GrassSaddle.PrimalItemArmor_ClassicDragon_GrassSaddle_C"
+    classic_dragon_ice: str = "/Game/Dragontopia/Dragons/Classic/Ice/Saddle/PrimalItemArmor_ClassicDragon_IceSaddle.PrimalItemArmor_ClassicDragon_IceSaddle_C"
+    hydra2: str = "/Game/Dragontopia/Dragons/Hydra/Saddle/PrimalItemArmor_Hydra2Saddle.PrimalItemArmor_Hydra2Saddle_C"
+    qilin: str = "/Game/Dragontopia/Dragons/Qilin/Saddle/PrimalItemArmor_QilinSaddle.PrimalItemArmor_QilinSaddle_C"
+    titan_dragon_platform: str = "/Game/Dragontopia/Dragons/TitanDragon/Saddle/PrimalItemArmor_TitanDragonSaddle_Platform.PrimalItemArmor_TitanDragonSaddle_Platform_C"
+    x_wing: str = "/Game/Dragontopia/Dragons/XWing/Saddle/PrimalItemArmor_XWingSaddle.PrimalItemArmor_XWingSaddle_C"
+
     all_bps = [yi_ling, archelon, ceratosaurus, deinosuchus, fasolasuchus, gigantoraptor_ASA, shastasaurus,
                xiphactinus, helicoprion, saddle_cart_btt, rockdrake_btt, allo, ankylo, argentavis, arthro,
                baryonyx, basilo, castoroides, carcha, carno, chalico, daeodon, diplodocus, dire_bear, doedi,
@@ -152,7 +163,8 @@ class Saddles:
                aureliax, ossidon, megaraptor, pyromane, crylophosaurus, deinonychus, acrocanthosaurus,
                axolotl, cherufe, giant_turtle, palaeoctopus, spirit_bear_saddle, boaratos, concavenator,
                grand_tortuga, grand_tortuga_platform, jackalope, lumina, umbra, gargantar, space_whale_tek,
-               spiney_lizard_promo]
+               spiney_lizard_promo, cerberus, chameleon, classic_dragon_crystal, classic_dragon_fire,
+               classic_dragon_grass, classic_dragon_ice, hydra2, qilin, titan_dragon_platform, x_wing]
     
 class Hazard:
     boots: str = "/Game/Aberration/CoreBlueprints/Items/Armor/HazardSuit/PrimalItemArmor_HazardSuitBoots.PrimalItemArmor_HazardSuitBoots_C"
@@ -272,7 +284,9 @@ class Shields:
     tek: str = "/Game/PrimalEarth/CoreBlueprints/Items/Armor/Shields/PrimalItemArmor_ShieldTek.PrimalItemArmor_ShieldTek_C"
     metal_thrall: str = "/Game/LostColony/CoreBlueprints/Items/Armor/PrimalItemArmor_MetalShield_Thrall.PrimalItemArmor_MetalShield_Thrall_C"
 
-    all_bps = [metal, riot, wood, tek, metal_thrall]
+    alchemy: str = "/Game/Dragontopia/CoreBlueprints/Armor/AlchemyShield/PrimalItemArmor_AlchemyShield.PrimalItemArmor_AlchemyShield_C"
+
+    all_bps = [metal, riot, wood, tek, metal_thrall, alchemy]
 
 class Desert:
     boots: str = "/Game/ScorchedEarth/Outfits/PrimalItemArmor_DesertClothBoots.PrimalItemArmor_DesertClothBoots_C"
@@ -287,6 +301,16 @@ class Misc:
     night_vision_goggles: str = "/Game/PrimalEarth/CoreBlueprints/Items/Armor/SCUBA/PrimalItemArmor_NightVisionGoggles.PrimalItemArmor_NightVisionGoggles_C"
     miners_helmet: str = "/Game/PrimalEarth/CoreBlueprints/Items/Armor/Metal/PrimalItemArmor_MinersHelmet.PrimalItemArmor_MinersHelmet_C"
     all_bps = [gas_mask, night_vision_goggles, miners_helmet]
+
+class Draconic:
+    boots: str = "/Game/Dragontopia/CoreBlueprints/Armor/DraconicArmor/PrimalItemArmor_DraconicBoots.PrimalItemArmor_DraconicBoots_C"
+    gloves: str = "/Game/Dragontopia/CoreBlueprints/Armor/DraconicArmor/PrimalItemArmor_DraconicGloves.PrimalItemArmor_DraconicGloves_C"
+    helmet: str = "/Game/Dragontopia/CoreBlueprints/Armor/DraconicArmor/PrimalItemArmor_DraconicHelmet.PrimalItemArmor_DraconicHelmet_C"
+    pants: str = "/Game/Dragontopia/CoreBlueprints/Armor/DraconicArmor/PrimalItemArmor_DraconicPants.PrimalItemArmor_DraconicPants_C"
+    shirt: str = "/Game/Dragontopia/CoreBlueprints/Armor/DraconicArmor/PrimalItemArmor_DraconicShirt.PrimalItemArmor_DraconicShirt_C"
+
+    all_bps = [boots, gloves, helmet, pants, shirt]
+
 
 class Armor:
     misc: Misc = Misc()
@@ -305,17 +329,21 @@ class Armor:
     cursed_tek: CursedTek = CursedTek()
     cursed_flak: CursedFlak = CursedFlak()
     cursed_riot: CursedRiot = CursedRiot()
+    draconic: Draconic = Draconic()
 
     all_bps = misc.all_bps + tek.all_bps + scuba.all_bps + riot.all_bps + flak.all_bps + leather.all_bps + \
         ghillie.all_bps + fur.all_bps + cloth.all_bps + chitin.all_bps + hazard.all_bps + desert.all_bps + \
-        arctic.all_bps + cursed_tek.all_bps + cursed_flak.all_bps + cursed_riot.all_bps
+        arctic.all_bps + cursed_tek.all_bps + cursed_flak.all_bps + cursed_riot.all_bps + \
+            draconic.all_bps
 
 class Utilities:
     glider: str = "/Game/Aberration/CoreBlueprints/Items/Armor/PrimalItemArmor_Glider.PrimalItemArmor_Glider_C"
     zipline_motor: str = "/Game/Aberration/CoreBlueprints/Items/Armor/PrimalItemArmor_ZiplineMotor.PrimalItemArmor_ZiplineMotor_C"
     glider_thrall: str = "/Game/LostColony/CoreBlueprints/Items/PrimalItemArmor_Glider_Thrall.PrimalItemArmor_Glider_Thrall_C"
 
-    all_bps = [glider, zipline_motor, glider_thrall]
+    incubator_backpack: str = "/Game/Dragontopia/CoreBlueprints/Items/PrimalItemArmor_IncubatorBackpack.PrimalItemArmor_IncubatorBackpack_C"
+
+    all_bps = [glider, zipline_motor, glider_thrall, incubator_backpack]
 
 class Gathering:
     metal_hatchet: str = "/Game/PrimalEarth/CoreBlueprints/Weapons/PrimalItem_WeaponMetalHatchet.PrimalItem_WeaponMetalHatchet_C"
@@ -360,7 +388,12 @@ class Advanced:
     tek_claws: str = "/Game/Genesis/Weapons/TekHandBlades/PrimalItem_WeaponTekClaws.PrimalItem_WeaponTekClaws_C"
     tek_grenade_launcher: str = "/Game/Genesis/Weapons/TekGrenadeLauncher/PrimalItem_WeaponTekGrenadeLauncher.PrimalItem_WeaponTekGrenadeLauncher_C"
     charge_lantern: str = "/Game/Aberration/WeaponRadioactiveLanternCharge/PrimalItem_WeaponRadioactiveLanternCharge.PrimalItem_WeaponRadioactiveLanternCharge_C"
-    all_bps = [compound_bow, fabricated_pistol, fabricated_shotgun, fabricated_sniper, fabricated_crossbow, longneck, assault_rifle, rocket_launcher, tek_rifle, chainsaw, flamethrower, tek_spear, tek_sword, mining_drill, hand_cannon, tek_claws, tek_grenade_launcher, charge_lantern]
+    weapon_dragonfire_launcher: str = "/Game/Dragontopia/Weapons/DragonfireLauncher/PrimalItem_WeaponDragonfireLauncher.PrimalItem_WeaponDragonfireLauncher_C"
+
+    all_bps = [compound_bow, fabricated_pistol, fabricated_shotgun, fabricated_sniper, fabricated_crossbow,
+               longneck, assault_rifle, rocket_launcher, tek_rifle, chainsaw, flamethrower, tek_spear,
+               tek_sword, mining_drill, hand_cannon, tek_claws, tek_grenade_launcher, charge_lantern,
+               weapon_dragonfire_launcher]
 
 class CursedWeapons:
     chainsaw: str = "/Game/LostColony/CoreBlueprints/Items/CursedWeapons/PrimalItem_ChainSaw_Cursed.PrimalItem_ChainSaw_Cursed_C"
@@ -444,17 +477,23 @@ class Tools:
     weapon_oil_jar: str = "/Game/ScorchedEarth/WeaponOilJar/PrimalItem_WeaponOilJar.PrimalItem_WeaponOilJar_C"
     weap_whip: str = "/Game/ScorchedEarth/WeaponWhip/WeapWhip.WeapWhip_C"
 
+    weapon_draco_porcupine: str = "/Game/Dragontopia/Dragons/Porcupine/Weapon/PrimalItem_WeaponDracoPorcupine.PrimalItem_WeaponDracoPorcupine_C"
+    weap_spyglass: str = "/Game/PrimalEarth/CoreBlueprints/Weapons/WeapSpyglass.WeapSpyglass_C"
+    weap_stone_hatchet: str = "/Game/PrimalEarth/CoreBlueprints/Weapons/WeapStoneHatchet.WeapStoneHatchet_C"
+    weap_stone_pick: str = "/Game/PrimalEarth/CoreBlueprints/Weapons/WeapStonePick.WeapStonePick_C"
+
     all_bps = [climb_pick, empty_cryopod, shovel, gene_scanner, goo_gun, stopwatch, radio, alarm_trap,
                flare_gun, handcuffs, harpoon, poison_trap, prod, spray_paint, tripwire_c4, fists,
-               taxidermy_tool, paintbrush, scissors, shoulder_cannon,
-               weapon_shoulder_dragon_autumn, weapon_shoulder_dragon_spring,
-               weapon_shoulder_dragon_winter, weap_climb_pick, weapon_drake_claw, weap_empty_cryopod,
-               weapon_scout_remote, weapon_scout_remote_city_terminal, weapon_admin_blink_rifle,
-               weap_admin_blink_rifle, weapon_tek_cruise_missile, weapon_fishing_net, weapon_lost_charge_pet,
-               weapon_base_clipboard_and_hammer, weap_gene_scanner, weapon_spear_explosive, weapon_lasso,
-               weap_compound_bow, weap_crossbow_tranq, weap_machined_sniper_scope, weap_one_shot_rifle_tranq,
-               weap_sickle, weapon_magnifying_glass, weapon_spyglass, weapon_cluster_grenade,
-               weapon_electronic_binoculars, weapon_oil_jar, weap_whip]
+               taxidermy_tool, paintbrush, scissors, shoulder_cannon, weapon_shoulder_dragon_autumn,
+               weapon_shoulder_dragon_spring, weapon_shoulder_dragon_winter, weap_climb_pick,
+               weapon_drake_claw, weap_empty_cryopod, weapon_scout_remote, weapon_scout_remote_city_terminal,
+               weapon_admin_blink_rifle, weap_admin_blink_rifle, weapon_tek_cruise_missile,
+               weapon_fishing_net, weapon_lost_charge_pet, weapon_base_clipboard_and_hammer,
+               weap_gene_scanner, weapon_spear_explosive, weapon_lasso, weap_compound_bow,
+               weap_crossbow_tranq, weap_machined_sniper_scope, weap_one_shot_rifle_tranq, weap_sickle,
+               weapon_magnifying_glass, weapon_spyglass, weapon_cluster_grenade, weapon_electronic_binoculars,
+               weapon_oil_jar, weap_whip, weapon_draco_porcupine, weap_spyglass, weap_stone_hatchet,
+               weap_stone_pick]
     
 class Ammo:
     zipline: str = "/Game/Aberration/CoreBlueprints/Weapons/PrimalItemAmmo_Zipline.PrimalItemAmmo_Zipline_C"
