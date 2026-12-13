@@ -79,18 +79,16 @@ def log_property_read(key: str, vtype: ArkValueType, start_pos: int, data_size: 
 
 def _read_custom_item_data(bb: "ArkBinaryParser", data_size: int) -> Any:
     """Reads a CustomItemData struct.
-    The full format (CustomDataBytes, CustomDataDoubles, CustomDataStrings, CustomDataFloats...) is read by ArkCustomItemData.
-    But like any Unreal struct, a CustomItemData may only contain its non-default fields: for example the CachedFuelData
-    of Dragontopia's PrimalItemArmor_IncubatorBackpack only contains CustomDataStrings. ArkCustomItemData expects the full
-    format and failed on it ("Expected CustomDataBytes but got CustomDataStrings"), which made the whole object unreadable.
-    Such partial structs are read generically, as a property list (the struct size keeps the reading aligned)."""
+    Like any Unreal struct, a CustomItemData may hold only its non-default fields: the CachedFuelData of
+    Dragontopia's PrimalItemArmor_IncubatorBackpack has only CustomDataStrings. ArkCustomItemData reads each
+    section only when present, so full and partial structs alike come back as an ArkCustomItemData. A struct
+    it still can't read is read generically, as a property list (the struct size keeps the reading aligned)."""
     start = bb.get_position()
-    if bb.peek_name() == "CustomDataBytes":
-        try:
-            return ArkCustomItemData(bb)
-        except Exception as e:
-            ArkSaveLogger.parser_log(f"CustomItemData at position {start} is not in the full format ({e}): reading it as a property list")
-            bb.set_position(start)
+    try:
+        return ArkCustomItemData(bb)
+    except Exception as e:
+        ArkSaveLogger.parser_log(f"CustomItemData at position {start} could not be read ({e}): reading it as a property list")
+        bb.set_position(start)
     return ArkProperty.read_struct_properties(bb, struct_end=start + data_size)
 
 
