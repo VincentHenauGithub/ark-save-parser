@@ -101,6 +101,7 @@ _FULL_PROFILE_MAPS = [
     ArkMap.VALGUERO,
     ArkMap.GENESIS,
     ArkMap.DEIMOS_MAP,
+    ArkMap.DRAGONTOPIA,
 ]
 
 def _profile_maps(profile: str) -> List[ArkMap]:

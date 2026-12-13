@@ -37,6 +37,7 @@ def dinos_per_map():
         ArkMap.LOST_COLONY: 25672,
         ArkMap.VALGUERO: 38492,
         ArkMap.GENESIS: 23643,
+        ArkMap.DRAGONTOPIA: 65900,
     }
 
 @pytest.fixture(scope="session")

@@ -22,6 +22,7 @@ def structures_per_map(map: ArkMap) -> int:
         ArkMap.LOST_COLONY: 19951,
         ArkMap.VALGUERO: 20915,
         ArkMap.GENESIS: 5850,
+        ArkMap.DRAGONTOPIA: 3005,
     }
     return strct.get(map, 0)
 

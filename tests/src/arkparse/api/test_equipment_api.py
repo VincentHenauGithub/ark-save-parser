@@ -76,6 +76,12 @@ def equipment_per_map():
             "saddles": 475,
             "shields": 34
         },
+        ArkMap.DRAGONTOPIA: {
+            "armor": 206,
+            "weapons": 287,
+            "saddles": 131,
+            "shields": 2
+        },
     }
 
 @pytest.fixture(scope="session")
