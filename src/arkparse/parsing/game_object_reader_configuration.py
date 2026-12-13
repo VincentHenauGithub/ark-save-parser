@@ -11,3 +11,6 @@ class GameObjectReaderConfiguration:
     property_names: List[str] = field(default_factory=list)
     selected_property_names: List[str] = field(default_factory=list)
     excluded_property_names: List[str] = field(default_factory=list)
+    # Also return the objects of the hibernation store (building pieces the game
+    # took out of the world, see arkparse.saves.hibernation). They are read only.
+    include_hibernated: bool = True

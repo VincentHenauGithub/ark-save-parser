@@ -64,7 +64,10 @@ class Structure(ParsedObjectBase):
         self.location = None
 
         linked: List[ObjectReference] = properties.get_array_property_value("LinkedStructures", [])
-        self.linked_structure_uuids = [UUID(link.value) for link in linked]
+        # Null references, and references a hibernated piece keeps to pieces the save
+        # no longer holds (by name, see arkparse.saves.hibernation), have no UUID.
+        self.linked_structure_uuids = [UUID(link.value) for link in linked
+                                       if link is not None and link.type == ObjectReference.TYPE_UUID and link.value]
         self.linked_structures = []
 
         self.original_creation_time = properties.get_property_value("OriginalCreationTime")
@@ -190,6 +193,9 @@ class Structure(ParsedObjectBase):
                      "LastInAllyRangeTimeSerialized": self.last_in_ally_range_time_serialized,
                      "LastEnterStasisTime": self.last_enter_stasis_time,
                      "OriginalCreationTime": self.original_creation_time }
+
+        if self.is_hibernated:
+            json_obj["bIsHibernated"] = True
 
         # Grab linked structure IDs if there are some
         linked_structures = self.get_linked_structures_str()

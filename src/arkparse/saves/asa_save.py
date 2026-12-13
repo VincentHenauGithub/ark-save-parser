@@ -14,6 +14,7 @@ from .save_connection import SaveConnection, object_parser
 from .save_context import SaveContext
 from .save_reuse import SaveReuse, ReuseStats
 from arkparse.parsing.struct.actor_transform import ActorTransform
+from .hibernation import HibernationStore
 
 _ACTOR_TRANSFORM_SIZE = 7 * 8
 
@@ -65,6 +66,7 @@ class AsaSave:
         self.game_obj_binaries: Optional['Dict[uuid.UUID, Optional[bytes]]'] = None
         self.all_classes: Optional['list[str]'] = None
         self.containers: Optional[Dict[uuid.UUID, ArkGameObject]] = None
+        self._hibernation_store: Optional[HibernationStore] = None
         self._containers_by_inventory: Optional[Dict[uuid.UUID, ArkGameObject]] = None
 
         self.profile_data_in_db = False
@@ -166,6 +168,7 @@ class AsaSave:
     def _get_game_time_params(self):
         config: GameObjectReaderConfiguration = GameObjectReaderConfiguration()
         config.blueprint_name_filter = lambda name: name is not None and "daycycle" in name.lower()
+        config.include_hibernated = False
 
         objs = self.get_game_objects(config)
 
@@ -376,6 +379,11 @@ class AsaSave:
                 if self._reuse is not None and _is_full_parse(reader_config):
                     # Everything is parsed now; nothing left to take from the previous save.
                     self.release_previous_save()
+                hibernated = self._hibernated_objects_for(reader_config)
+                if hibernated:
+                    objects = dict(objects)
+                    for obj_uuid, obj in hibernated.items():
+                        objects.setdefault(obj_uuid, obj)
                 return objects
             return {}
     
@@ -421,6 +429,10 @@ class AsaSave:
                 self.parsed_objects[obj_uuid] = obj
             return obj
 
+        hibernated = self.get_hibernation_store().objects.get(obj_uuid)
+        if hibernated is not None:
+            return hibernated.object
+
         if self.save_connection is not None:
             return self.save_connection.get_game_object_by_id(
                 obj_uuid,
@@ -428,6 +440,99 @@ class AsaSave:
                 selected_property_names=requested_selected,
             )
         return None
+
+    # ------------------------------------------------------------------ #
+    # Hibernation store (building pieces taken out of the world)          #
+    # ------------------------------------------------------------------ #
+    def _game_object_names(self) -> Dict[str, uuid.UUID]:
+        """Object name ("Floor_Stone_C_2135385108") -> UUID of the game table objects,
+        read from the object headers only (no properties)."""
+        result: Dict[str, uuid.UUID] = {}
+
+        def add(obj_uuid: uuid.UUID, binary: bytes):
+            try:
+                reader = object_parser(binary, self.save_context)
+                _, string_name, string_names, _ = ArkGameObject.read_name(obj_uuid, reader)
+                if string_name:
+                    names = string_names
+                else:
+                    reader.read_uint32()
+                    names, _ = reader.read_names(reader.read_int())
+                if names and str(names[0]) not in result:
+                    result[str(names[0])] = obj_uuid
+            except Exception:
+                pass
+
+        with self.save_context.unknown_names_allowed():
+            if self.game_obj_binaries:
+                for obj_uuid, binary in self.game_obj_binaries.items():
+                    if binary is not None:
+                        add(obj_uuid, binary)
+            elif self.save_connection is not None:
+                with self.save_connection.connection as conn:
+                    for key, binary in conn.execute("SELECT key, value FROM game"):
+                        add(SaveConnection.byte_array_to_uuid(key), binary)
+        return result
+
+    def get_hibernation_store(self) -> HibernationStore:
+        """Reads (once) the hibernation store of the save. Its objects also get
+        an entry in the actor transforms, like the game table objects."""
+        if self._hibernation_store is None:
+            parser = self.get_custom_value("GameModeCustomBytes")
+            data = bytes(parser.byte_buffer) if parser is not None else b""
+            offset = HibernationStore.find(data) if data else None
+            if offset is None:
+                self._hibernation_store = HibernationStore(b"", self.save_context.get_name, offset=None)
+            else:
+                live_names: Optional[Dict[str, uuid.UUID]] = None
+
+                def resolve(name: str) -> Optional[uuid.UUID]:
+                    nonlocal live_names
+                    if live_names is None:
+                        live_names = self._game_object_names()
+                    return live_names.get(name)
+
+                try:
+                    self._hibernation_store = HibernationStore(data, self.save_context.get_name, resolve, offset)
+                except Exception as e:
+                    ArkSaveLogger.error_log(f"Could not read the hibernation store: {e}")
+                    self._hibernation_store = HibernationStore(b"", self.save_context.get_name, offset=None)
+            if self._hibernation_store.objects and self.save_context.actor_transforms is None:
+                self.save_context.actor_transforms = {}
+            for obj_uuid, hibernated in self._hibernation_store.objects.items():
+                self.save_context.actor_transforms.setdefault(obj_uuid, hibernated.location)
+            ArkSaveLogger.save_log(f"Hibernation store: {len(self._hibernation_store)} objects")
+        return self._hibernation_store
+
+    def get_hibernated_objects(self) -> Dict[uuid.UUID, ArkGameObject]:
+        return {obj_uuid: h.object for obj_uuid, h in self.get_hibernation_store().objects.items()}
+
+    def is_hibernated(self, obj_uuid: uuid.UUID) -> bool:
+        return obj_uuid in self.get_hibernation_store().objects
+
+    def register_hibernated_objects(self) -> int:
+        """Adds the hibernated objects to `parsed_objects` (for callers that fill
+        `parsed_objects` themselves, e.g. with use_connection=False). Returns how many."""
+        objects = self.get_hibernated_objects()
+        for obj_uuid, obj in objects.items():
+            self.parsed_objects.setdefault(obj_uuid, obj)
+        return len(objects)
+
+    def _hibernated_objects_for(self, reader_config: GameObjectReaderConfiguration) -> Dict[uuid.UUID, ArkGameObject]:
+        result: Dict[uuid.UUID, ArkGameObject] = {}
+        if not getattr(reader_config, "include_hibernated", True):
+            return result
+        for obj_uuid, obj in self.get_hibernated_objects().items():
+            if reader_config.uuid_filter and not reader_config.uuid_filter(obj_uuid):
+                continue
+            if reader_config.blueprint_name_filter and not reader_config.blueprint_name_filter(obj.blueprint):
+                continue
+            if reader_config.property_names and not any(obj.has_property(n) for n in reader_config.property_names):
+                continue
+            if reader_config.excluded_property_names and any(obj.has_property(n) for n in reader_config.excluded_property_names):
+                continue
+            result[obj_uuid] = obj
+        return result
 
     def get_custom_value(self, key: str) -> Optional['ArkBinaryParser']:
         if "GameModeCustomBytes" in key and self.custom_value_GameModeCustomBytes is not None:
