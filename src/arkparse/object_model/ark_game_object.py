@@ -5,6 +5,7 @@ import random
 
 if TYPE_CHECKING:
     from arkparse.saves.asa_save import AsaSave
+    from arkparse.parsing.property_reuse import PropertyReuse
 
 from arkparse.parsing.struct.ark_rotator import ArkRotator
 from arkparse.parsing.ark_property import ArkProperty
@@ -40,6 +41,11 @@ class ArkGameObject(ArkPropertyContainer):
     properties_offset : int = 0
     parser_type: type = None
 
+    # Fingerprint of the binary this object was parsed from, set when it is read
+    # from a save; a later parse of an updated save adopts the object if its
+    # binary still matches (see arkparse.saves.save_reuse). Not a dataclass field.
+    _binary_digest = None
+
     def __init__(
         self,
         uuid: Optional[UUID] = None,
@@ -48,6 +54,7 @@ class ArkGameObject(ArkPropertyContainer):
         from_custom_bytes: bool = False,
         no_header: bool = False,
         selected_property_names: Optional[Collection[str]] = None,
+        property_reuse: Optional["PropertyReuse"] = None,
     ):
         self.parser_type = ArkProperty if (isinstance(binary_reader, ArkBinaryParser) or binary_reader is None) else LegacyArkProperty
         self.uuid = uuid
@@ -111,7 +118,11 @@ class ArkGameObject(ArkPropertyContainer):
                         return
 
                     self.section = binary_reader.read_part()
-                    self.unknown = binary_reader.read_short()
+                    if self.parser_type is LegacyArkProperty and not from_custom_bytes:
+                        # Game objects of pre-UE5.5 saves (version < 14) have a single byte here.
+                        self.unknown = binary_reader.read_byte()
+                    else:
+                        self.unknown = binary_reader.read_short()
 
                     ArkSaveLogger.parser_log(f"Section: {self.section}, Unknown: {self.unknown}")
                     
@@ -133,6 +144,7 @@ class ArkGameObject(ArkPropertyContainer):
                         self.parser_type,
                         binary_reader.size(),
                         selected_property_names=selected_property_names,
+                        property_reuse=property_reuse,
                     )
                     
                     if  binary_reader.size() - binary_reader.position >= 20:

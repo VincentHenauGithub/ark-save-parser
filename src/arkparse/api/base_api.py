@@ -117,9 +117,8 @@ class BaseApi(StructureApi):
         for file in files:
             if file.type == "itm":
                 new_uuid = uuid_translation_map[file.uuid]
-                parser = ArkBinaryParser(file.bytes, self.save.save_context)
+                parser = file.parser_for(self.save)
                 parser.byte_buffer = replace_uuids(uuid_translation_map, parser.byte_buffer)
-                parser.replace_name_ids(file.names, self.save)
                 self.save.add_obj_to_db(new_uuid, parser.byte_buffer)
                 item = InventoryItem(uuid=new_uuid, save=self.save)
                 item.reidentify(new_uuid)
@@ -131,9 +130,8 @@ class BaseApi(StructureApi):
         for file in files:
             if file.type == "inv":
                 new_uuid = uuid_translation_map[file.uuid]
-                parser = ArkBinaryParser(file.bytes, self.save.save_context)
+                parser = file.parser_for(self.save)
                 parser.byte_buffer = replace_uuids(uuid_translation_map, parser.byte_buffer)
-                parser.replace_name_ids(file.names, self.save)
                 self.save.add_obj_to_db(new_uuid, parser.byte_buffer)
                 inventory = Inventory(uuid=new_uuid, save=self.save)
                 inventory.reidentify(new_uuid)
@@ -145,9 +143,8 @@ class BaseApi(StructureApi):
         for file in files:
             if file.type == "str":
                 new_uuid = uuid_translation_map[file.uuid]
-                parser = ArkBinaryParser(file.bytes, self.save.save_context)
+                parser = file.parser_for(self.save)
                 parser.byte_buffer = replace_uuids(uuid_translation_map, parser.byte_buffer)
-                parser.replace_name_ids(file.names, self.save)
                 self.save.add_obj_to_db(new_uuid, parser.byte_buffer)
                 obj = ArkGameObject(uuid=new_uuid, binary_reader=parser)
                 structure = self._parse_single_structure(obj)

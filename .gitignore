@@ -172,6 +172,7 @@ test.py
 out/*
 *.json
 !*_n.json
+!src/arkparse/assets/dino_species.json
 *.bin
 *.arkprofile
 *.ark

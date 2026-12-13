@@ -26,7 +26,10 @@ def writable_save(save_file: Path, tmp_path_factory: pytest.TempPathFactory) -> 
     """A throwaway copy of the save, safe to generate objects into."""
     target = tmp_path_factory.mktemp("generation") / save_file.name
     shutil.copy(save_file, target)
-    return AsaSave(target)
+    save = AsaSave(target)
+    if save.save_context.uses_legacy_object_format():
+        pytest.skip(f"templates need a save of version 14+, this one is {save.save_context.save_version}")
+    return save
 
 
 # The archetype has to be decided from the class alone, since that is all a

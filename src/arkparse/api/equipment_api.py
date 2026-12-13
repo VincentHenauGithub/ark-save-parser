@@ -233,9 +233,7 @@ class EquipmentApi(GeneralApi):
     def generate_equipment(self, eq_class_ : "EquipmentApi.Classes", blueprint: str, master_stat: ArkEquipmentStat, min_value: float, max_value: float, force_bp: bool = None, from_rating: bool = False, normal_distribution: bool = False, bp_chance: float = 0.3) -> Equipment:
 
         # Generate equipment based on the specified class and blueprint
-        bp_chance_yes = bp_chance * 100 if force_bp is None else 0 if force_bp else 100
-        bp_chance_no = 100 - bp_chance_yes
-        is_bp = random.choices([True, False], weights=[bp_chance_yes, bp_chance_no], k=1)[0]
+        is_bp = force_bp if force_bp is not None else random.random() < bp_chance
         equipment: Equipment = eq_class_.generate_from_template(blueprint, self.save, is_bp=is_bp)
 
         if from_rating:

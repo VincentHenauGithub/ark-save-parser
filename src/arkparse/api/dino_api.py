@@ -10,6 +10,7 @@ from arkparse.object_model.cryopods.cryopod import Cryopod
 from arkparse.object_model.dinos.dino import Dino, DinoStats, DinoId
 from arkparse.object_model.dinos.tamed_baby import TamedBaby
 from arkparse.object_model.dinos.dino_ai_controller import DinoAiController
+from arkparse.object_model.dinos.dino_factory import DinoFactory
 from arkparse.object_model.dinos.baby import Baby
 from arkparse.object_model.dinos.tamed_dino import TamedDino
 from arkparse.object_model.ark_game_object import ArkGameObject
@@ -25,7 +26,7 @@ from arkparse.logging import ArkSaveLogger
 from arkparse.classes.dinos import Dinos
 from arkparse.object_model.misc.inventory import Inventory
 from arkparse.object_model.misc.inventory_item import InventoryItem
-from arkparse.object_model.dinos.pedigree import Pedigree
+from arkparse.object_model.dinos.pedigree import Pedigree, PedigreeIndex
 from arkparse.logging.ark_save_logger import mark_as_worker_thread
 
 
@@ -43,12 +44,12 @@ _KNOWN_SPECIAL_CASES = [
     "/Game/Mods/Ragnarok/Custom_Assets/Dinos/Polar_Bear/Polar_Bear.Polar_Bear_C",
     "/Game/PrimalEarth/Items/Raft/MotorRaft_BP.MotorRaft_BP_C",
     "/Game/Packs/Wasteland/Vehicles/Car/Car_Vehicle_BP.Car_Vehicle_BP_C",
+    "/Game/GalaxyWars/Vehicles/Dropship/DropShipBP.DropShipBP_C",  # Galaxy Wars mod, a tamed creature
     "/Game/Aberration/Dinos/Pteroteuthis/Pteroteuthis_Char_BP.Pteroteuthis_Char_BP_C",
     "/Game/Aberration/Dinos/Pteroteuthis/Pteroteuthis_Char_BP_Surface.Pteroteuthis_Char_BP_Surface_C",
     "/Game/Genesis/Dinos/Swarms/InsectSwarmChar_BP.InsectSwarmChar_BP_C",
     "/Game/Genesis/Dinos/Swarms/MicrobeSwarmChar_BP.MicrobeSwarmChar_BP_C",
     "/Game/LostColony/Dinos/LostChargePet/LostCharge_LanternPet_Char_BP.LostCharge_LanternPet_Char_BP_C",
-    "/Game/LostColony/Structures/CompanionBed/Structure/BP_CompanionBed_Base.BP_CompanionBed_Base_C",
     "/Game/Water/Vessels/Brig/BrigShipBP.BrigShipBP_C",
     "/Game/Water/Vessels/Brig/BrigShipPlayerFollowingBP_Miniboss.BrigShipPlayerFollowingBP_Miniboss_C",
     "/Game/Water/Vessels/Sloop/SloopShipBP.SloopShipBP_C",
@@ -471,7 +472,7 @@ class DinoApi:
     
     def get_owned_by_tribe(self, tribe_id: int, include_cryopodded: bool = True) -> Dict[UUID, TamedDino]:
         dinos = self.get_all_tamed(include_cryopodded=include_cryopodded)
-        tribe_dinos = {k: v for k, v in dinos.items() if v.owner is not None and v.owner.target_team == tribe_id}
+        tribe_dinos = {k: v for k, v in dinos.items() if v.owning_team == tribe_id}
 
         return tribe_dinos
     
@@ -645,6 +646,28 @@ class DinoApi:
                 dino.owner.replace_with(new_owner, dino.binary)
                 dino.update_binary()
 
+    def tame(self, dino: Dino, owner: DinoOwner, name: Optional[str] = None,
+             server_name: Optional[str] = None) -> TamedDino:
+        """Make a wild dino a tame of `owner`; see `Dino.tame`. Get the owner of a
+        tribe with `PlayerApi.get_as_owner(PlayerApi.OwnerType.DINO, tribe_id=...)`."""
+        tamed = dino.tame(owner, name=name, server_name=server_name)
+        self.parsed_dinos[tamed.uuid] = tamed
+        if self.all_objects is not None and tamed.uuid in self.all_objects:
+            self.all_objects[tamed.uuid] = tamed.object
+        return tamed
+
+    def generate_dino(self, blueprint: str, location: ActorTransform, level: Optional[int] = None,
+                      owner: Optional[DinoOwner] = None, name: Optional[str] = None, **options) -> Dino | TamedDino:
+        """Create an adult dino of `blueprint` at `location`: wild, or tamed by
+        `owner` and named `name`. See `DinoFactory.generate` for the `options`
+        (stat points, gender, colors, ...)."""
+        dino = DinoFactory.generate(self.save, blueprint, location, level=level, owner=owner, name=name, **options)
+        self.parsed_dinos[dino.uuid] = dino
+        if self.all_objects is not None:
+            self.all_objects[dino.uuid] = dino.object
+            self.all_objects[dino.stats.uuid] = dino.stats.object
+        return dino
+
     def create_heatmap(self, map: ArkMap, resolution: int = 100, dinos: Dict[UUID, TamedDino] = None, classes: List[str] = None, owner: DinoOwner = None, only_tamed: bool = False):
         import math
         import numpy as np
@@ -738,9 +761,24 @@ class DinoApi:
             if dino.id_ == dino_id:
                 return dino
         return None
+
+    def get_tamed_by_dino_id(self, tamed: Optional[Dict[UUID, TamedDino]] = None) -> Dict[DinoId, TamedDino]:
+        """Tamed dinos (cryopodded included) keyed by their DinoId.
+
+        Use this instead of repeated get_by_id calls: each of those scans every
+        dino object in the save, this scans them once. ``tamed`` reuses an
+        earlier get_all_tamed(include_cryopodded=True) result.
+        """
+        if tamed is None:
+            tamed = self.get_all_tamed(include_cryopodded=True)
+        by_id: Dict[DinoId, TamedDino] = {}
+        for dino in tamed.values():
+            by_id.setdefault(dino.id_, dino)
+        return by_id
     
-    def get_childless_tamed_dinos(self) -> Dict[UUID, TamedDino]:
-        tamed = self.get_all_tamed(include_cryopodded=True)
+    def get_childless_tamed_dinos(self, tamed: Optional[Dict[UUID, TamedDino]] = None) -> Dict[UUID, TamedDino]:
+        if tamed is None:
+            tamed = self.get_all_tamed(include_cryopodded=True)
         childless = {}
 
         all_ancestors = set()
@@ -759,21 +797,25 @@ class DinoApi:
         return childless
     
     def get_all_pedigrees(self, player_api = None, min_generations: int = 2) -> List[Pedigree]:
-        childless = self.get_childless_tamed_dinos()
+        tamed = self.get_all_tamed(include_cryopodded=True)
+        childless = self.get_childless_tamed_dinos(tamed)
+        index = PedigreeIndex(self.get_tamed_by_dino_id(tamed))
 
         pedigrees: List[Pedigree] = []
 
         for key, dino in childless.items():
             if dino.generation >= min_generations:
+                ancestor_ids = dino.ancestor_ids
+                short_name = dino.get_short_name()
                 existing_ped = None
                 for ped in pedigrees:
-                    if (ped.has_ancestors_in_pedigree(dino) or (dino.id_ in ped.dino_id_map)) and dino.get_short_name() == ped.dino_type:
+                    if (not ancestor_ids.isdisjoint(ped.dino_id_map) or (dino.id_ in ped.dino_id_map)) and short_name == ped.dino_type:
                         existing_ped = ped
                         # print(f"Found overlapping pedigree for {dino}, skipping creation of new pedigree")
                         break
                 
                 if existing_ped is None:
-                    ped = Pedigree(dino, self, player_api)
+                    ped = Pedigree(dino, self, player_api, index)
                     pedigrees.append(ped)
                     ArkSaveLogger.api_log(f"Created new pedigree, current count: {len(pedigrees)}")
                 elif not dino.id_ in existing_ped.dino_id_map:
@@ -816,9 +858,8 @@ class DinoApi:
         for file in files:
             if file.type == "itm":
                 new_uuid = uuid_translation_map[file.uuid]
-                parser = ArkBinaryParser(file.bytes, self.save.save_context)
+                parser = file.parser_for(self.save)
                 parser.byte_buffer = replace_uuids(uuid_translation_map, parser.byte_buffer)
-                parser.replace_name_ids(file.names, self.save)
                 self.save.add_obj_to_db(new_uuid, parser.byte_buffer)
                 item = InventoryItem(uuid=new_uuid, save=self.save)
                 item.reidentify(new_uuid)
@@ -829,9 +870,8 @@ class DinoApi:
         for file in files:
             if file.type == "inv":
                 new_uuid = uuid_translation_map[file.uuid]
-                parser = ArkBinaryParser(file.bytes, self.save.save_context)
+                parser = file.parser_for(self.save)
                 parser.byte_buffer = replace_uuids(uuid_translation_map, parser.byte_buffer)
-                parser.replace_name_ids(file.names, self.save)
                 self.save.add_obj_to_db(new_uuid, parser.byte_buffer)
                 inventory = Inventory(uuid=new_uuid, save=self.save)
                 inventory.reidentify(new_uuid)
@@ -841,9 +881,8 @@ class DinoApi:
         for file in files:
             if file.type == "status":
                 new_uuid = uuid_translation_map[file.uuid]
-                parser = ArkBinaryParser(file.bytes, self.save.save_context)
+                parser = file.parser_for(self.save)
                 parser.byte_buffer = replace_uuids(uuid_translation_map, parser.byte_buffer)
-                parser.replace_name_ids(file.names, self.save)
                 self.save.add_obj_to_db(new_uuid, parser.byte_buffer)
                 stats = DinoStats(uuid=new_uuid, save=self.save)
                 stats.reidentify(new_uuid)
@@ -853,9 +892,8 @@ class DinoApi:
         for file in files:
             if file.type == "ai":
                 new_uuid = uuid_translation_map[file.uuid]
-                parser = ArkBinaryParser(file.bytes, self.save.save_context)
+                parser = file.parser_for(self.save)
                 parser.byte_buffer = replace_uuids(uuid_translation_map, parser.byte_buffer)
-                parser.replace_name_ids(file.names, self.save)
                 self.save.add_obj_to_db(new_uuid, parser.byte_buffer)
                 ai_controller = DinoAiController(uuid=new_uuid, save=self.save)
                 ai_controller.reidentify(new_uuid)
@@ -865,9 +903,8 @@ class DinoApi:
         for file in files:
             if file.type == "obj":
                 new_uuid = uuid_translation_map[file.uuid]
-                parser = ArkBinaryParser(file.bytes, self.save.save_context)
+                parser = file.parser_for(self.save)
                 parser.byte_buffer = replace_uuids(uuid_translation_map, parser.byte_buffer)
-                parser.replace_name_ids(file.names, self.save)
                 self.save.add_obj_to_db(new_uuid, parser.byte_buffer)
                 dino = Dino(uuid=new_uuid, save=self.save)
                 dino.reidentify(new_uuid)
@@ -890,3 +927,104 @@ class DinoApi:
                 return dino
 
         raise ValueError("No dino object found in the provided files. Please ensure the directory contains valid dino files.")
+
+    def cryopod_dino(self, dino: TamedDino, inventory: Inventory = None, remove_from_world: bool = True,
+                     discard_inventory: bool = False) -> Cryopod:
+        """Put a dino from the world into a new cryopod, optionally straight into
+        `inventory`; see `Cryopod.from_dino`."""
+        cryopod = Cryopod.from_dino(dino, inventory, remove_from_world=remove_from_world,
+                                    discard_inventory=discard_inventory)
+        if remove_from_world:
+            self.parsed_dinos.pop(dino.uuid, None)
+        self._collect_parsed_cryopod(cryopod, cryopod.uuid, {}, include_babies=True)
+        return cryopod
+
+    def export_as_cryopod(self, dino: TamedDino, path: Path, discard_inventory: bool = False):
+        """Store `dino` as a cryopod in `path`, to be read back with `import_cryopod`.
+
+        A dino already in a cryopod is exported with it; a dino in the world is
+        packed into a cryopod for the export and stays in the world. Its inventory
+        can't come along, so a dino carrying items is refused unless
+        `discard_inventory` is set.
+        """
+        if dino.cryopod is not None:
+            dino.cryopod.store_binary(path)
+            return
+        cryopod = Cryopod.from_dino(dino, remove_from_world=False, discard_inventory=discard_inventory)
+        try:
+            cryopod.store_binary(path)
+        finally:
+            self.save.remove_obj_from_db(cryopod.uuid)
+
+    def import_cryopod(self, path: Path, inventory: Inventory = None, new_dino_id: bool = True) -> Cryopod:
+        """Import a cryopod stored with `export_as_cryopod` (or `Cryopod.store_binary`).
+
+        `path` is the exported .bin file or a directory holding exactly one. The
+        cryopod gets a new UUID and item id, and -- like a dino brought in with
+        `import_dino`, unless `new_dino_id` is False -- its dino a new identity
+        (`Cryopod.reidentify_dino`), so importing it twice doesn't give two dinos
+        one. With `inventory` it is placed in it.
+        """
+        path = Path(path)
+        files = [ImportFile(str(path))] if path.is_file() else \
+            [f for f in self.__get_all_files_from_dir_recursive(path) if f.type == "cryo"]
+        if len(files) != 1:
+            raise ValueError(f"Expected one exported cryopod in {path}, found {len(files)}")
+        file = files[0]
+
+        new_uuid = uuid4()
+        parser = file.parser_for(self.save)
+        parser.byte_buffer = parser.byte_buffer.replace(file.uuid.bytes, new_uuid.bytes)
+        self.save.add_obj_to_db(new_uuid, parser.byte_buffer)
+        try:
+            InventoryItem(new_uuid, self.save).reidentify(new_uuid)
+            cryopod = Cryopod(new_uuid, self.save)
+            if new_dino_id:
+                cryopod.reidentify_dino()
+        except Exception:
+            self.save.remove_obj_from_db(new_uuid)
+            raise
+
+        if inventory is not None:
+            inventory.add_item(new_uuid)
+            cryopod = Cryopod(new_uuid, self.save)
+        self._collect_parsed_cryopod(cryopod, cryopod.uuid, {}, include_babies=True)
+        return cryopod
+
+    def import_dino_as_cryopod(self, path: Path, inventory: Inventory = None, discard_inventory: bool = False) -> Cryopod:
+        """Import a dino exported from the world (`TamedDino.store_binary`) directly
+        into a new cryopod, optionally placed in `inventory`.
+
+        A cryopod can't hold the dino's inventory, so an export that includes items
+        is refused unless `discard_inventory` is set.
+        """
+        if not discard_inventory and any(f.type == "itm" for f in self.__get_all_files_from_dir_recursive(path)):
+            raise ValueError(f"The dino exported in {path} carries items, which a cryopod cannot hold; "
+                             "pass discard_inventory=True to import it without them")
+        dino = self.import_dino(path)
+        if not isinstance(dino, TamedDino):
+            dino = TamedDino(dino.uuid, save=self.save)
+        return self.cryopod_dino(dino, inventory, remove_from_world=True, discard_inventory=True)
+
+    def release_from_cryopod(self, cryopod: Cryopod, location: ActorTransform, discard_saddle: bool = False) -> TamedDino:
+        """Take the dino out of `cryopod` into the world at `location`; the cryopod
+        is deleted. See `Cryopod.release_dino`."""
+        dino = cryopod.release_dino(location, discard_saddle=discard_saddle)
+        self.parsed_cryopods.pop(cryopod.uuid, None)
+        if cryopod.dino is not None:
+            self.parsed_dinos.pop(cryopod.dino.uuid, None)
+        self.parsed_dinos[dino.uuid] = dino
+        return dino
+
+    def import_cryopod_to_world(self, path: Path, location: ActorTransform, new_dino_id: bool = True,
+                                discard_saddle: bool = False) -> TamedDino:
+        """Import a cryopod export (see `import_cryopod`) and release its dino into
+        the world at `location`, leaving no cryopod behind."""
+        cryopod = self.import_cryopod(path, new_dino_id=new_dino_id)
+        try:
+            return self.release_from_cryopod(cryopod, location, discard_saddle=discard_saddle)
+        except Exception:
+            if self.save.is_in_db(cryopod.uuid):
+                self.save.remove_obj_from_db(cryopod.uuid)
+            self.parsed_cryopods.pop(cryopod.uuid, None)
+            raise

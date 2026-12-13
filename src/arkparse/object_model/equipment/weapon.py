@@ -12,6 +12,15 @@ from .__equipment import Equipment
 from .__equipment_with_durability import EquipmentWithDurability
 from arkparse.classes.equipment import Weapons
 
+# Tek weapons gain 0.3% damage per internal stat point instead of the usual 1%.
+# The tek spear is not one of them: it scales at 1% (2267 shows 122.7%).
+TEK_DAMAGE_BPS = {
+    Weapons.advanced.tek_rifle, Weapons.cursed.tek_rifle,
+    Weapons.advanced.tek_sword, Weapons.cursed.tek_sword,
+    Weapons.advanced.tek_claws, Weapons.advanced.mining_drill,
+    Weapons.advanced.tek_grenade_launcher,
+}
+
 
 class Weapon(EquipmentWithDurability):
     damage: float = 0
@@ -38,9 +47,13 @@ class Weapon(EquipmentWithDurability):
     def get_implemented_stats(self) -> list:
         return super().get_implemented_stats() + [ArkEquipmentStat.DAMAGE]
 
+    @staticmethod
+    def damage_multiplier(bp: str) -> float:
+        return 0.003 if bp in TEK_DAMAGE_BPS else 0.01
+
     def _get_damage_multiplier(self) -> float:
         bp = getattr(self.object, 'blueprint', None) if hasattr(self, 'object') and self.object else None
-        return 0.003 if bp in [Weapons.advanced.tek_claws, Weapons.advanced.mining_drill, Weapons.advanced.tek_sword] else 0.01
+        return Weapon.damage_multiplier(bp)
 
     def get_internal_value(self, stat: ArkEquipmentStat) -> int:
         if stat == ArkEquipmentStat.DAMAGE:

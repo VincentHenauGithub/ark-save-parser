@@ -1,3 +1,4 @@
+import copy
 from typing import Dict, List
 from uuid import UUID, uuid4
 from pathlib import Path
@@ -102,11 +103,23 @@ class Base:
         offset_z = new_location.z - self.location.z
 
         for _, structure in self.structures.items():
-            structure.location.update(structure.location.x + offset_x, structure.location.y + offset_y, structure.location.z + offset_z)
+            if structure.location is None:
+                continue
+            # A new transform: the old one is shared with the save context (and,
+            # after a reparse, possibly with the previous save).
+            moved = copy.copy(structure.location)
+            moved.update(moved.x + offset_x, moved.y + offset_y, moved.z + offset_z)
+            structure.location = moved
 
         if save is not None:
             for _, structure in self.structures.items():
-                save.modify_actor_transform(structure.object.uuid, structure.location.to_bytes())
+                if structure.location is not None:
+                    save.modify_actor_transform(structure.object.uuid, structure.location.to_bytes())
+
+        if self.keystone is not None:
+            self.location = self.keystone.location
+        else:
+            self.__determine_location()
 
     def set_owner(self, new_owner: ObjectOwner):
         for uuid, structure in self.structures.items():
@@ -218,6 +231,9 @@ class Base:
             stack = Ammo.generate_from_template(Classes.equipment.ammo.advanced_rifle_bullet, save, parent_uuid)
         elif item_class == Classes.resources.Basic.element_shard:
             stack = Resource.generate_from_template(Classes.resources.Basic.element_shard, save, parent_uuid)
+        elif "/Resources/PrimalItemResource_" in item_class:
+            # Any other resource (sparkpowder for torches, say): the resource template fits them all.
+            stack = Resource.generate_from_template(item_class, save, parent_uuid)
         else:
             raise ValueError(f"Unknown fuel item class: {item_class}")
 
@@ -234,13 +250,14 @@ class Base:
             raise ValueError(f"Unknown item class: {item_class}")
         
         previous_items = structure.inventory.items.copy()
+        # New stacks belong to the inventory (an item's OwnerInventory), not the structure.
+        inventory_uuid = structure.inventory.object.uuid
 
-        if len(previous_items) == 0:
-            return
-
-        keep = list(previous_items.keys())[0]
-        keep_item = previous_items[keep]
-        ArkSaveLogger.objects_log(f"Keeping item {keep} in inventory {structure.object.uuid} while adding new items, total original items: {len(previous_items)}")
+        # An empty inventory just gets new stacks; otherwise one item is kept to reuse.
+        keep = list(previous_items.keys())[0] if previous_items else None
+        keep_item = previous_items[keep] if keep is not None else None
+        if keep is not None:
+            ArkSaveLogger.objects_log(f"Keeping item {keep} in inventory {structure.object.uuid} while adding new items, total original items: {len(previous_items)}")
 
         try:
             for key, _ in previous_items.items():
@@ -258,7 +275,7 @@ class Base:
 
             ArkSaveLogger.objects_log(f"Adding {num_full_stacks} full stacks of {item_class} ({stack_size} each) and remainder {remainder} to inventory {structure.object.uuid}")
 
-            if keep_item.object.blueprint == item_class:
+            if keep_item is not None and keep_item.object.blueprint == item_class:
                 ArkSaveLogger.objects_log(f"Reusing kept item {keep_item.object.uuid} for one of the full stacks")
                 keep_item: Resource = keep_item
                 if keep_item.object.find_property("ItemQuantity") is not None:
@@ -266,7 +283,7 @@ class Base:
                     keep_reused = True
 
             if remainder > 0 and not keep_reused:
-                stack = self.__create_stack_item(save, item_class, remainder, structure.object.uuid)
+                stack = self.__create_stack_item(save, item_class, remainder, inventory_uuid)
                 structure.add_item(stack.object.uuid)
 
             if keep is not None and not keep_reused:
@@ -275,7 +292,7 @@ class Base:
                 save.remove_obj_from_db(keep)
 
             for _ in range(num_full_stacks):
-                stack = self.__create_stack_item(save, item_class, stack_size, structure.object.uuid)
+                stack = self.__create_stack_item(save, item_class, stack_size, inventory_uuid)
                 space_available = structure.add_item(stack.object.uuid)
 
                 if not space_available:

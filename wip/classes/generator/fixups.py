@@ -28,8 +28,8 @@ FIXUPS = [
      "Paleo.rex was defined twice, shadowing the first blueprint"),
     ("dinos.py",
      "               giga, rex, legacy_rex, rex, mosa, deinotherium]",
-     "               giga, rex, legacy_rex, paleo_rex, mosa, mosa2, deinotherium]",
-     "...and Paleo.all_bps had lost mosa2 with it"),
+     "               giga, giga2, rex, legacy_rex, paleo_rex, mosa, mosa2, deinotherium]",
+     "...and Paleo.all_bps had lost mosa2 with it (and never had giga2)"),
 
     ("equipment.py",
      '    tranq_dart: str = "/Game/PrimalEarth/CoreBlueprints/Weapons/PrimalItemAmmo_AggroTranqDart',

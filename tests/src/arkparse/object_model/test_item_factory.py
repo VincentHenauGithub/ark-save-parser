@@ -129,3 +129,31 @@ def test_item_added_to_inventory_points_back_at_it(writable_save: AsaSave):
 
     reread = InventoryItem(item.object.uuid, writable_save)
     assert reread.owner_inv_uuid == inventory.object.uuid
+
+
+def _own_uuid(save: AsaSave, uuid) -> bytes:
+    """The UUID an object's binary carries after its closing None and a 1."""
+    binary = save.get_parser_for_game_object(uuid).byte_buffer
+    obj = save.get_game_object_by_id(uuid)
+    last = obj.properties[-1]
+    position = last.name_position + len(last.bytes) + 8 + 4
+    return binary[position:position + 16]
+
+
+# Each object repeats its own UUID after its properties; stamped from a template
+# it must not keep the one of the object the template was taken from.
+@pytest.mark.parametrize("blueprint", [
+    Classes.resources.Basic.metal,
+    CRYOPOD,
+    Classes.equipment.weapons.advanced.longneck,
+])
+def test_generated_item_carries_its_own_uuid(writable_save: AsaSave, blueprint: str):
+    first = ItemFactory.generate(writable_save, blueprint).object.uuid
+    second = ItemFactory.generate(writable_save, blueprint).object.uuid
+    assert _own_uuid(writable_save, first) == first.bytes
+    assert _own_uuid(writable_save, second) == second.bytes
+
+
+def test_generated_inventory_carries_its_own_uuid(writable_save: AsaSave):
+    inventory = Inventory.generate_from_template(writable_save, STORAGE_BOX)
+    assert _own_uuid(writable_save, inventory.object.uuid) == inventory.object.uuid.bytes

@@ -1,6 +1,8 @@
 import json
+import struct
+from datetime import datetime
 from uuid import UUID
-from typing import Collection, List, Optional
+from typing import Collection, Dict, List, Optional, TYPE_CHECKING
 import random
 
 from arkparse.object_model.misc.__parsed_object_base import ParsedObjectBase
@@ -18,6 +20,21 @@ from .stats import DinoStats
 from ...parsing import ArkBinaryParser
 from ...parsing.struct import ObjectReference
 from .dino_id import DinoId
+
+if TYPE_CHECKING:
+    from arkparse.object_model.misc.dino_owner import DinoOwner
+    from .tamed_dino import TamedDino
+
+# Bookkeeping of the wild spawning and herding systems -- the spawn zone a wild
+# dino counts towards, the volume it is kept in, its herd and the wild-baby
+# state -- which no tamed dino in the test saves carries. Taming drops them.
+WILD_ONLY_PROPERTIES = frozenset({
+    "DirectLinkNPCZoneManager", "bIncrementedZoneManagerDirectLink", "SaveDestroyWildDinosUnderVersion",
+    "HardLimitWildDinoToVolume", "LimitWildDinoToVolumenTag", "WildLimitTargetVolume",
+    "WildFollowerRefs", "WildFollowingParentRef", "bIsAWildFollowerKnownServerside", "bIsParentWildDino",
+    "ForcedWildBabyAge", "bBabyInitiallyUnclaimed", "bIgnoreNPCCountVolumes_0x0",
+    "WildAggroResponseOffset", "bForceDisablingTaming", "RequiredTamingFoodIndex",
+})
 
 class GeneTrait:
     def __init__(self, trait: str):
@@ -382,4 +399,129 @@ class Dino(ParsedObjectBase):
                 self.binary.replace_double(p, current_time_stamp)
 
         super().reidentify(new_uuid, update=update)
+
+    def tame(self, owner: "DinoOwner", name: Optional[str] = None, server_name: Optional[str] = None) -> "TamedDino":
+        """Make this wild dino a tame of `owner`, as if it had just been tamed in game.
+
+        The dino keeps its DinoID, level, stats, colors and location, and gets
+        what the game writes on a fresh tame: the team it belongs to
+        (`owner.target_team`, the tribe id), the tamer (`owner.tamer_string`,
+        by default the tribe name), the tribe name, the tame time stamps and
+        passive aggression, and on its status component the flags that allow
+        level-ups. A tribe-only owner (`DinoOwner.from_profile(tribe, None)`)
+        gives a tribe-owned tame, as the game makes them; with a player
+        (`owner.id_` / `owner.player`) the dino is owned by that player.
+        `server_name` is recorded as the server it was tamed on, `name` set with
+        `TamedDino.set_name`. The bookkeeping of the wild spawning and herding
+        systems (`WILD_ONLY_PROPERTIES`) is dropped.
+
+        Left to the game: the dino's inventory (like a dino released from a
+        cryopod, it has none until the game creates one) and its color names.
+
+        The dino is changed in the save and returned as a TamedDino (a
+        TamedBaby for a baby), which replaces this object.
+        """
+        from arkparse.object_model.cryopods.embedded_writer import save_name_writer
+        from .tamed_dino import TamedDino
+        from .tamed_baby import TamedBaby
+
+        save = self.save
+        if save.save_context.uses_legacy_object_format():
+            raise NotImplementedError(f"Taming dinos needs a save of version 14 or newer "
+                                      f"(this save is version {save.save_context.save_version})")
+        obj = ArkGameObject(self.object.uuid, self.object.blueprint, self.binary)
+        if obj.has_property("TamedTimeStamp") or obj.has_property("TamingTeamID"):
+            raise ValueError(f"{self} is already tamed")
+        if owner.target_team is None:
+            raise ValueError("The owner has no team to tame the dino into (DinoOwner.target_team)")
+        if self.stats is None or self.stats.object is None or self.stats.binary is None:
+            raise ValueError(f"{self} has no status component")
+
+        writer = save_name_writer(save)
+        game_time = save.save_context.game_time
+        tamer = owner.tamer_string if owner.tamer_string is not None else owner.tribe
+        tamer_team = owner.tamer_tribe_id if owner.tamer_tribe_id is not None else owner.target_team
+
+        def string(prop: str, value: Optional[str]) -> bytes:
+            # The game leaves out empty strings, its default.
+            return writer.property(prop, ("StrProperty",), writer.string(value)) if value else b""
+
+        def integer(prop: str, value: Optional[int]) -> bytes:
+            return writer.property(prop, ("IntProperty",), struct.pack("<i", value)) if value is not None else b""
+
+        def double(prop: str, value: float) -> bytes:
+            return writer.property(prop, ("DoubleProperty",), struct.pack("<d", value))
+
+        # Each group goes before the first of its anchors the dino has, which is
+        # where tamed dinos carry them.
+        groups = [
+            (("LastTameConsumedFoodTime", "LastEggSpawnChanceTime", "LastInAllyRangeSerialized",
+              "UntamedPoopTimeCache", "RequiredTameAffinity", "DinoID1"),
+             [string("TamerString", tamer),
+              string("TamedTimeStamp", datetime.now().strftime("%Y.%m.%d-%H.%M.%S")),
+              string("OwningPlayerName", owner.player),
+              string("TamedOnServerName", server_name),
+              double("TamingLastFoodConsumptionTime", game_time),
+              double("TamedAtTime", game_time)]),
+            (("UntamedPoopTimeCache", "RequiredTameAffinity", "DinoID1"),
+             [b"" if obj.has_property("LastUpdatedBabyAgeAtTime") else double("LastUpdatedBabyAgeAtTime", game_time)]),
+            (("DinoID1",),
+             [integer("TamingTeamID", tamer_team),
+              integer("TamedAggressionLevel", 0),  # passive
+              integer("OwningPlayerID", owner.id_)]),
+            (("MyCharacterStatusComponent", "TargetingTeam"),
+             [string("TribeName", owner.tribe)]),
+        ]
+        edits = [(p.name_position, len(p.bytes), b"") for p in obj.properties if p.name in WILD_ONLY_PROPERTIES]
+        team = integer("TargetingTeam", owner.target_team)
+        current_team = obj.find_property("TargetingTeam")
+        if current_team is not None:
+            edits.append((current_team.name_position, len(current_team.bytes), team))
+        else:
+            groups.append(((), [team]))
+        edits += _insertions(obj, groups)
+        _apply_edits(self.binary, edits)
+        self.update_binary()
+
+        status = self.stats
+        status_obj = ArkGameObject(status.object.uuid, status.object.blueprint, status.binary)
+        flags = b"".join(writer.property(flag, ("BoolProperty",), b"", flags=0x10)
+                         for flag in ("bReplicateGlobalStatusValues", "bAllowLevelUps")
+                         if not status_obj.has_property(flag))
+        _apply_edits(status.binary, _insertions(status_obj, [
+            (("bServerFirstInitialized", "BaseCharacterLevel", "CurrentStatusValues"), [flags])]))
+        status.update_binary()
+
+        if obj.get_property_value("bIsBaby", False):
+            tamed = TamedBaby(self.object.uuid, save=save)
+        else:
+            tamed = TamedDino(self.object.uuid, save=save)
+        if name:
+            tamed.set_name(name)
+        return tamed
+
+
+def _insertions(obj: ArkGameObject, groups) -> List[tuple]:
+    """Edits inserting each group of (anchors, property bytes) before the first
+    of its anchors `obj` has, or after its last property when it has none."""
+    inserts: Dict[int, bytes] = {}
+    for anchors, properties in groups:
+        anchor = next((p for p in (obj.find_property(a) for a in anchors) if p is not None), None)
+        if anchor is not None:
+            position = anchor.name_position
+        else:
+            last = obj.properties[-1]
+            position = last.name_position + len(last.bytes)
+        inserts[position] = inserts.get(position, b"") + b"".join(properties)
+    return [(position, 0, data) for position, data in inserts.items() if data]
+
+
+def _apply_edits(binary: ArkBinaryParser, edits: List[tuple]):
+    """Replace (position, length) by data for each edit. They are applied back to
+    front so the positions stay valid; where an insertion and a replacement
+    share a position, the insertion goes before the replacement."""
+    buffer = bytearray(binary.byte_buffer)
+    for position, length, data in sorted(edits, key=lambda e: (e[0], e[1]), reverse=True):
+        buffer[position:position + length] = data
+    binary.byte_buffer = bytes(buffer)
 

@@ -17,7 +17,8 @@ AI_MARKERS = ("_AIController", "_AI_Controller", "_AI_Blueprint", "_AIBlueprint"
 
 # Leaf names that are structures but carry none of the usual Structure prefixes.
 LOOSE_STRUCTURES = ("BP_DoubleDoor", "BP_DedicatedStorage", "BP_Ship", "BP_LevelStructure",
-                    "PortableRope_Ladder", "Underwater_Gate", "BearTrap_", "Flag_SM")
+                    "PortableRope_Ladder", "Underwater_Gate", "BearTrap_", "Flag_SM",
+                    "BP_Watchtower_")
 
 # (category, predicate) in priority order -- the first match wins.
 RULES = [
@@ -53,7 +54,8 @@ RULES = [
 
     # --- rideable things that are neither dino nor structure ---------------
     ("vehicles", lambda leaf, path: leaf.startswith(("Raft_BP", "MotorRaft_BP", "Car_Vehicle",
-                                                     "BrigShip", "SloopShip"))
+                                                     "BrigShip", "SloopShip", "BrigAirShip",
+                                                     "SloopAirShip", "DropShipBP"))
      or "Zeppelin" in leaf),
 
     # --- world side --------------------------------------------------------

@@ -684,13 +684,19 @@ class Thralls:
     saddle_yutyrannus: str = "/Game/LostColony/CoreBlueprints/Items/Skins/Saddles/PrimalItemSkin_ThrallSaddle_Yutyrannus.PrimalItemSkin_ThrallSaddle_Yutyrannus_C"
     ballista_turret: str = "/Game/LostColony/Structures/BallistaTurretThrall/PrimalItemStructureSkin_BallistaTurret_Thrall.PrimalItemStructureSkin_BallistaTurret_Thrall_C"
 
+    t2_boots: str = "/Game/LostColony/CoreBlueprints/Items/PrimalItemSkin_Thrall_T2_Boots.PrimalItemSkin_Thrall_T2_Boots_C"
+    t2_gloves: str = "/Game/LostColony/CoreBlueprints/Items/PrimalItemSkin_Thrall_T2_Gloves.PrimalItemSkin_Thrall_T2_Gloves_C"
+    t2_hat: str = "/Game/LostColony/CoreBlueprints/Items/PrimalItemSkin_Thrall_T2_Hat.PrimalItemSkin_Thrall_T2_Hat_C"
+    t2_shirt: str = "/Game/LostColony/CoreBlueprints/Items/PrimalItemSkin_Thrall_T2_Shirt.PrimalItemSkin_Thrall_T2_Shirt_C"
+
     all_bps = [tek_sword, t0_boots, t0_gloves, t0_hat, t0_pants, t0_shirt, t0_shirt_poncho, t1_boots,
                t1_gloves, t1_hat, t1_pants, t1_shirt, t2_pants, t3_boots, t3_gloves, t3_hat, t3_pants,
                t3_shirt, t3_shirt_cape, t3_shirt_with_cape, bola, compound_bow, flamethrower, machined_pistol,
                machined_shotgun, machined_sniper, pike, rifle, rocket_launcher, shield, sword, whip,
                saddle_carno, saddle_ceratosaurus, saddle_cryolophosaurus, saddle_direbear, saddle_megatherium,
                saddle_raptor, saddle_rex, saddle_saber, saddle_scorpion, saddle_spino, saddle_therizino,
-               saddle_thylacoleo, saddle_woolly_rhino, saddle_yutyrannus, ballista_turret]
+               saddle_thylacoleo, saddle_woolly_rhino, saddle_yutyrannus, ballista_turret, t2_boots,
+               t2_gloves, t2_hat, t2_shirt]
 
 class Characters:
     alasie_skin_pack: str = "/Game/Packs/AAA/Skins/PrimalItemSkin_CharacterSkin_Alasie_SkinPack.PrimalItemSkin_CharacterSkin_Alasie_SkinPack_C"
@@ -718,10 +724,12 @@ class Characters:
     nerva: str = "/Game/PrimalEarth/CoreBlueprints/Items/Armor/Skin/DearJane/PrimalItemSkin_CharacterSkin_Nerva.PrimalItemSkin_CharacterSkin_Nerva_C"
     rockwell: str = "/Game/PrimalEarth/CoreBlueprints/Items/Armor/Skin/DearJane/PrimalItemSkin_CharacterSkin_Rockwell.PrimalItemSkin_CharacterSkin_Rockwell_C"
 
+    power_armor: str = "/Game/GalaxyWars/Human/Outfits/PowerArmor/PrimalItemSkin_CharacterSkin_PowerArmor.PrimalItemSkin_CharacterSkin_PowerArmor_C"
+
     all_bps = [alasie_skin_pack, bob_skin_pack, chava, gladiatrix_skin_pack, helena_skin_pack,
                henry_skin_pack, jane, john_skin_pack, kor_skin_pack, meiyin_new_armor, meiyin_rebel,
                meiyin_skin_pack, nerva_skin_pack, rockwell_skin_pack, alasie, bob, gladiatrix, helena, henry,
-               john, kor, meiyin, nerva, rockwell]
+               john, kor, meiyin, nerva, rockwell, power_armor]
 
 class BoneCostumes:
     helmet: str = "/Game/PrimalEarth/CoreBlueprints/Items/Armor/Leather/PrimalItemSkin_BoneHelmet.PrimalItemSkin_BoneHelmet_C"
@@ -760,8 +768,12 @@ class GhostCostumes:
     veilwyn: str = "/Game/PrimalEarth/CoreBlueprints/Items/Armor/Saddles/PrimalItemCostume_GhostVeilwyn.PrimalItemCostume_GhostVeilwyn_C"
     yi_ling: str = "/Game/PrimalEarth/CoreBlueprints/Items/Armor/Saddles/PrimalItemCostume_GhostYiLing.PrimalItemCostume_GhostYiLing_C"
 
+    axolotl: str = "/Game/PrimalEarth/CoreBlueprints/Items/Armor/Saddles/PrimalItemCostume_GhostAxolotl.PrimalItemCostume_GhostAxolotl_C"
+    therizino: str = "/Game/PrimalEarth/CoreBlueprints/Items/Armor/Saddles/PrimalItemCostume_GhostTherizino.PrimalItemCostume_GhostTherizino_C"
+
     all_bps = [angler, ankylo, argent, basilisk, cat, cerato, deinonychus, direwolf, drakeling, gigantoraptor,
-               lantern_pug, mantis, megalodon, otter, owl, reaper, rex, spino, veilwyn, yi_ling]
+               lantern_pug, mantis, megalodon, otter, owl, reaper, rex, spino, veilwyn, yi_ling, axolotl,
+               therizino]
 
 class CorruptedCostumes:
     boots: str = "/Game/PrimalEarth/CoreBlueprints/Items/Armor/Skin/PrimalItemSkin_CorruptedBoots.PrimalItemSkin_CorruptedBoots_C"
@@ -781,7 +793,17 @@ class Tilesets:
     tof: str = "/Game/Packs/TidesOfFortune/Structures/Skins/Tileset/PrimalItemStructureSkin_ToF_Tileset.PrimalItemStructureSkin_ToF_Tileset_C"
     wasteland: str = "/Game/Packs/Wasteland/Structures/Skins/PrimalItemStructureSkin_Tileset_Wasteland.PrimalItemStructureSkin_Tileset_Wasteland_C"
 
-    all_bps = [tileset_lc, frontier, steampunk, tof, wasteland]
+    dragontopia: str = "/Game/Dragontopia/Structures/Skins/PrimalItemStructureSkin_Dragontopia_Tileset.PrimalItemStructureSkin_Dragontopia_Tileset_C"
+    fear_cooker: str = "/Game/PrimalEarth/Structures/Skins/FearEvolvedExtra/Blueprints/PrimalItemStructureSkin_Tileset_FearCooker.PrimalItemStructureSkin_Tileset_FearCooker_C"
+    fear_forge: str = "/Game/PrimalEarth/Structures/Skins/FearEvolvedExtra/Blueprints/PrimalItemStructureSkin_Tileset_FearForge.PrimalItemStructureSkin_Tileset_FearForge_C"
+    fear_furniture: str = "/Game/PrimalEarth/Structures/Skins/FearEvolvedExtra/Blueprints/PrimalItemStructureSkin_Tileset_FearFurniture.PrimalItemStructureSkin_Tileset_FearFurniture_C"
+    fear_omnilight: str = "/Game/PrimalEarth/Structures/Skins/FearEvolvedExtra/Blueprints/PrimalItemStructureSkin_Tileset_FearOmnilight.PrimalItemStructureSkin_Tileset_FearOmnilight_C"
+    fear_simplebed: str = "/Game/PrimalEarth/Structures/Skins/FearEvolvedExtra/Blueprints/PrimalItemStructureSkin_Tileset_FearSimplebed.PrimalItemStructureSkin_Tileset_FearSimplebed_C"
+    fear_plushies: str = "/Game/PrimalEarth/Structures/Skins/FearEvolvedExtra/Blueprints/PrimalItemStructureSkin_Tileset_Fear_Plushies.PrimalItemStructureSkin_Tileset_Fear_Plushies_C"
+    fear_pumpkins: str = "/Game/PrimalEarth/Structures/Skins/FearEvolvedExtra/Blueprints/PrimalItemStructureSkin_Tileset_Fear_pumpkins.PrimalItemStructureSkin_Tileset_Fear_pumpkins_C"
+
+    all_bps = [tileset_lc, frontier, steampunk, tof, wasteland, dragontopia, fear_cooker, fear_forge,
+               fear_furniture, fear_omnilight, fear_simplebed, fear_plushies, fear_pumpkins]
 
 class Hats:
     astraeos_armor_helmet: str = "/Game/ASA/CoreBlueprints/Skins/PrimalItemSkin_AstraeosArmor_Helmet.PrimalItemSkin_AstraeosArmor_Helmet_C"
@@ -841,6 +863,8 @@ class Hats:
     top: str = "/Game/PrimalEarth/CoreBlueprints/Items/Armor/Skin/PrimalItemSkin_TopHat.PrimalItemSkin_TopHat_C"
     desert_ghillie_helmet: str = "/Game/ScorchedEarth/Outfits/PrimalItemSkin_DesertGhillie_Helmet.PrimalItemSkin_DesertGhillie_Helmet_C"
 
+    ranger: str = "/Game/Dragontopia/CoreBlueprints/Armor/PrimalItemSkin_RangerHat.PrimalItemSkin_RangerHat_C"
+
     all_bps = [astraeos_armor_helmet, astraeos_armor_helmet_no_halo, astraeos_armor_helmet_with_halo,
                grass_ghillie_helmet, draconic, snow_ghillie_helmet, bowler, drifter, rancher, rustler,
                sinister, aberrant_ghillie_helmet, beret, boater, cyclist, dapper_med, dapper_short,
@@ -849,7 +873,7 @@ class Hats:
                trike_skull_helmet, player_cosmetic_helmet, aberration_helmet, angler, captains, clown_mask,
                dino_chick, dino_marshmallow, dodorex_mask, dodowyvern, egg_nest, explorer, fireworks,
                floppy_straw, flower_tiara, manticore_helmet, marshmallow, otter_mask, party, pug_mask,
-               reaper_helmet, sleeping, snowman, sun_visor, top, desert_ghillie_helmet]
+               reaper_helmet, sleeping, snowman, sun_visor, top, desert_ghillie_helmet, ranger]
 
 class Shirts:
     astraeos_armor: str = "/Game/ASA/CoreBlueprints/Skins/PrimalItemSkin_AstraeosArmor_Shirt.PrimalItemSkin_AstraeosArmor_Shirt_C"
@@ -874,9 +898,13 @@ class Shirts:
     swim_dodo: str = "/Game/PrimalEarth/CoreBlueprints/Items/Armor/Skin/PrimalItemSkin_SwimShirt_Dodo.PrimalItemSkin_SwimShirt_Dodo_C"
     desert_ghillie: str = "/Game/ScorchedEarth/Outfits/PrimalItemSkin_DesertGhillie_Shirt.PrimalItemSkin_DesertGhillie_Shirt_C"
 
+    ranger: str = "/Game/Dragontopia/CoreBlueprints/Armor/PrimalItemSkin_RangerShirt.PrimalItemSkin_RangerShirt_C"
+    player_cosmetic: str = "/Game/PrimalEarth/CoreBlueprints/Items/Armor/Skin/GhostItemSkins/PrimalItemSkin_PlayerCosmetic_Shirt.PrimalItemSkin_PlayerCosmetic_Shirt_C"
+
     all_bps = [astraeos_armor, astraeos_armor_with_wings, grass_ghillie, draconic, homo_deus, snow_ghillie,
                drifter, rustler, aberrant_ghillie, dapper, engineer, fancy_pirate, scurvy_pirate, war_pig,
-               warlord, wasteland_ghillie, birthday, manticore, pajama, swim_dodo, desert_ghillie]
+               warlord, wasteland_ghillie, birthday, manticore, pajama, swim_dodo, desert_ghillie, ranger,
+               player_cosmetic]
 
 class Pants:
     astraeos_armor: str = "/Game/ASA/CoreBlueprints/Skins/PrimalItemSkin_AstraeosArmor_Pants.PrimalItemSkin_AstraeosArmor_Pants_C"
@@ -899,9 +927,11 @@ class Pants:
     swim_dodo: str = "/Game/PrimalEarth/CoreBlueprints/Items/Armor/Skin/PrimalItemSkin_SwimPants_Dodo.PrimalItemSkin_SwimPants_Dodo_C"
     desert_ghillie: str = "/Game/ScorchedEarth/Outfits/PrimalItemSkin_DesertGhillie_Pants.PrimalItemSkin_DesertGhillie_Pants_C"
 
+    ranger: str = "/Game/Dragontopia/CoreBlueprints/Armor/PrimalItemSkin_RangerPants.PrimalItemSkin_RangerPants_C"
+
     all_bps = [astraeos_armor, grass_ghillie, draconic, snow_ghillie, drifter, rustler, aberrant_ghillie,
                dapper, engineer, fancy_pirate, scurvy_pirate, war_pig, warlord, wasteland_ghillie, birthday,
-               manticore, pajama, swim_dodo, desert_ghillie]
+               manticore, pajama, swim_dodo, desert_ghillie, ranger]
 
 class Boots:
     astraeos_armor: str = "/Game/ASA/CoreBlueprints/Skins/PrimalItemSkin_AstraeosArmor_Boots.PrimalItemSkin_AstraeosArmor_Boots_C"
@@ -922,9 +952,11 @@ class Boots:
     manticore: str = "/Game/PrimalEarth/CoreBlueprints/Items/Armor/Skin/PrimalItemSkin_ManticoreBoots.PrimalItemSkin_ManticoreBoots_C"
     desert_ghillie: str = "/Game/ScorchedEarth/Outfits/PrimalItemSkin_DesertGhillie_Boots.PrimalItemSkin_DesertGhillie_Boots_C"
 
+    ranger: str = "/Game/Dragontopia/CoreBlueprints/Armor/PrimalItemSkin_RangerBoots.PrimalItemSkin_RangerBoots_C"
+
     all_bps = [astraeos_armor, grass_ghillie, draconic, snow_ghillie, drifter, rustler, aberrant_ghillie,
                dapper, engineer, fancy_pirate, scurvy_pirate, war_pig, warlord, wasteland_ghillie,
-               player_cosmetic, manticore, desert_ghillie]
+               player_cosmetic, manticore, desert_ghillie, ranger]
 
 class Gloves:
     astraeos_armor: str = "/Game/ASA/CoreBlueprints/Skins/PrimalItemSkin_AstraeosArmor_Gloves.PrimalItemSkin_AstraeosArmor_Gloves_C"
@@ -945,9 +977,11 @@ class Gloves:
     wyvern: str = "/Game/PrimalEarth/CoreBlueprints/Items/Armor/Skin/PrimalItemSkin_WyvernGloves.PrimalItemSkin_WyvernGloves_C"
     desert_ghillie: str = "/Game/ScorchedEarth/Outfits/PrimalItemSkin_DesertGhillie_Gloves.PrimalItemSkin_DesertGhillie_Gloves_C"
 
+    ranger: str = "/Game/Dragontopia/CoreBlueprints/Armor/PrimalItemSkin_RangerGloves.PrimalItemSkin_RangerGloves_C"
+
     all_bps = [astraeos_armor, grass_ghillie, draconic, snow_ghillie, drifter, rustler, aberrant_ghillie,
                dapper, engineer, fancy_pirate, scurvy_pirate, war_pig, warlord, wasteland_ghillie, manticore,
-               wyvern, desert_ghillie]
+               wyvern, desert_ghillie, ranger]
 
 class WeaponSkins:
     cutlass_sword: str = "/Game/Packs/TidesOfFortune/CoreBlueprints/Items/PrimalItemSkin_Cutlass_Sword.PrimalItemSkin_Cutlass_Sword_C"
@@ -971,10 +1005,14 @@ class WeaponSkins:
     spear_carrot: str = "/Game/PrimalEarth/CoreBlueprints/Weapons/PrimalItemSkin_Spear_Carrot.PrimalItemSkin_Spear_Carrot_C"
     spear_garden_rake: str = "/Game/PrimalEarth/CoreBlueprints/Weapons/PrimalItemSkin_Spear_GardenRake.PrimalItemSkin_Spear_GardenRake_C"
 
+    draconic_tek_sword: str = "/Game/Dragontopia/CoreBlueprints/Armor/DraconicSword/PrimalItemSkin_DraconicTekSword.PrimalItemSkin_DraconicTekSword_C"
+    tek_rifle_power_rifle: str = "/Game/GalaxyWars/Items/TekPowerRifle/PrimalItemSkin_TekRifle_PowerRifle.PrimalItemSkin_TekRifle_PowerRifle_C"
+
     all_bps = [cutlass_sword, aberration_sword, candy_club, rocket_launcher_fireworks_patch, scorched_spear,
                scorched_sword, torch_scorched, torch_sparkler_patch, candy_spear, club_bbq_spatula,
                club_chocolate_rabbit, cupid_bow, grenade_egg, harpoon_speargun, machined_pistol_water_gun,
-               machined_shotgun_balloon, pillow_club, tek_rifle_balloon, spear_carrot, spear_garden_rake]
+               machined_shotgun_balloon, pillow_club, tek_rifle_balloon, spear_carrot, spear_garden_rake,
+               draconic_tek_sword, tek_rifle_power_rifle]
 
 class Garden:
     compost_bin: str = "/Game/PrimalEarth/Structures/Skins/Easter/Extras/Blueprints/PrimalItemStructureSkin_Garden_CompostBin.PrimalItemStructureSkin_Garden_CompostBin_C"
@@ -1033,6 +1071,11 @@ class Misc:
     water_soaker_turret_heavy: str = "/Game/PrimalEarth/WeaponTurret/WaterSoakerHeavyTurret/PrimalItemStructureSkin_WaterSoakerTurret_Heavy.PrimalItemStructureSkin_WaterSoakerTurret_Heavy_C"
     water_soaker_turret: str = "/Game/PrimalEarth/WeaponTurret/WaterSoakerTurret/PrimalItemStructureSkin_WaterSoakerTurret.PrimalItemStructureSkin_WaterSoakerTurret_C"
 
+    peg_leg: str = "/Game/Packs/TidesOfFortune/CoreBlueprints/Items/PrimalItemSkin_PegLeg.PrimalItemSkin_PegLeg_C"
+    costume_dragon: str = "/Game/PrimalEarth/CoreBlueprints/Items/Armor/Skin/PrimalItemSkin_Costume_Dragon.PrimalItemSkin_Costume_Dragon_C"
+    crackable_pumpkin: str = "/Game/PrimalEarth/Structures/Skins/FearEvolvedExtra/Blueprints/PrimalItemStructureSkin_CrackablePumpkin.PrimalItemStructureSkin_CrackablePumpkin_C"
+    light_switch_fear_chandelier: str = "/Game/PrimalEarth/Structures/Skins/FearEvolvedExtra/Blueprints/PrimalItemStructureSkin_LightSwitch_FearChandelier.PrimalItemStructureSkin_LightSwitch_FearChandelier_C"
+
     all_bps = [lost_tek_scythe, c4_dynamite, steampunk_glasses, accessory_character_karl,
                dino_specs_round_glasses, flaregun_fireworks, player_cosmetic_accessory,
                player_cosmetic_costume, angler_rod, boomerang_frisbee, chili, costume_inflatable_rex,
@@ -1041,7 +1084,7 @@ class Misc:
                sun_glasses_pineapple, sun_glasses_retro, sun_glasses_round, shoulder_dragon_lost,
                lost_charge_pet_cupid, tof_hammock, candy_barricade, bbq, cooler, chair_trireme,
                horror_species_x, ball_ballon, fishing_stool, tackle_box, custom, water_soaker_turret_heavy,
-               water_soaker_turret]
+               water_soaker_turret, peg_leg, costume_dragon, crackable_pumpkin, light_switch_fear_chandelier]
 
 class Skins:
     chibis: Chibis = Chibis()

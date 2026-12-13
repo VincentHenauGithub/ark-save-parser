@@ -7,7 +7,57 @@ from .tamed_dino import TamedDino
 if TYPE_CHECKING:
     from arkparse.api import DinoApi
     from arkparse.api.player_api import PlayerApi
-from arkparse.parsing.struct.ark_dino_ancestor_entry import ArkDinoAncestor, ArkDinoAncestorEntry
+from arkparse.parsing.struct.ark_dino_ancestor_entry import ArkDinoAncestorEntry
+
+
+def _known(dino_id: DinoId) -> DinoId | None:
+    # Ancestry records use id 0/0 for an empty slot.
+    return None if dino_id.id1 == 0 and dino_id.id2 == 0 else dino_id
+
+
+class PedigreeIndex:
+    """Lookups shared by the pedigrees of one save, built once from its tames.
+
+    DinoAncestors is the mother's line, oldest first: entry i holds the parents
+    of entry i+1's mother, and the last entry the tame's own parents.
+    DinoAncestorsMale is the same chain through fathers. So a line only says
+    who the parents are of the dinos of its own sex; for their partners it
+    knows nothing, and some other record has to.
+    """
+
+    dinos_by_id: dict[DinoId, TamedDino]
+    parents_by_id: dict[DinoId, tuple[DinoId | None, DinoId | None]]  # (father, mother)
+
+    def __init__(self, dinos_by_id: dict[DinoId, TamedDino]):
+        self.dinos_by_id = dinos_by_id
+        self.parents_by_id = {}
+
+        lines: List[tuple[List[ArkDinoAncestorEntry], List[ArkDinoAncestorEntry]]] = []
+        for dino_id, dino in dinos_by_id.items():
+            if dino.object is None:
+                continue
+            mothers_line = dino.object.get_property_value("DinoAncestors", []) or []
+            fathers_line = dino.object.get_property_value("DinoAncestorsMale", []) or []
+            lines.append((mothers_line, fathers_line))
+            # A tame's own record goes first: it is the authority on its own parents.
+            if mothers_line or fathers_line:
+                father = (fathers_line or mothers_line)[-1].male.id_
+                mother = (mothers_line or fathers_line)[-1].female.id_
+                self.__add(dino_id, father, mother)
+
+        for mothers_line, fathers_line in lines:
+            for line, follows_female in ((mothers_line, True), (fathers_line, False)):
+                for older, newer in zip(line, line[1:]):
+                    child = newer.female if follows_female else newer.male
+                    self.__add(child.id_, older.male.id_, older.female.id_)
+
+    def __add(self, dino_id: DinoId, father: DinoId, mother: DinoId):
+        if dino_id in self.parents_by_id:
+            return
+        father, mother = _known(father), _known(mother)
+        if father is not None or mother is not None:
+            self.parents_by_id[dino_id] = (father, mother)
+
 
 class PedigreeEntry:
     is_deceased: bool = False
@@ -31,21 +81,16 @@ class PedigreeEntry:
     def __hash__(self):
         return hash(self.id_)
 
-    def __get_index_in_source_tree(self, source_tree: List[ArkDinoAncestorEntry]) -> int:
-        for i, entry in enumerate(source_tree):
-            if self.is_female and entry.female.id_ == self.id_:
-                return i
-            elif not self.is_female and entry.male.id_ == self.id_:
-                return i
-        return None
-    
+    # Parents are fully built before their child, so their generation and
+    # mutations are already known; recomputing them walks every shared
+    # ancestor once per path to it.
     def __get_generation(self) -> int:
         gen_patrilineal = 0
         gen_matrilineal = 0
         if self.father is not None:
-            gen_patrilineal = self.father.__get_generation() + 1
+            gen_patrilineal = self.father.generation + 1
         if self.mother is not None:
-            gen_matrilineal = self.mother.__get_generation() + 1
+            gen_matrilineal = self.mother.generation + 1
         return max(gen_patrilineal, gen_matrilineal)
     
     def __get_mutations(self) -> int:
@@ -55,16 +100,16 @@ class PedigreeEntry:
             mutations_patrilineal = 0
             mutations_matrilineal = 0
             if self.father is not None:
-                mutations_patrilineal = self.father.__get_mutations()
+                mutations_patrilineal = self.father.mutations
             if self.mother is not None:
-                mutations_matrilineal = self.mother.__get_mutations()
+                mutations_matrilineal = self.mother.mutations
 
             if mutations_matrilineal > 0 and mutations_patrilineal > 0:
                 self.mixed_mutations = True
 
             return mutations_patrilineal + mutations_matrilineal
 
-    def __init__(self, dino_id: DinoId, is_female: bool, api: "DinoApi", pedigree: "Pedigree", source_tree: List[ArkDinoAncestorEntry] = None):
+    def __init__(self, dino_id: DinoId, is_female: bool, api: "DinoApi", pedigree: "Pedigree"):
         self.api = api
         self.id_ = dino_id
 
@@ -76,67 +121,22 @@ class PedigreeEntry:
             raise ValueError(f"Dino with ID {dino_id} already exists in pedigree")
 
         self.is_female = is_female
-        self.dino = api.get_by_id(dino_id)
+        self.dino = pedigree.index.dinos_by_id.get(dino_id)
         if self.dino is None:
             self.is_deceased = True
-
-            if source_tree is None:
-                raise ValueError("source_tree must be provided for deceased dinos")
-            
-            index = self.__get_index_in_source_tree(source_tree)
-            if index is None:
-                raise ValueError(f"Dino with ID {dino_id} not found in source tree")
-            
-            if index > 0:
-                parents: ArkDinoAncestorEntry = source_tree[index - 1]
-                if parents.male.id_ in pedigree.dino_id_map:
-                    self.father = pedigree.dino_id_map[parents.male.id_]
-                else:
-                    self.father = PedigreeEntry(parents.male.id_, False, api, pedigree, source_tree)
-
-                if parents.female.id_ in pedigree.dino_id_map:
-                    self.mother = pedigree.dino_id_map[parents.female.id_]
-                else:
-                    self.mother = PedigreeEntry(parents.female.id_, True, api, pedigree, source_tree)
         else:
             self.is_deceased = self.dino.is_dead
             if isinstance(self.dino, TamedDino):
-                self.owner_id = self.dino.owner.target_team
+                self.owner_id = self.dino.owning_team
             else:
                 raise ValueError("PedigreeEntry can only be created from TamedDino instances")
-        
-            ancestors_female: List[ArkDinoAncestorEntry] = self.dino.object.get_property_value("DinoAncestors", [])
-            ancestors_male: List[ArkDinoAncestorEntry] = self.dino.object.get_property_value("DinoAncestorsMale", [])
-            mother_source_tree = None
-            father_source_tree = None
-            mother_id = None
-            father_id = None
 
-            if len(ancestors_female) != 0:
-                mother_source_tree = ancestors_female
-                mother_id = ancestors_female[-1].female.id_
-            elif len(ancestors_male) != 0:
-                mother_source_tree = [ancestors_male[-1]]
-                mother_id = ancestors_male[-1].female.id_
+        father_id, mother_id = pedigree.index.parents_by_id.get(dino_id, (None, None))
+        if father_id is not None:
+            self.father = pedigree._entry_for(father_id, False)
+        if mother_id is not None:
+            self.mother = pedigree._entry_for(mother_id, True)
 
-            if len(ancestors_male) != 0:
-                father_source_tree = ancestors_male
-                father_id = ancestors_male[-1].male.id_
-            elif len(ancestors_female) != 0:
-                father_source_tree = [ancestors_female[-1]]
-                father_id = ancestors_female[-1].male.id_
-
-            if mother_id is not None:
-                if mother_id in pedigree.dino_id_map:
-                    self.mother = pedigree.dino_id_map[mother_id]
-                else:
-                    self.mother = PedigreeEntry(mother_id, True, api, pedigree, mother_source_tree)
-            if father_id is not None:
-                if father_id in pedigree.dino_id_map:
-                    self.father = pedigree.dino_id_map[father_id]
-                else:
-                    self.father = PedigreeEntry(father_id, False, api, pedigree, father_source_tree)
-        
         self.is_original = self.father is None and self.mother is None
         self.generation = self.__get_generation()
         self.mutations = self.__get_mutations()
@@ -155,9 +155,7 @@ class PedigreeEntry:
 
         pedigree.number_of_generations = max(pedigree.number_of_generations, self.generation)
         pedigree.max_mutations = max(pedigree.max_mutations, self.mutations)
-        pedigree.number_of_dinos += 1      
-
-        print(self)
+        pedigree.number_of_dinos += 1
 
     def __str__(self):
         return f"PedigreeEntry:(id_={self.id_}, is_female={self.is_female}, generation={self.generation}, mutations={self.mutations})"
@@ -168,6 +166,7 @@ class Pedigree:
     top_entries: set[PedigreeEntry]
     bottom_entries: set[PedigreeEntry]
     dino_id_map: dict[DinoId, PedigreeEntry]
+    index: PedigreeIndex
 
     number_of_dinos: int
     number_of_originals: int
@@ -183,11 +182,15 @@ class Pedigree:
     _api: "DinoApi"
     _player_api: "PlayerApi"
 
-    def __init__(self, dino: Dino, api: "DinoApi", player_api: "PlayerApi" = None):
+    def __init__(self, dino: Dino, api: "DinoApi", player_api: "PlayerApi" = None,
+                 index: PedigreeIndex | None = None):
+        """Pass ``index`` when building several pedigrees of one save, so the
+        save is indexed once instead of per pedigree."""
         self.entries: set[PedigreeEntry] = set()
         self.top_entries: set[PedigreeEntry] = set()
         self.bottom_entries: set[PedigreeEntry] = set()
         self.dino_id_map: dict[DinoId, PedigreeEntry] = {}
+        self.index = index if index is not None else PedigreeIndex(api.get_tamed_by_dino_id())
         self.number_of_dinos = 0
         self.number_of_originals = 0
         self.number_of_deceased = 0
@@ -212,6 +215,10 @@ class Pedigree:
                 entry.owner_name = owner_verbose.name if owner_verbose is not None else None
                 owners.add(entry.owner_id)
         self.mixed_ownership = len(owners) > 1
+
+    def _entry_for(self, dino_id: DinoId, is_female: bool) -> PedigreeEntry:
+        entry = self.dino_id_map.get(dino_id)
+        return entry if entry is not None else PedigreeEntry(dino_id, is_female, self._api, self)
 
     def __update_bottom_entries(self):
         self.bottom_entries = set()

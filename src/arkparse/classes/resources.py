@@ -72,6 +72,22 @@ class Resources:
         sulfur = "/Game/ScorchedEarth/CoreBlueprints/Resources/PrimalItemResource_Sulfur.PrimalItemResource_Sulfur_C"
         keratin_spike = "/Game/ScorchedEarth/Dinos/Deathworm/PrimalItemResource_KeratinSpike.PrimalItemResource_KeratinSpike_C"
 
+        alchemy_crystal_electric = "/Game/Dragontopia/CoreBlueprints/Resources/Alchemy/PrimalItemResource_AlchemyCrystal_Electric.PrimalItemResource_AlchemyCrystal_Electric_C"
+        alchemy_crystal_element = "/Game/Dragontopia/CoreBlueprints/Resources/Alchemy/PrimalItemResource_AlchemyCrystal_Element.PrimalItemResource_AlchemyCrystal_Element_C"
+        alchemy_crystal_glacier = "/Game/Dragontopia/CoreBlueprints/Resources/Alchemy/PrimalItemResource_AlchemyCrystal_Glacier.PrimalItemResource_AlchemyCrystal_Glacier_C"
+        alchemy_crystal_grass = "/Game/Dragontopia/CoreBlueprints/Resources/Alchemy/PrimalItemResource_AlchemyCrystal_Grass.PrimalItemResource_AlchemyCrystal_Grass_C"
+        alchemy_crystal_volcano = "/Game/Dragontopia/CoreBlueprints/Resources/Alchemy/PrimalItemResource_AlchemyCrystal_Volcano.PrimalItemResource_AlchemyCrystal_Volcano_C"
+        catalyst_gold = "/Game/Dragontopia/CoreBlueprints/Resources/Alchemy/PrimalItemResource_Catalyst_Gold.PrimalItemResource_Catalyst_Gold_C"
+        glass_bottle = "/Game/Dragontopia/CoreBlueprints/Resources/Alchemy/PrimalItemResource_GlassBottle.PrimalItemResource_GlassBottle_C"
+        dragon_scale_classic_crystal = "/Game/Dragontopia/CoreBlueprints/Resources/DragonScales/PrimalItemResource_DragonScale_ClassicCrystal.PrimalItemResource_DragonScale_ClassicCrystal_C"
+        dragon_scale_classic_grass = "/Game/Dragontopia/CoreBlueprints/Resources/DragonScales/PrimalItemResource_DragonScale_ClassicGrass.PrimalItemResource_DragonScale_ClassicGrass_C"
+        dragon_scale_classic_ice = "/Game/Dragontopia/CoreBlueprints/Resources/DragonScales/PrimalItemResource_DragonScale_ClassicIce.PrimalItemResource_DragonScale_ClassicIce_C"
+        dragon_scale_classic_shoulder_pet = "/Game/Dragontopia/CoreBlueprints/Resources/DragonScales/PrimalItemResource_DragonScale_ClassicShoulderPet.PrimalItemResource_DragonScale_ClassicShoulderPet_C"
+        dragon_scale_lumina = "/Game/Dragontopia/CoreBlueprints/Resources/DragonScales/PrimalItemResource_DragonScale_Lumina.PrimalItemResource_DragonScale_Lumina_C"
+        dragon_scale_umbra = "/Game/Dragontopia/CoreBlueprints/Resources/DragonScales/PrimalItemResource_DragonScale_Umbra.PrimalItemResource_DragonScale_Umbra_C"
+        gold = "/Game/Dragontopia/CoreBlueprints/Resources/PrimalItemResource_Gold.PrimalItemResource_Gold_C"
+        challenge_gigant = "/Game/PrimalEarth/Dinos/Giganotosaurus/PrimalItemResource_Challenge_Gigant.PrimalItemResource_Challenge_Gigant_C"
+
         all_bps = [fungal_wood, gas, blue_gem, red_gem, green_gem, chitin, crystal, element, element_shard,
                    fiber, flint, hide, keratin, metal, obsidian, pelt, rare_flower, rare_mushroom, stone,
                    thatch, wood, clay, black_pearl, sap, silica_pearl, polymer_organic, oil, furball,
@@ -84,7 +100,11 @@ class Resources:
                    lost_colony_red_element_from_shards, lost_colony_red_element_shard, palaeoctopus_ink,
                    resource_null, ark_bone, ammonite_blood, angler_gel, beer, cake_slice, common_mushroom,
                    hair, horn, leech_blood, pelt_or_hair, wool, resin, squid_oil, raw_salt, sand, silk,
-                   sulfur, keratin_spike]
+                   sulfur, keratin_spike, alchemy_crystal_electric, alchemy_crystal_element,
+                   alchemy_crystal_glacier, alchemy_crystal_grass, alchemy_crystal_volcano, catalyst_gold,
+                   glass_bottle, dragon_scale_classic_crystal, dragon_scale_classic_grass,
+                   dragon_scale_classic_ice, dragon_scale_classic_shoulder_pet, dragon_scale_lumina,
+                   dragon_scale_umbra, gold, challenge_gigant]
 
     class Crafted:
         charcoal = "/Game/PrimalEarth/CoreBlueprints/Resources/PrimalItemResource_Charcoal.PrimalItemResource_Charcoal_C"
@@ -120,6 +140,8 @@ class Resources:
         gasoline_gas_crafted = "/Game/PrimalEarth/CoreBlueprints/Resources/PrimalItemResource_Gasoline_GasCrafted.PrimalItemResource_Gasoline_GasCrafted_C"
         snail_paste = "/Game/PrimalEarth/Dinos/Achatina/PrimalItemResource_SnailPaste.PrimalItemResource_SnailPaste_C"
 
+        gold_ingot = "/Game/Dragontopia/CoreBlueprints/Resources/PrimalItemResource_GoldIngot.PrimalItemResource_GoldIngot_C"
+
         all_bps = [charcoal, chitin_paste, electronics, element_power_node, gasoline, gunpowder, metal_ingot,
                    polymer, sparkpowder, preserving_salt, propellant, absorbent_substrate, corrupted_polymer,
                    element_dust, element_dust_from_element, element_dust_from_shards, element_refined,
@@ -127,7 +149,7 @@ class Resources:
                    lost_colony_red_element_dust_from_red_element, lost_colony_red_element_dust_from_shards,
                    lost_colony_red_element_refined, lost_colony_red_element_shard_refined,
                    lost_colony_refined_red_element_from_dust, red_element_dust, metal_ingot_from_mega_forge,
-                   gasoline_super, gasoline_gas_crafted, snail_paste]
+                   gasoline_super, gasoline_gas_crafted, snail_paste, gold_ingot]
 
     class ApexDrop:
         rock_drake = "/Game/Aberration/CoreBlueprints/Resources/PrimalItemResource_ApexDrop_RockDrake.PrimalItemResource_ApexDrop_RockDrake_C"

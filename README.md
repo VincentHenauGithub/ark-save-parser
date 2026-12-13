@@ -232,6 +232,27 @@ json_api = JsonApi(save) # initializes the JSON API
 json_api.export_items() # exports items to JSON
 ```
 
+---
+
+#### f. **Reparsing an updated save**
+
+When you parse the same map repeatedly (each autosave, say), hand the new save the previous parse. Objects whose binary didn't change are taken over instead of parsed again, and changed objects reuse their unchanged properties. The result is identical to a fresh parse.
+
+```python
+from pathlib import Path
+
+from arkparse import AsaSave
+
+previous = AsaSave(Path("backups/Astraeos_WP_1.ark"))
+previous.get_game_objects()  # only objects the previous save parsed can be reused
+
+save = AsaSave(Path("Astraeos_WP.ark"), previous_save=previous)
+objects = save.get_game_objects()  # releases `previous` once everything is parsed
+print(save.reuse_stats)  # adopted / changed / new objects, reused properties
+```
+
+On two autosaves of a 300 MB Astraeos save taken 2h20m apart, 88% of the objects were unchanged and a full parse went from 33.6 s to 7.0 s. Adopted objects share their parsed property values with the previous save, so treat those as read-only. See [ex_07_reparse_updated_save.py](examples/basic_parsing/ex_07_reparse_updated_save.py).
+
 ## Contributing
 
 I welcome contributions! If you have updates to this library that you would like to share, feel free!

@@ -1,4 +1,4 @@
-from typing import List
+from typing import List, Tuple
 import pytest
 import gc
 from pathlib import Path
@@ -101,12 +101,26 @@ _FULL_PROFILE_MAPS = [
     ArkMap.VALGUERO,
     ArkMap.GENESIS,
     ArkMap.DEIMOS_MAP,
+    ArkMap.DRAGONTOPIA,
+]
+
+# More saves of a map, from other test-data sets, run in the full profile after its
+# set_1 save. The map's expected counts are floors, so they must hold for each of them.
+_EXTRA_SAVES = [
+    (ArkMap.DRAGONTOPIA, "set_6"),  # a later Dragontopia save, without profiles
 ]
 
 def _profile_maps(profile: str) -> List[ArkMap]:
     if profile == "simple":
         return [ArkMap.RAGNAROK]
     return list(_FULL_PROFILE_MAPS)
+
+def _profile_saves(profile: str) -> List[Tuple[ArkMap, str]]:
+    """Every (map, set) save the profile runs: each map's set_1 save, then the extras."""
+    saves = [(m, "set_" + CURRENT_SET) for m in _profile_maps(profile)]
+    if profile != "simple":
+        saves += _EXTRA_SAVES
+    return saves
 
 @pytest.fixture(scope="session")
 def enabled_maps(profile):
@@ -145,12 +159,11 @@ def pytest_generate_tests(metafunc):
     """
     if "map_save" not in metafunc.fixturenames:
         return
-    all_maps = _profile_maps(metafunc.config.getoption("profile"))
+    saves = _profile_saves(metafunc.config.getoption("profile"))
     if "ragnarok_save" in metafunc.fixturenames:
-        maps = [m for m in all_maps if m == ArkMap.RAGNAROK]
-    else:
-        maps = all_maps
-    metafunc.parametrize("map_save", maps, indirect=True, ids=[m.name for m in maps])
+        saves = [(m, s) for m, s in saves if m == ArkMap.RAGNAROK and s == "set_" + CURRENT_SET]
+    metafunc.parametrize("map_save", saves, indirect=True,
+                         ids=[m.name if s == "set_" + CURRENT_SET else f"{m.name}-{s}" for m, s in saves])
 
 @pytest.fixture(scope="session")
 def map_save(request):
@@ -159,8 +172,8 @@ def map_save(request):
     disposed on teardown — before the next parametrized map is set up — keeping
     peak memory usage to a single save.
     """
-    map: ArkMap = request.param
-    save = AsaSave(save_path(map))
+    map, set_ = request.param
+    save = AsaSave(save_path(map, set_))
     save.set_map(map)
     yield map, save
     _dispose_save(save)

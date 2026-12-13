@@ -76,6 +76,12 @@ def equipment_per_map():
             "saddles": 475,
             "shields": 34
         },
+        ArkMap.DRAGONTOPIA: {  # the set_6 save; set_1 has 206 / 287 / 131 / 2
+            "armor": 125,
+            "weapons": 64,
+            "saddles": 52,
+            "shields": 0
+        },
     }
 
 @pytest.fixture(scope="session")
@@ -89,26 +95,28 @@ def eq_api(ragnarok_save):
 def get_for_map(map_name: ArkMap, api: EquipmentApi):
     print(f"Testing equipment for map: {map_name}")
 
-    # Maps without an explicit expectation fall back to "greater than zero".
+    # Maps without an explicit expectation fall back to "greater than zero"; an explicit
+    # floor is used as given (a save may hold no shields at all).
     expected = equipment_per_map().get(map_name, {})
+    floor = lambda kind: expected.get(kind, 1)
 
     armor = api.get_armor()
     print(f"Total Armor Items: {len(armor)}")
-    assert len(armor) >= max(expected.get("armor", 0), 1), "Unexpected number of armor items found"
+    assert len(armor) >= floor("armor"), "Unexpected number of armor items found"
 
     weapons = api.get_weapons()
     print(f"Total Weapon Items: {len(weapons)}")
-    assert len(weapons) >= max(expected.get("weapons", 0), 1), "Unexpected number of weapon items found."
+    assert len(weapons) >= floor("weapons"), "Unexpected number of weapon items found."
 
     saddles = api.get_saddles()
     print(f"Total Saddle Items: {len(saddles)}")
-    assert len(saddles) >= max(expected.get("saddles", 0), 1), "Unexpected number of saddle items found."
+    assert len(saddles) >= floor("saddles"), "Unexpected number of saddle items found."
     if len(saddles) > expected.get("saddles", 0):
         ArkSaveLogger.warning_log(f"Found more saddles than expected for map {map_name}. Expected: {expected.get('saddles', 0)}, Found: {len(saddles)}.")
 
     shields = api.get_shields()
     print(f"Total Shield Items: {len(shields)}")
-    assert len(shields) >= max(expected.get("shields", 0), 1), "Unexpected number of shield items found."
+    assert len(shields) >= floor("shields"), "Unexpected number of shield items found."
 
 def test_parse_equipment(map_save):
     """

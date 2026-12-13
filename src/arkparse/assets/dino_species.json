@@ -1,0 +1,3705 @@
+{
+ "/AAArchelon/Dinos/ArchelonAA_Character_BP.ArchelonAA_Character_BP_C": {
+  "status_component": "/AAArchelon/Dinos/DinoCharacterStatus_BP_Archelon.DinoCharacterStatus_BP_Archelon_C",
+  "status_component_name": "DinoCharacterStatus_BP_Archelon"
+ },
+ "/AstraeosCreatures/Cyclops/Cyclops_Character_BP.Cyclops_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Gigant.DinoCharacterStatusComponent_BP_Gigant_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_Gigant"
+ },
+ "/Game/ASA/Dinos/Acrocanthosaurus/Acrocanthosaurus_Character_BP.Acrocanthosaurus_Character_BP_C": {
+  "status_component": "/Game/ASA/Dinos/Acrocanthosaurus/DinoCharacterStatusComponent_BP_Acrocanthosaurus.DinoCharacterStatusComponent_BP_Acrocanthosaurus_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_Acrocanthosaurus",
+  "wild_team": 7,
+  "tame_affinity": [
+   3900.0,
+   150.0
+  ]
+ },
+ "/Game/ASA/Dinos/Archelon/Dinos/Archelon_Character_BP_ASA.Archelon_Character_BP_ASA_C": {
+  "status_component": "/Game/ASA/Dinos/Archelon/Dinos/DinoCharacterStatus_BP_Archelon_ASA.DinoCharacterStatus_BP_Archelon_ASA_C",
+  "status_component_name": "DinoCharacterStatus_BP_Archelon_ASA",
+  "wild_team": 7,
+  "tame_affinity": [
+   5130.0,
+   130.0
+  ]
+ },
+ "/Game/ASA/Dinos/Bison/Bison_Character_BP.Bison_Character_BP_C": {
+  "status_component": "/Game/ASA/Dinos/Bison/DinoCharacterStatusComponent_BP_Bison.DinoCharacterStatusComponent_BP_Bison_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_Bison",
+  "wild_team": 18,
+  "tame_affinity": [
+   4145.0,
+   145.0
+  ]
+ },
+ "/Game/ASA/Dinos/Cat/Cat_Character_BP.Cat_Character_BP_C": {
+  "status_component": "/Game/ASA/Dinos/Cat/DinoCharacterStatusComponent_BP_Cat.DinoCharacterStatusComponent_BP_Cat_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_Cat",
+  "wild_team": 11,
+  "tame_affinity": [
+   1665.0,
+   65.0
+  ]
+ },
+ "/Game/ASA/Dinos/Ceratosaurus/Dinos/Ceratosaurus_Character_BP_ASA.Ceratosaurus_Character_BP_ASA_C": {
+  "status_component": "/Game/ASA/Dinos/Ceratosaurus/Dinos/DinoCharacterStatusComponent_BP_Ceratosaurus_ASA.DinoCharacterStatusComponent_BP_Ceratosaurus_ASA_C",
+  "status_component_name": "DinoCharacterStatus_BP_CeratosaurusAA_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   4425.0,
+   175.0
+  ]
+ },
+ "/Game/ASA/Dinos/ChalkGolem/ChalkGolem_Character_BP.ChalkGolem_Character_BP_C": {
+  "status_component": "/Game/ScorchedEarth/Dinos/RockGolem/DinoCharacterStatusComponent_BP_RockGolem.DinoCharacterStatusComponent_BP_RockGolem_C",
+  "status_component_name": "DinoCharacterStatus_BP_RockGolem_C1",
+  "wild_team": 7,
+  "tame_affinity": [
+   6825.0,
+   325.0
+  ]
+ },
+ "/Game/ASA/Dinos/Cryolophosaurus/Cryolophosaurus_Character_BP.Cryolophosaurus_Character_BP_C": {
+  "status_component": "/Game/ASA/Dinos/Cryolophosaurus/DinoCharacterStatusComponent_BP_Cryolophosaurus.DinoCharacterStatusComponent_BP_Cryolophosaurus_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_Cryolophosaurus",
+  "wild_team": 7,
+  "tame_affinity": [
+   4425.0,
+   175.0
+  ]
+ },
+ "/Game/ASA/Dinos/DarkPegasus/DarkPegasus_Character_BP.DarkPegasus_Character_BP_C": {
+  "status_component": "/Game/ASA/Dinos/DarkPegasus/DinoCharacterStatusComponent_BP_DarkPegasus.DinoCharacterStatusComponent_BP_DarkPegasus_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_DarkPegasus",
+  "wild_team": 5,
+  "tame_affinity": [
+   2750.0,
+   250.0
+  ]
+ },
+ "/Game/ASA/Dinos/Deinosuchus/DeinosuchusASA_Character_BP.DeinosuchusASA_Character_BP_C": {
+  "status_component": "/Game/ASA/Dinos/Deinosuchus/DinoCharacterStatus_BP_Deino_ASA.DinoCharacterStatus_BP_Deino_ASA_C",
+  "status_component_name": "DinoCharacterStatus_BP_Deino_ASA",
+  "wild_team": 7,
+  "tame_affinity": [
+   5160.0,
+   160.0
+  ]
+ },
+ "/Game/ASA/Dinos/Deinotherium/Dinos/DeinotheriumASA_Character_BP.DeinotheriumASA_Character_BP_C": {
+  "status_component": "/Game/ASA/Dinos/Deinotherium/Dinos/DinoCharacterStatusComponent_BP_Deinotherium_ASA.DinoCharacterStatusComponent_BP_Deinotherium_ASA_C",
+  "status_component_name": "DinoCharacterStatus_BP_Deinotherium_C1",
+  "wild_team": 13,
+  "tame_affinity": [
+   1030.0,
+   30.0
+  ]
+ },
+ "/Game/ASA/Dinos/Dreadnoughtus/Dreadnoughtus_Character_BP.Dreadnoughtus_Character_BP_C": {
+  "status_component": "/Game/ASA/Dinos/Dreadnoughtus/DinoCharacterStatusComponent_BP_Dreadnoughtus.DinoCharacterStatusComponent_BP_Dreadnoughtus_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_Dreadnoughtus",
+  "wild_team": 18,
+  "tame_affinity": [
+   10200.0,
+   200.0
+  ]
+ },
+ "/Game/ASA/Dinos/Fasolasuchus/Fasola_Character_BP.Fasola_Character_BP_C": {
+  "status_component": "/Game/ASA/Dinos/Fasolasuchus/DinoCharacterStatusComponent_BP_Fasola.DinoCharacterStatusComponent_BP_Fasola_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_Fasola",
+  "wild_team": 7,
+  "tame_affinity": [
+   3150.0,
+   150.0
+  ]
+ },
+ "/Game/ASA/Dinos/Fasolasuchus/Fasola_Character_BP_Aberrant.Fasola_Character_BP_Aberrant_C": {
+  "status_component": "/Game/ASA/Dinos/Fasolasuchus/DinoCharacterStatusComponent_BP_Fasola.DinoCharacterStatusComponent_BP_Fasola_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_Fasola",
+  "wild_team": 7,
+  "tame_affinity": [
+   3150.0,
+   150.0
+  ]
+ },
+ "/Game/ASA/Dinos/FireLion/FireLion_Character_BP.FireLion_Character_BP_C": {
+  "status_component": "/Game/ASA/Dinos/FireLion/DinoCharacterStatusComponent_BP_FireLion.DinoCharacterStatusComponent_BP_FireLion_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_FireLion",
+  "wild_team": 5,
+  "tame_affinity": [
+   5025.0,
+   25.0
+  ]
+ },
+ "/Game/ASA/Dinos/Gigantoraptor/Gigantoraptor_Character_BP.Gigantoraptor_Character_BP_C": {
+  "status_component": "/Game/ASA/Dinos/Gigantoraptor/DinoCharacterStatusComponent_BP_Gigantoraptor.DinoCharacterStatusComponent_BP_Gigantoraptor_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_Gigantoraptor",
+  "wild_team": 18,
+  "tame_affinity": [
+   2500.0,
+   100.0
+  ]
+ },
+ "/Game/ASA/Dinos/Gigantoraptor/Gigantoraptor_Character_BP_Aberrant.Gigantoraptor_Character_BP_Aberrant_C": {
+  "status_component": "/Game/ASA/Dinos/Gigantoraptor/DinoCharacterStatusComponent_BP_Gigantoraptor.DinoCharacterStatusComponent_BP_Gigantoraptor_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_Gigantoraptor",
+  "wild_team": 18,
+  "tame_affinity": [
+   2500.0,
+   100.0
+  ]
+ },
+ "/Game/ASA/Dinos/GrandTortugar/GrandTortugar_Character_BP.GrandTortugar_Character_BP_C": {
+  "status_component": "/Game/ASA/Dinos/GrandTortugar/DinoCharacterStatusComponent_BP_GrandTortugar_ASA.DinoCharacterStatusComponent_BP_GrandTortugar_ASA_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_GrandTortugar_ASA"
+ },
+ "/Game/ASA/Dinos/Helicoprion/Helicoprion_Character_BP.Helicoprion_Character_BP_C": {
+  "status_component": "/Game/ASA/Dinos/Helicoprion/DinoCharacterStatusComponent_BP_Helicoprion.DinoCharacterStatusComponent_BP_Helicoprion_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_GHelicoprion",
+  "wild_team": 9,
+  "tame_affinity": [
+   3035.0,
+   35.0
+  ]
+ },
+ "/Game/ASA/Dinos/IceGolem/IceGolem_Character_BP.IceGolem_Character_BP_C": {
+  "status_component": "/Game/ScorchedEarth/Dinos/RockGolem/DinoCharacterStatusComponent_BP_RockGolem.DinoCharacterStatusComponent_BP_RockGolem_C",
+  "status_component_name": "DinoCharacterStatus_BP_RockGolem_C1",
+  "wild_team": 7,
+  "tame_affinity": [
+   6825.0,
+   325.0
+  ]
+ },
+ "/Game/ASA/Dinos/IceWyvern/Wyvern_Character_BP_Ice.Wyvern_Character_BP_Ice_C": {
+  "status_component": "/Game/ScorchedEarth/Dinos/Wyvern/DinoCharacterStatusComponent_BP_Wyvern.DinoCharacterStatusComponent_BP_Wyvern_C",
+  "status_component_name": "DinoCharacterStatus_BP_Wyvern_C1",
+  "wild_team": 7,
+  "tame_affinity": [
+   8650.0,
+   150.0
+  ]
+ },
+ "/Game/ASA/Dinos/Iceworm/Iceworm_Character_Minion_BP_smaller.Iceworm_Character_Minion_BP_smaller_C": {
+  "status_component": "/Game/ScorchedEarth/Dinos/Manticore/Minions/DinoCharacterStatusComponent_BP_Deathworm_Minion.DinoCharacterStatusComponent_BP_Deathworm_Minion_C",
+  "status_component_name": "DinoCharacterStatus_BP_Deathworm_Minion_C1",
+  "wild_team": 7
+ },
+ "/Game/ASA/Dinos/Jackalope/Jackalope_Character_BP.Jackalope_Character_BP_C": {
+  "status_component": "/Game/ASA/Dinos/Jackalope/DinoCharacterStatusComponent_BP_Jackalope.DinoCharacterStatusComponent_BP_Jackalope_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_Jackalope",
+  "wild_team": 11,
+  "tame_affinity": [
+   2625.0,
+   125.0
+  ]
+ },
+ "/Game/ASA/Dinos/Maelizard/Maelizard_Character_BP.Maelizard_Character_BP_C": {
+  "status_component": "/Game/Genesis2/Dinos/MilkGlider/DinoCharacterStatusComponent_BP_MilkGlider.DinoCharacterStatusComponent_BP_MilkGlider_C",
+  "status_component_name": "DinoCharacterStatus_BP_MilkGlider_C1",
+  "wild_team": 2,
+  "tame_affinity": [
+   3150.0,
+   150.0
+  ]
+ },
+ "/Game/ASA/Dinos/Megaraptor/ValMegaraptor_Character_BP.ValMegaraptor_Character_BP_C": {
+  "status_component": "/Game/ASA/Dinos/Megaraptor/DinoCharacterStatusComponent_BP_ValMegaraptor.DinoCharacterStatusComponent_BP_ValMegaraptor_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_ValMegaraptor",
+  "wild_team": 5,
+  "tame_affinity": [
+   2625.0,
+   125.0
+  ]
+ },
+ "/Game/ASA/Dinos/Shastasaurus/Shastasaurus_Character_BP.Shastasaurus_Character_BP_C": {
+  "status_component": "/Game/ASA/Dinos/Shastasaurus/DinoCharacterStatusComponent_BP_Shastasaurus.DinoCharacterStatusComponent_BP_Shastasaurus_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_Shastasaurus",
+  "wild_team": 9,
+  "tame_affinity": [
+   11600.0,
+   600.0
+  ]
+ },
+ "/Game/ASA/Dinos/ShoulderDragon/ShoulderDragon_Character_BP_Autumn.ShoulderDragon_Character_BP_Autumn_C": {
+  "status_component": "/Game/ASA/Dinos/ShoulderDragon/DinoCharacterStatusComponent_BP_ShoulderDragon.DinoCharacterStatusComponent_BP_ShoulderDragon_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_ShoulderDragon",
+  "wild_team": 5,
+  "tame_affinity": [
+   1665.0,
+   65.0
+  ]
+ },
+ "/Game/ASA/Dinos/ShoulderDragon/ShoulderDragon_Character_BP_Spring.ShoulderDragon_Character_BP_Spring_C": {
+  "status_component": "/Game/ASA/Dinos/ShoulderDragon/DinoCharacterStatusComponent_BP_ShoulderDragon.DinoCharacterStatusComponent_BP_ShoulderDragon_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_ShoulderDragon",
+  "wild_team": 5,
+  "tame_affinity": [
+   1665.0,
+   65.0
+  ]
+ },
+ "/Game/ASA/Dinos/ShoulderDragon/ShoulderDragon_Character_BP_Summer.ShoulderDragon_Character_BP_Summer_C": {
+  "status_component": "/Game/ASA/Dinos/ShoulderDragon/DinoCharacterStatusComponent_BP_ShoulderDragon.DinoCharacterStatusComponent_BP_ShoulderDragon_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_ShoulderDragon",
+  "wild_team": 5,
+  "tame_affinity": [
+   1665.0,
+   65.0
+  ]
+ },
+ "/Game/ASA/Dinos/ShoulderDragon/ShoulderDragon_Character_BP_Winter.ShoulderDragon_Character_BP_Winter_C": {
+  "status_component": "/Game/ASA/Dinos/ShoulderDragon/DinoCharacterStatusComponent_BP_ShoulderDragon.DinoCharacterStatusComponent_BP_ShoulderDragon_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_ShoulderDragon",
+  "wild_team": 5,
+  "tame_affinity": [
+   1665.0,
+   65.0
+  ]
+ },
+ "/Game/ASA/Dinos/SpiritBear/SpiritBear_Character_BP.SpiritBear_Character_BP_C": {
+  "status_component": "/Game/ASA/Dinos/SpiritBear/Gameplay/DinoCharacterStatusComponent_BP_SBear.DinoCharacterStatusComponent_BP_SBear_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_SBear",
+  "wild_team": 11,
+  "tame_affinity": [
+   4125.0,
+   125.0
+  ]
+ },
+ "/Game/ASA/Dinos/Xiphactinus/Dinos/Xiphactinus_Character_BP_ASA.Xiphactinus_Character_BP_ASA_C": {
+  "status_component": "/Game/ASA/Dinos/Xiphactinus/Dinos/DinoCharacterStatus_BP_Xiph_ASA.DinoCharacterStatus_BP_Xiph_ASA_C",
+  "status_component_name": "DinoCharacterStatus_BP_Xiph_C1",
+  "wild_team": 19,
+  "tame_affinity": [
+   2100.0,
+   100.0
+  ]
+ },
+ "/Game/ASA/Dinos/YiLing/YiLing_Character_BP.YiLing_Character_BP_C": {
+  "status_component": "/Game/ASA/Dinos/YiLing/DinoCharacterStatusComponent_BP_YiLing.DinoCharacterStatusComponent_BP_YiLing_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_YiLing",
+  "wild_team": 5,
+  "tame_affinity": [
+   3100.0,
+   100.0
+  ]
+ },
+ "/Game/Aberration/Dinos/Basilisk/Basilisk_Character_BP.Basilisk_Character_BP_C": {
+  "status_component": "/Game/Aberration/CoreBlueprints/DinoCharacterStatusComponent_BP_Basilisk.DinoCharacterStatusComponent_BP_Basilisk_C",
+  "status_component_name": "DinoCharacterStatus_BP_Basilisk_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   1620.0,
+   20.0
+  ]
+ },
+ "/Game/Aberration/Dinos/Basilisk/MegaBasilisk_Character_BP.MegaBasilisk_Character_BP_C": {
+  "status_component": "/Game/Aberration/CoreBlueprints/DinoCharacterStatusComponent_BP_Basilisk_Alpha.DinoCharacterStatusComponent_BP_Basilisk_Alpha_C",
+  "status_component_name": "DinoCharacterStatus_BP_Basilisk_Alpha_C1",
+  "wild_team": 7
+ },
+ "/Game/Aberration/Dinos/CaveWolf/CaveWolf_Character_BP.CaveWolf_Character_BP_C": {
+  "status_component": "/Game/Aberration/Dinos/CaveWolf/DinoCharacterStatusComponent_BP_CaveWolf.DinoCharacterStatusComponent_BP_CaveWolf_C",
+  "status_component_name": "DinoCharacterStatus_BP_CaveWolf_C1",
+  "wild_team": 5
+ },
+ "/Game/Aberration/Dinos/ChupaCabra/ChupaCabra_Character_BP.ChupaCabra_Character_BP_C": {
+  "status_component": "/Game/Aberration/CoreBlueprints/DinoCharacterStatusComponent_BP_ChupaCabra.DinoCharacterStatusComponent_BP_ChupaCabra_C",
+  "status_component_name": "DinoCharacterStatus_BP_ChupaCabra_C1",
+  "wild_team": 7,
+  "tame_affinity": [
+   10005.0,
+   5.0
+  ]
+ },
+ "/Game/Aberration/Dinos/ChupaCabra/ChupaCabra_Character_BP_Surface.ChupaCabra_Character_BP_Surface_C": {
+  "status_component": "/Game/Aberration/CoreBlueprints/DinoCharacterStatusComponent_BP_ChupaCabra.DinoCharacterStatusComponent_BP_ChupaCabra_C",
+  "status_component_name": "DinoCharacterStatus_BP_ChupaCabra_C1",
+  "wild_team": 7,
+  "tame_affinity": [
+   10005.0,
+   5.0
+  ]
+ },
+ "/Game/Aberration/Dinos/Crab/Crab_Character_BP.Crab_Character_BP_C": {
+  "status_component": "/Game/Aberration/CoreBlueprints/DinoCharacterStatusComponent_BP_CaveCrab.DinoCharacterStatusComponent_BP_CaveCrab_C",
+  "status_component_name": "DinoCharacterStatus_BP_CaveCrab_C1",
+  "wild_team": 7,
+  "tame_affinity": [
+   7410.0,
+   210.0
+  ]
+ },
+ "/Game/Aberration/Dinos/Crab/MegaCrab_Character_BP.MegaCrab_Character_BP_C": {
+  "status_component": "/Game/Aberration/CoreBlueprints/DinoCharacterStatusComponent_BP_CaveCrab_Alpha.DinoCharacterStatusComponent_BP_CaveCrab_Alpha_C",
+  "status_component_name": "DinoCharacterStatus_BP_CaveCrab_Alpha_C1",
+  "wild_team": 7
+ },
+ "/Game/Aberration/Dinos/Lamprey/Lamprey_Character.Lamprey_Character_C": {
+  "status_component": "/Game/PrimalEarth/Dinos/Trilobite/DinoCharacterStatusComponent_BP_Leech.DinoCharacterStatusComponent_BP_Leech_C",
+  "status_component_name": "DinoCharacterStatus_BP_Leech_C1",
+  "wild_team": 12,
+  "tame_affinity": [
+   472.5,
+   22.5
+  ]
+ },
+ "/Game/Aberration/Dinos/LanternBird/LanternBird_Character_BP.LanternBird_Character_BP_C": {
+  "status_component": "/Game/Aberration/CoreBlueprints/DinoCharacterStatusComponent_BP_LanternBird.DinoCharacterStatusComponent_BP_LanternBird_C",
+  "status_component_name": "DinoCharacterStatus_BP_LanternBird_C1",
+  "wild_team": 1,
+  "tame_affinity": [
+   2265.0,
+   65.0
+  ]
+ },
+ "/Game/Aberration/Dinos/LanternGoat/LanternGoat_Character_BP.LanternGoat_Character_BP_C": {
+  "status_component": "/Game/Aberration/CoreBlueprints/DinoCharacterStatusComponent_BP_LanternGoat.DinoCharacterStatusComponent_BP_LanternGoat_C",
+  "status_component_name": "DinoCharacterStatus_BP_LanternGoat_C1",
+  "wild_team": 11,
+  "tame_affinity": [
+   2265.0,
+   65.0
+  ]
+ },
+ "/Game/Aberration/Dinos/LanternLizard/LanternLizard_Character_BP.LanternLizard_Character_BP_C": {
+  "status_component": "/Game/Aberration/CoreBlueprints/DinoCharacterStatusComponent_BP_LanternLizard.DinoCharacterStatusComponent_BP_LanternLizard_C",
+  "status_component_name": "DinoCharacterStatus_BP_LanternLizard_C1",
+  "wild_team": 11,
+  "tame_affinity": [
+   2265.0,
+   65.0
+  ]
+ },
+ "/Game/Aberration/Dinos/LanternPug/LanternPug_Character_BP.LanternPug_Character_BP_C": {
+  "status_component": "/Game/Aberration/CoreBlueprints/DinoCharacterStatusComponent_BP_LanternPug.DinoCharacterStatusComponent_BP_LanternPug_C",
+  "status_component_name": "DinoCharacterStatus_BP_LanternPug_C1",
+  "wild_team": 11
+ },
+ "/Game/Aberration/Dinos/Lightbug/Lightbug_Character_BaseBP.Lightbug_Character_BaseBP_C": {
+  "status_component": "/Game/Aberration/Dinos/Lightbug/DinoCharacterStatusComponent_BP_LightBug.DinoCharacterStatusComponent_BP_LightBug_C",
+  "status_component_name": "DinoCharacterStatus_BP_LightBug_C1",
+  "wild_team": 1
+ },
+ "/Game/Aberration/Dinos/MoleRat/MoleRat_Character_BP.MoleRat_Character_BP_C": {
+  "status_component": "/Game/Aberration/CoreBlueprints/DinoCharacterStatusComponent_BP_MoleRat.DinoCharacterStatusComponent_BP_MoleRat_C",
+  "status_component_name": "DinoCharacterStatus_BP_MoleRat_C1",
+  "wild_team": 1,
+  "tame_affinity": [
+   2100.0,
+   100.0
+  ]
+ },
+ "/Game/Aberration/Dinos/Nameless/Xenomorph_Character_BP_Female.Xenomorph_Character_BP_Female_C": {
+  "status_component": "/Game/Aberration/CoreBlueprints/DinoCharacterStatusComponent_BP_Xenomorph_Queen.DinoCharacterStatusComponent_BP_Xenomorph_Queen_C",
+  "status_component_name": "DinoCharacterStatus_BP_Xenomorph_Queen_C1",
+  "wild_team": 7,
+  "tame_affinity": [
+   6960.0,
+   160.0
+  ]
+ },
+ "/Game/Aberration/Dinos/Nameless/Xenomorph_Character_BP_Male_Lunar.Xenomorph_Character_BP_Male_Lunar_C": {
+  "status_component": "/Game/Aberration/CoreBlueprints/DinoCharacterStatusComponent_BP_Xenomorph_Reaper_Surface.DinoCharacterStatusComponent_BP_Xenomorph_Reaper_Surface_C",
+  "status_component_name": "DinoCharacterStatus_BP_Xenomorph_Reaper_Surface_C1",
+  "tame_affinity": [
+   6960.0,
+   160.0
+  ]
+ },
+ "/Game/Aberration/Dinos/Nameless/Xenomorph_Character_BP_Male_Surface.Xenomorph_Character_BP_Male_Surface_C": {
+  "status_component": "/Game/Aberration/CoreBlueprints/DinoCharacterStatusComponent_BP_Xenomorph_Reaper_Surface.DinoCharacterStatusComponent_BP_Xenomorph_Reaper_Surface_C",
+  "status_component_name": "DinoCharacterStatus_BP_Xenomorph_Reaper_Surface_C1",
+  "wild_team": 7,
+  "tame_affinity": [
+   6960.0,
+   160.0
+  ]
+ },
+ "/Game/Aberration/Dinos/Nameless/Xenomorph_Character_BP_Male_Tamed.Xenomorph_Character_BP_Male_Tamed_C": {
+  "status_component": "/Game/Aberration/CoreBlueprints/DinoCharacterStatusComponent_BP_Xenomorph_Queen.DinoCharacterStatusComponent_BP_Xenomorph_Queen_C",
+  "status_component_name": "DinoCharacterStatus_BP_Xenomorph_Queen_C1"
+ },
+ "/Game/Aberration/Dinos/Pteroteuthis/Pteroteuthis_Char_BP.Pteroteuthis_Char_BP_C": {
+  "status_component": "/Game/Aberration/CoreBlueprints/DinoCharacterStatusComponent_BP_Pteroteuthis.DinoCharacterStatusComponent_BP_Pteroteuthis_C",
+  "status_component_name": "DinoCharacterStatus_BP_Pteroteuthis_C1",
+  "wild_team": 7,
+  "tame_affinity": [
+   3090.0,
+   90.0
+  ]
+ },
+ "/Game/Aberration/Dinos/Pteroteuthis/Pteroteuthis_Char_BP_Surface.Pteroteuthis_Char_BP_Surface_C": {
+  "status_component": "/Game/Aberration/CoreBlueprints/DinoCharacterStatusComponent_BP_Pteroteuthis.DinoCharacterStatusComponent_BP_Pteroteuthis_C",
+  "status_component_name": "DinoCharacterStatus_BP_Pteroteuthis_C1",
+  "wild_team": 7,
+  "tame_affinity": [
+   3090.0,
+   90.0
+  ]
+ },
+ "/Game/Aberration/Dinos/RockDrake/RockDrake_Character_BP.RockDrake_Character_BP_C": {
+  "status_component": "/Game/Aberration/Dinos/RockDrake/DinoCharacterStatusComponent_BP_RockDrake.DinoCharacterStatusComponent_BP_RockDrake_C",
+  "status_component_name": "DinoCharacterStatus_BP_RockDrake_C1",
+  "wild_team": 7,
+  "tame_affinity": [
+   8585.0,
+   85.0
+  ]
+ },
+ "/Game/Dragontopia/Dragons/Eclipsar/Lumina/Lumina_Character_BP.Lumina_Character_BP_C": {
+  "status_component": "/Game/Dragontopia/Dragons/Eclipsar/Lumina/DinoCharacterStatusComponent_BP_Draco_Umbra_Lumina.DinoCharacterStatusComponent_BP_Draco_Umbra_Lumina_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_Draco_Umbra_Lumina",
+  "tame_affinity": [
+   12600.0,
+   100.0
+  ]
+ },
+ "/Game/Dragontopia/Dragons/Eclipsar/Umbra/Umbra_Character_BP.Umbra_Character_BP_C": {
+  "status_component": "/Game/Dragontopia/Dragons/Eclipsar/Umbra/DinoCharacterStatusComponent_BP_Draco_Umbra.DinoCharacterStatusComponent_BP_Draco_Umbra_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_Draco_Umbra"
+ },
+ "/Game/EndGame/Dinos/Drone/EndDrone_Lunar_Character_BP.EndDrone_Lunar_Character_BP_C": {
+  "status_component": "/Game/EndGame/Dinos/Drone/DinoCharacterStatusComponent_BP_Drone.DinoCharacterStatusComponent_BP_Drone_C",
+  "status_component_name": "DinoCharacterStatus_BP_Drone_C1",
+  "wild_team": 7,
+  "tame_affinity": [
+   2300.0,
+   100.0
+  ]
+ },
+ "/Game/EndGame/Dinos/Tank/EndTank_Lunar_Character_BP.EndTank_Lunar_Character_BP_C": {
+  "status_component": "/Game/EndGame/Dinos/Tank/DinoCharacterStatusComponent_BP_EndTank.DinoCharacterStatusComponent_BP_EndTank_C",
+  "status_component_name": "DinoCharacterStatus_BP_EndTank_C1",
+  "wild_team": 7,
+  "tame_affinity": [
+   10005.0,
+   5.0
+  ]
+ },
+ "/Game/Extinction/Dinos/Corrupt/Arthropluera/Arthro_Character_BP_Corrupt.Arthro_Character_BP_Corrupt_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Arthro.DinoCharacterStatusComponent_BP_Arthro_C",
+  "status_component_name": "DinoCharacterStatus_BP_Arthro_C1",
+  "wild_team": 16,
+  "tame_affinity": [
+   3075.0,
+   75.0
+  ]
+ },
+ "/Game/Extinction/Dinos/Corrupt/Carno/Carno_Character_BP_Corrupt.Carno_Character_BP_Corrupt_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Carno.DinoCharacterStatusComponent_BP_Carno_C",
+  "status_component_name": "DinoCharacterStatus_BP_Carno_C1",
+  "wild_team": 16,
+  "tame_affinity": [
+   2100.0,
+   100.0
+  ]
+ },
+ "/Game/Extinction/Dinos/Corrupt/Chalicotherium/Chalico_Character_BP_Corrupt.Chalico_Character_BP_Corrupt_C": {
+  "status_component": "/Game/PrimalEarth/Dinos/Chalicotherium/DinoCharacterStatusComponent_BP_Chalico.DinoCharacterStatusComponent_BP_Chalico_C",
+  "status_component_name": "DinoCharacterStatus_BP_Chalico_C1",
+  "wild_team": 16,
+  "tame_affinity": [
+   5275.0,
+   275.0
+  ]
+ },
+ "/Game/Extinction/Dinos/Corrupt/Dilo/Dilo_Character_BP_Corrupt.Dilo_Character_BP_Corrupt_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Dilo.DinoCharacterStatusComponent_BP_Dilo_C",
+  "status_component_name": "DinoCharacterStatus_BP_Dilo_C1",
+  "wild_team": 16,
+  "tame_affinity": [
+   472.5,
+   22.5
+  ]
+ },
+ "/Game/Extinction/Dinos/Corrupt/Giganotosaurus/Gigant_Character_BP_Corrupt.Gigant_Character_BP_Corrupt_C": {
+  "status_component": "/Game/Extinction/CoreBlueprints/DinoCharacterStatusComponent_BP_Gigant_Corrupt.DinoCharacterStatusComponent_BP_Gigant_Corrupt_C",
+  "status_component_name": "DinoCharacterStatus_BP_Gigant_Corrupt_C1",
+  "wild_team": 16,
+  "tame_affinity": [
+   5160.0,
+   160.0
+  ]
+ },
+ "/Game/Extinction/Dinos/Corrupt/Nameless/Xenomorph_Character_BP_Male_Tamed_Corrupt.Xenomorph_Character_BP_Male_Tamed_Corrupt_C": {
+  "status_component": "/Game/Extinction/CoreBlueprints/DinoCharacterStatusComponent_BP_Reaper_Corrupt.DinoCharacterStatusComponent_BP_Reaper_Corrupt_C",
+  "status_component_name": "DinoCharacterStatus_BP_Reaper_Corrupt_C1",
+  "wild_team": 16,
+  "tame_affinity": [
+   6960.0,
+   160.0
+  ]
+ },
+ "/Game/Extinction/Dinos/Corrupt/Paraceratherium/Paracer_Character_BP_Corrupt.Paracer_Character_BP_Corrupt_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Paracer.DinoCharacterStatusComponent_BP_Paracer_C",
+  "status_component_name": "DinoCharacterStatus_BP_Paracer_C1",
+  "wild_team": 16,
+  "tame_affinity": [
+   6825.0,
+   325.0
+  ]
+ },
+ "/Game/Extinction/Dinos/Corrupt/Ptero/Ptero_Character_BP_Corrupt.Ptero_Character_BP_Corrupt_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Ptero.DinoCharacterStatusComponent_BP_Ptero_C",
+  "status_component_name": "DinoCharacterStatus_BP_Ptero_C1",
+  "wild_team": 16,
+  "tame_affinity": [
+   1260.0,
+   60.0
+  ]
+ },
+ "/Game/Extinction/Dinos/Corrupt/Raptor/Raptor_Character_BP_Corrupt.Raptor_Character_BP_Corrupt_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Raptor.DinoCharacterStatusComponent_BP_Raptor_C",
+  "status_component_name": "DinoCharacterStatus_BP_Raptor_C1",
+  "wild_team": 16,
+  "tame_affinity": [
+   1260.0,
+   60.0
+  ]
+ },
+ "/Game/Extinction/Dinos/Corrupt/Rex/MegaRex_Character_BP_Corrupt.MegaRex_Character_BP_Corrupt_C": {
+  "status_component": "/Game/Extinction/CoreBlueprints/DinoCharacterStatusComponent_BP_MegaRex_Corrupted.DinoCharacterStatusComponent_BP_MegaRex_Corrupted_C",
+  "status_component_name": "DinoCharacterStatus_BP_MegaRex_Corrupted_C1",
+  "wild_team": 16,
+  "tame_affinity": [
+   3600.0,
+   150.0
+  ]
+ },
+ "/Game/Extinction/Dinos/Corrupt/Rex/Rex_Character_BP_Corrupt.Rex_Character_BP_Corrupt_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Rex.DinoCharacterStatusComponent_BP_Rex_C",
+  "status_component_name": "DinoCharacterStatus_BP_Rex_C1",
+  "wild_team": 16,
+  "tame_affinity": [
+   3600.0,
+   150.0
+  ]
+ },
+ "/Game/Extinction/Dinos/Corrupt/RockDrake/RockDrake_Character_BP_Corrupt.RockDrake_Character_BP_Corrupt_C": {
+  "status_component": "/Game/Aberration/Dinos/RockDrake/DinoCharacterStatusComponent_BP_RockDrake.DinoCharacterStatusComponent_BP_RockDrake_C",
+  "status_component_name": "DinoCharacterStatus_BP_RockDrake_C1",
+  "wild_team": 16,
+  "tame_affinity": [
+   8585.0,
+   85.0
+  ]
+ },
+ "/Game/Extinction/Dinos/Corrupt/Spino/Spino_Character_BP_Corrupt.Spino_Character_BP_Corrupt_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Spino.DinoCharacterStatusComponent_BP_Spino_C",
+  "status_component_name": "DinoCharacterStatus_BP_Spino_C1",
+  "wild_team": 16,
+  "tame_affinity": [
+   3350.0,
+   150.0
+  ]
+ },
+ "/Game/Extinction/Dinos/Corrupt/Stego/Stego_Character_BP_Corrupt.Stego_Character_BP_Corrupt_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Stego.DinoCharacterStatusComponent_BP_Stego_C",
+  "status_component_name": "DinoCharacterStatus_BP_Stego_C1",
+  "wild_team": 16,
+  "tame_affinity": [
+   6300.0,
+   300.0
+  ]
+ },
+ "/Game/Extinction/Dinos/Corrupt/Trike/Trike_Character_BP_Corrupt.Trike_Character_BP_Corrupt_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Trike.DinoCharacterStatusComponent_BP_Trike_C",
+  "status_component_name": "DinoCharacterStatus_BP_Trike_C1",
+  "wild_team": 16,
+  "tame_affinity": [
+   3150.0,
+   150.0
+  ]
+ },
+ "/Game/Extinction/Dinos/Corrupt/Wyvern/Wyvern_Character_BP_Fire_Corrupt.Wyvern_Character_BP_Fire_Corrupt_C": {
+  "status_component": "/Game/ScorchedEarth/Dinos/Wyvern/DinoCharacterStatusComponent_BP_Wyvern.DinoCharacterStatusComponent_BP_Wyvern_C",
+  "status_component_name": "DinoCharacterStatus_BP_Wyvern_C1",
+  "wild_team": 16,
+  "tame_affinity": [
+   8650.0,
+   150.0
+  ]
+ },
+ "/Game/Extinction/Dinos/Enforcer/Enforcer_Character_BP.Enforcer_Character_BP_C": {
+  "status_component": "/Game/Extinction/CoreBlueprints/DinoCharacterStatusComponent_BP_Enforcer.DinoCharacterStatusComponent_BP_Enforcer_C",
+  "status_component_name": "DinoCharacterStatus_BP_Enforcer_C1",
+  "tame_affinity": [
+   10005.0,
+   5.0
+  ]
+ },
+ "/Game/Extinction/Dinos/Gacha/Gacha_Character_BP.Gacha_Character_BP_C": {
+  "status_component": "/Game/Extinction/CoreBlueprints/DinoCharacterStatusComponent_BP_Gacha.DinoCharacterStatusComponent_BP_Gacha_C",
+  "status_component_name": "DinoCharacterStatus_BP_Gacha",
+  "wild_team": 1,
+  "tame_affinity": [
+   10120.0,
+   120.0
+  ]
+ },
+ "/Game/Extinction/Dinos/GasBag/GasBags_Character_BP.GasBags_Character_BP_C": {
+  "status_component": "/Game/Extinction/CoreBlueprints/DinoCharacterStatusComponent_BP_GasBag.DinoCharacterStatusComponent_BP_GasBag_C",
+  "status_component_name": "DinoCharacterStatus_BP_GasBag_C1",
+  "wild_team": 2,
+  "tame_affinity": [
+   10070.0,
+   70.0
+  ]
+ },
+ "/Game/Extinction/Dinos/IceJumper/IceJumper_Character_BP.IceJumper_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_IceJumper.DinoCharacterStatusComponent_BP_IceJumper_C",
+  "status_component_name": "DinoCharacterStatus_BP_IceJumper_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   2100.0,
+   100.0
+  ]
+ },
+ "/Game/Extinction/Dinos/Mek/Mek_Character_BP.Mek_Character_BP_C": {
+  "status_component": "/Game/Extinction/CoreBlueprints/DinoCharacterStatusComponent_BP_Mek.DinoCharacterStatusComponent_BP_Mek_C",
+  "status_component_name": "DinoCharacterStatus_BP_Mek_C1"
+ },
+ "/Game/Extinction/Dinos/Owl/Owl_Character_BP.Owl_Character_BP_C": {
+  "status_component": "/Game/Extinction/CoreBlueprints/DinoCharacterStatusComponent_BP_Owl.DinoCharacterStatusComponent_BP_Owl_C",
+  "status_component_name": "DinoCharacterStatus_BP_Owl_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   2270.0,
+   70.0
+  ]
+ },
+ "/Game/Extinction/Dinos/Scout/Scout_Character_BP.Scout_Character_BP_C": {
+  "status_component": "/Game/Extinction/CoreBlueprints/DinoCharacterStatusComponent_BP_Scout.DinoCharacterStatusComponent_BP_Scout_C",
+  "status_component_name": "DinoCharacterStatus_BP_Scout_C1",
+  "tame_affinity": [
+   2300.0,
+   100.0
+  ]
+ },
+ "/Game/Extinction/Dinos/Spindles/Spindles_Character_BP.Spindles_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Spindles.DinoCharacterStatusComponent_BP_Spindles_C",
+  "status_component_name": "DinoCharacterStatus_BP_Spindles_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   2080.0,
+   80.0
+  ]
+ },
+ "/Game/Extinction/Dinos/Tank/Defender_Character_BP.Defender_Character_BP_C": {
+  "status_component": "/Game/EndGame/Dinos/Tank/DinoCharacterStatusComponent_BP_EndTank.DinoCharacterStatusComponent_BP_EndTank_C",
+  "status_component_name": "DinoCharacterStatus_BP_EndTank_C1",
+  "tame_affinity": [
+   10005.0,
+   5.0
+  ]
+ },
+ "/Game/Fjordur/Dinos/Desmodus/Desmodus_Character_BP.Desmodus_Character_BP_C": {
+  "status_component": "/Game/Fjordur/Dinos/Desmodus/DinoCharacterStatusComponent_BP_Desmodus.DinoCharacterStatusComponent_BP_Desmodus_C",
+  "status_component_name": "DinoCharacterStatus_BP_Desmodus_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   2325.0,
+   125.0
+  ]
+ },
+ "/Game/Genesis/Dinos/BiomeVariants/BogPara/Bog_Para_Character_BP.Bog_Para_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Para.DinoCharacterStatusComponent_BP_Para_C",
+  "status_component_name": "DinoCharacterStatus_BP_Para_C1",
+  "wild_team": 1,
+  "tame_affinity": [
+   1575.0,
+   75.0
+  ]
+ },
+ "/Game/Genesis/Dinos/BiomeVariants/BogParaceratherium/Bog_Paracer_Character_BP.Bog_Paracer_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Paracer.DinoCharacterStatusComponent_BP_Paracer_C",
+  "status_component_name": "DinoCharacterStatus_BP_Paracer_C1",
+  "wild_team": 3,
+  "tame_affinity": [
+   6825.0,
+   325.0
+  ]
+ },
+ "/Game/Genesis/Dinos/BiomeVariants/Bog_Acro/Bog_Acrocanthosaurus_Character_BP.Bog_Acrocanthosaurus_Character_BP_C": {
+  "status_component": "/Game/ASA/Dinos/Acrocanthosaurus/DinoCharacterStatusComponent_BP_Acrocanthosaurus.DinoCharacterStatusComponent_BP_Acrocanthosaurus_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_Acrocanthosaurus",
+  "wild_team": 7,
+  "tame_affinity": [
+   3900.0,
+   150.0
+  ]
+ },
+ "/Game/Genesis/Dinos/BiomeVariants/Bog_Deinosuchus/Bog_Deinosuchus_Character_BP.Bog_Deinosuchus_Character_BP_C": {
+  "status_component": "/Game/ASA/Dinos/Deinosuchus/DinoCharacterStatus_BP_Deino_ASA.DinoCharacterStatus_BP_Deino_ASA_C",
+  "status_component_name": "DinoCharacterStatus_BP_Deino_ASA",
+  "wild_team": 7,
+  "tame_affinity": [
+   5160.0,
+   160.0
+  ]
+ },
+ "/Game/Genesis/Dinos/BiomeVariants/Bog_Raptor/Bog_Raptor_Character_BP.Bog_Raptor_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Raptor.DinoCharacterStatusComponent_BP_Raptor_C",
+  "status_component_name": "DinoCharacterStatus_BP_Raptor_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   1260.0,
+   60.0
+  ]
+ },
+ "/Game/Genesis/Dinos/BiomeVariants/Bog_Spino/Bog_Spino_Character_BP.Bog_Spino_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Spino.DinoCharacterStatusComponent_BP_Spino_C",
+  "status_component_name": "DinoCharacterStatus_BP_Spino_C1",
+  "wild_team": 7,
+  "tame_affinity": [
+   3350.0,
+   150.0
+  ]
+ },
+ "/Game/Genesis/Dinos/BiomeVariants/Bog_Tapejara/Bog_Tapejara_Character_BP.Bog_Tapejara_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Tape.DinoCharacterStatusComponent_BP_Tape_C",
+  "status_component_name": "DinoCharacterStatus_BP_Tape_C1",
+  "wild_team": 11,
+  "tame_affinity": [
+   2300.0,
+   100.0
+  ]
+ },
+ "/Game/Genesis/Dinos/BiomeVariants/Lava_Golem/Volcano_Golem_Character_BP.Volcano_Golem_Character_BP_C": {
+  "status_component": "/Game/ScorchedEarth/Dinos/RockGolem/DinoCharacterStatusComponent_BP_RockGolem.DinoCharacterStatusComponent_BP_RockGolem_C",
+  "status_component_name": "DinoCharacterStatus_BP_RockGolem_C1",
+  "wild_team": 7,
+  "tame_affinity": [
+   6825.0,
+   325.0
+  ]
+ },
+ "/Game/Genesis/Dinos/BiomeVariants/Lunar_Salmon/Lunar_Salmon_Character_BP.Lunar_Salmon_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Salmon.DinoCharacterStatusComponent_BP_Salmon_C",
+  "status_component_name": "DinoCharacterStatus_BP_C1",
+  "wild_team": 10
+ },
+ "/Game/Genesis/Dinos/BiomeVariants/Ocean_Archelon/Ocean_Archelon_Character_BP.Ocean_Archelon_Character_BP_C": {
+  "status_component": "/Game/ASA/Dinos/Archelon/Dinos/DinoCharacterStatus_BP_Archelon_ASA.DinoCharacterStatus_BP_Archelon_ASA_C",
+  "status_component_name": "DinoCharacterStatus_BP_Archelon_ASA",
+  "wild_team": 7,
+  "tame_affinity": [
+   5130.0,
+   130.0
+  ]
+ },
+ "/Game/Genesis/Dinos/BiomeVariants/Ocean_Basilosaurus/Ocean_Basilosaurus_Character_BP.Ocean_Basilosaurus_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/Dinos/Basilosaurus/DinoCharacterStatusComponent_BP_Basil.DinoCharacterStatusComponent_BP_Basil_C",
+  "status_component_name": "DinoCharacterStatus_BP_Basil_C1",
+  "wild_team": 9,
+  "tame_affinity": [
+   6850.0,
+   250.0
+  ]
+ },
+ "/Game/Genesis/Dinos/BiomeVariants/Ocean_Dolphin/Ocean_Dolphin_Character_BP.Ocean_Dolphin_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Dolphin.DinoCharacterStatusComponent_BP_Dolphin_C",
+  "status_component_name": "DinoCharacterStatus_BP_Dolphin_C1",
+  "wild_team": 9,
+  "tame_affinity": [
+   1575.0,
+   75.0
+  ]
+ },
+ "/Game/Genesis/Dinos/BiomeVariants/Ocean_Dunkleosteus/Ocean_Dunkle_Character_BP.Ocean_Dunkle_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Dunkle.DinoCharacterStatusComponent_BP_Dunkle_C",
+  "status_component_name": "DinoCharacterStatus_BP_Dunkle_C1",
+  "wild_team": 9,
+  "tame_affinity": [
+   1360.0,
+   60.0
+  ]
+ },
+ "/Game/Genesis/Dinos/BiomeVariants/Ocean_Helicoprion/Ocean_Helicoprion_Character_BP.Ocean_Helicoprion_Character_BP_C": {
+  "status_component": "/Game/ASA/Dinos/Helicoprion/DinoCharacterStatusComponent_BP_Helicoprion.DinoCharacterStatusComponent_BP_Helicoprion_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_GHelicoprion",
+  "wild_team": 9,
+  "tame_affinity": [
+   3035.0,
+   35.0
+  ]
+ },
+ "/Game/Genesis/Dinos/BiomeVariants/Ocean_Megalodon/Ocean_Megalodon_Character_BP.Ocean_Megalodon_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Mega.DinoCharacterStatusComponent_BP_Mega_C",
+  "status_component_name": "DinoCharacterStatus_BP_Mega_C1",
+  "wild_team": 9,
+  "tame_affinity": [
+   2100.0,
+   100.0
+  ]
+ },
+ "/Game/Genesis/Dinos/BiomeVariants/Ocean_Mosasaurus/Ocean_Mosa_Character_BP.Ocean_Mosa_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/Dinos/Mosasaurus/DinoCharacterStatusComponent_BP_Mosasaur.DinoCharacterStatusComponent_BP_Mosasaur_C",
+  "status_component_name": "DinoCharacterStatus_BP_Mosasaur_C1",
+  "wild_team": 9,
+  "tame_affinity": [
+   11600.0,
+   600.0
+  ]
+ },
+ "/Game/Genesis/Dinos/BiomeVariants/Ocean_Xiphactinus/Ocean_Xiphactinus_Character_BP.Ocean_Xiphactinus_Character_BP_C": {
+  "status_component": "/Game/ASA/Dinos/Xiphactinus/Dinos/DinoCharacterStatus_BP_Xiph_ASA.DinoCharacterStatus_BP_Xiph_ASA_C",
+  "status_component_name": "DinoCharacterStatus_BP_Xiph_C1",
+  "wild_team": 19,
+  "tame_affinity": [
+   2100.0,
+   100.0
+  ]
+ },
+ "/Game/Genesis/Dinos/BiomeVariants/Snow_Argentavis/Snow_Argent_Character_BP.Snow_Argent_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Argent.DinoCharacterStatusComponent_BP_Argent_C",
+  "status_component_name": "DinoCharacterStatus_BP_Argent_C1",
+  "wild_team": 6,
+  "tame_affinity": [
+   2100.0,
+   100.0
+  ]
+ },
+ "/Game/Genesis/Dinos/BiomeVariants/Snow_Cryolophosaurus/Snow_Cryolophosaurus_Character_BP.Snow_Cryolophosaurus_Character_BP_C": {
+  "status_component": "/Game/ASA/Dinos/Cryolophosaurus/DinoCharacterStatusComponent_BP_Cryolophosaurus.DinoCharacterStatusComponent_BP_Cryolophosaurus_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_Cryolophosaurus",
+  "wild_team": 7,
+  "tame_affinity": [
+   4425.0,
+   175.0
+  ]
+ },
+ "/Game/Genesis/Dinos/BiomeVariants/Snow_Otter/Snow_Otter_Character_BP.Snow_Otter_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Otter.DinoCharacterStatusComponent_BP_Otter_C",
+  "status_component_name": "DinoCharacterStatus_BP_Otter_C1",
+  "wild_team": 4,
+  "tame_affinity": [
+   1225.0,
+   25.0
+  ]
+ },
+ "/Game/Genesis/Dinos/BiomeVariants/Snow_Saber/Snow_Saber_Character_BP.Snow_Saber_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Saber.DinoCharacterStatusComponent_BP_Saber_C",
+  "status_component_name": "DinoCharacterStatus_BP_Saber_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   1260.0,
+   60.0
+  ]
+ },
+ "/Game/Genesis/Dinos/BiomeVariants/Snow_WoollyRhino/Snow_Rhino_Character_BP.Snow_Rhino_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Rhino.DinoCharacterStatusComponent_BP_Rhino_C",
+  "status_component_name": "DinoCharacterStatus_BP_Rhino_C1",
+  "wild_team": 2,
+  "tame_affinity": [
+   3575.0,
+   125.0
+  ]
+ },
+ "/Game/Genesis/Dinos/BiomeVariants/Snow_Yutyrannus/Snow_Yutyrannus_Character_BP.Snow_Yutyrannus_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Yutyrannus.DinoCharacterStatusComponent_BP_Yutyrannus_C",
+  "status_component_name": "DinoCharacterStatus_BP_Yutyrannus_C1",
+  "wild_team": 7,
+  "tame_affinity": [
+   4425.0,
+   175.0
+  ]
+ },
+ "/Game/Genesis/Dinos/BiomeVariants/Volcano_Allosaurus/Volcano_Allo_Character_BP.Volcano_Allo_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Allo.DinoCharacterStatusComponent_BP_Allo_C",
+  "status_component_name": "DinoCharacterStatus_BP_Allo_C2",
+  "wild_team": 7,
+  "tame_affinity": [
+   2500.0,
+   100.0
+  ]
+ },
+ "/Game/Genesis/Dinos/BiomeVariants/Volcano_Ankylosaurus/Volcano_Ankylo_Character_BP.Volcano_Ankylo_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Ankylo.DinoCharacterStatusComponent_BP_Ankylo_C",
+  "status_component_name": "DinoCharacterStatus_BP_Anklyo_C1",
+  "wild_team": 1,
+  "tame_affinity": [
+   3150.0,
+   150.0
+  ]
+ },
+ "/Game/Genesis/Dinos/BiomeVariants/Volcano_Rex/Volcano_Rex_Character_BP.Volcano_Rex_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Rex.DinoCharacterStatusComponent_BP_Rex_C",
+  "status_component_name": "DinoCharacterStatus_BP_Rex_C1",
+  "wild_team": 7,
+  "tame_affinity": [
+   3600.0,
+   150.0
+  ]
+ },
+ "/Game/Genesis/Dinos/BiomeVariants/Volcano_Trike/Volcano_Trike_Character_BP.Volcano_Trike_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Trike.DinoCharacterStatusComponent_BP_Trike_C",
+  "status_component_name": "DinoCharacterStatus_BP_Trike_C1",
+  "wild_team": 2,
+  "tame_affinity": [
+   3150.0,
+   150.0
+  ]
+ },
+ "/Game/Genesis/Dinos/BogSpider/BogSpider_Character_BP.BogSpider_Character_BP_C": {
+  "status_component": "/Game/Genesis/CoreBlueprints/DinoCharacterStatusComponent_BP_BogSpider.DinoCharacterStatusComponent_BP_BogSpider_C",
+  "status_component_name": "DinoCharacterStatus_BP_BogSpider_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   1030.0,
+   30.0
+  ]
+ },
+ "/Game/Genesis/Dinos/Cherufe/Cherufe_Character_BP.Cherufe_Character_BP_C": {
+  "status_component": "/Game/Genesis/CoreBlueprints/DinoCharacterStatusComponent_BP_Cherufe.DinoCharacterStatusComponent_BP_Cherufe_C",
+  "status_component_name": "DinoCharacterStatus_BP_Cherufe_C1",
+  "wild_team": 7,
+  "tame_affinity": [
+   8650.0,
+   150.0
+  ]
+ },
+ "/Game/Genesis/Dinos/GiantTurtle/GiantTurtle_Character_BP.GiantTurtle_Character_BP_C": {
+  "status_component": "/Game/Genesis/Dinos/GiantTurtle/DinoCharacterStatusComponent_BP_GiantTurtle.DinoCharacterStatusComponent_BP_GiantTurtle_C",
+  "status_component_name": "DinoCharacterStatus_BP_GiantTurtle_C1",
+  "wild_team": 3,
+  "tame_affinity": [
+   10005.0,
+   5.0
+  ]
+ },
+ "/Game/Genesis/Dinos/Shapeshifter/Shapeshifter_Small/Shapeshifter_Small_Character_BP.Shapeshifter_Small_Character_BP_C": {
+  "status_component": "/Game/ScorchedEarth/Dinos/Jerboa/DinoCharacterStatusComponent_BP_Jerboa.DinoCharacterStatusComponent_BP_Jerboa_C",
+  "status_component_name": "DinoCharacterStatus_BP_Jerboa_C1",
+  "wild_team": 6
+ },
+ "/Game/Genesis/Dinos/SpaceWhale/SpaceWhale_Character_BP.SpaceWhale_Character_BP_C": {
+  "status_component": "/Game/Genesis/CoreBlueprints/DinoCharacterStatusComponent_BP_SpaceWhale.DinoCharacterStatusComponent_BP_SpaceWhale_C",
+  "status_component_name": "DinoCharacterStatus_BP_SpaceWhale_C1",
+  "tame_affinity": [
+   10005.0,
+   5.0
+  ]
+ },
+ "/Game/Genesis/Dinos/Swarms/InsectSwarmChar_BP.InsectSwarmChar_BP_C": {
+  "status_component": "/Game/Genesis/CoreBlueprints/DinoCharacterStatusComponent_BP_InsectSwarm.DinoCharacterStatusComponent_BP_InsectSwarm_C",
+  "status_component_name": "DinoCharacterStatus_BP_InsectSwarm_C1",
+  "wild_team": 4,
+  "tame_affinity": [
+   945.0,
+   45.0
+  ]
+ },
+ "/Game/Genesis/Dinos/Swarms/MicrobeSwarmChar_BP.MicrobeSwarmChar_BP_C": {
+  "status_component": "/Game/Genesis/CoreBlueprints/DinoCharacterStatusComponent_BP_MicrobeSwarm.DinoCharacterStatusComponent_BP_MicrobeSwarm_C",
+  "status_component_name": "DinoCharacterStatus_BP_MicrobeSwarm_C1",
+  "wild_team": 9,
+  "tame_affinity": [
+   945.0,
+   45.0
+  ]
+ },
+ "/Game/Genesis/Dinos/TEKHoverSkiff/TekHoverSkiff_Character_BP.TekHoverSkiff_Character_BP_C": {
+  "status_component": "/Game/Genesis/Dinos/TEKHoverSkiff/DinoCharacterStatusComponent_BP_HoverSkiff.DinoCharacterStatusComponent_BP_HoverSkiff_C",
+  "status_component_name": "DinoCharacterStatus_BP_HoverSkiff_C1"
+ },
+ "/Game/LostColony/Dinos/AngelFox/AngelFox_Character_BP.AngelFox_Character_BP_C": {
+  "status_component": "/Game/LostColony/Dinos/AngelFox/DinoCharacterStatusComponent_BP_AngelFox.DinoCharacterStatusComponent_BP_AngelFox_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_AngelFox",
+  "wild_team": 5,
+  "tame_affinity": [
+   1260.0,
+   60.0
+  ]
+ },
+ "/Game/LostColony/Dinos/BossBat/BossBat_Character_BP.BossBat_Character_BP_C": {
+  "status_component": "/Game/LostColony/Dinos/BossBat/DinoCharacterStatusComponent_BP_BossBat.DinoCharacterStatusComponent_BP_BossBat_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_BossBat"
+ },
+ "/Game/LostColony/Dinos/DevilFox/DevilFox_Character_BP.DevilFox_Character_BP_C": {
+  "status_component": "/Game/LostColony/Dinos/DevilFox/DinoCharacterStatusComponent_BP_DevilFox.DinoCharacterStatusComponent_BP_DevilFox_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_DevilFox"
+ },
+ "/Game/LostColony/Dinos/LostChargePet/LostCharge_LanternPet_Char_BP.LostCharge_LanternPet_Char_BP_C": {
+  "status_component": "/Game/LostColony/Dinos/LostChargePet/DinoCharacterStatusComponent_BP_LCP.DinoCharacterStatusComponent_BP_LCP_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_LCP",
+  "tame_affinity": [
+   2265.0,
+   65.0
+  ]
+ },
+ "/Game/LostColony/Dinos/SnowDragon/SnowDragon_Character_BP.SnowDragon_Character_BP_C": {
+  "status_component": "/Game/LostColony/Dinos/SnowDragon/DinoCharacterStatusComponent_BP_FlyerRide_SnowDragon.DinoCharacterStatusComponent_BP_FlyerRide_SnowDragon_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_FlyerRide_SnowDragon",
+  "wild_team": 7,
+  "tame_affinity": [
+   2082.0,
+   32.0
+  ]
+ },
+ "/Game/LostColony/Dinos/SnowMonster/SnowMonster_Character_BP.SnowMonster_Character_BP_C": {
+  "status_component": "/Game/LostColony/Dinos/SnowMonster/DinoCharacterStatusComponent_BP_SnowMonster.DinoCharacterStatusComponent_BP_SnowMonster_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_SnowMonster",
+  "wild_team": 7,
+  "tame_affinity": [
+   3600.0,
+   150.0
+  ]
+ },
+ "/Game/LostColony/Dinos/Thrall/Characters/RideableCreatures/Ceratosaurus_Character_BP_Thrall.Ceratosaurus_Character_BP_Thrall_C": {
+  "status_component": "/Game/ASA/Dinos/Ceratosaurus/Dinos/DinoCharacterStatusComponent_BP_Ceratosaurus_ASA.DinoCharacterStatusComponent_BP_Ceratosaurus_ASA_C",
+  "status_component_name": "DinoCharacterStatus_BP_CeratosaurusAA_C1"
+ },
+ "/Game/LostColony/Dinos/Thrall/Characters/RideableCreatures/Cryolophosaurus_Character_BP_Thrall.Cryolophosaurus_Character_BP_Thrall_C": {
+  "status_component": "/Game/ASA/Dinos/Cryolophosaurus/DinoCharacterStatusComponent_BP_Cryolophosaurus.DinoCharacterStatusComponent_BP_Cryolophosaurus_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_Cryolophosaurus"
+ },
+ "/Game/LostColony/Dinos/Thrall/Characters/RideableCreatures/DevilFox_Character_BP_Thrall.DevilFox_Character_BP_Thrall_C": {
+  "status_component": "/Game/LostColony/Dinos/DevilFox/DinoCharacterStatusComponent_BP_DevilFox.DinoCharacterStatusComponent_BP_DevilFox_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_DevilFox"
+ },
+ "/Game/LostColony/Dinos/Thrall/Characters/RideableCreatures/Direbear_Character_BP_Thrall.Direbear_Character_BP_Thrall_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Direbear.DinoCharacterStatusComponent_BP_Direbear_C",
+  "status_component_name": "DinoCharacterStatus_BP_Direbear_C1"
+ },
+ "/Game/LostColony/Dinos/Thrall/Characters/RideableCreatures/Megatherium_Character_BP_Thrall.Megatherium_Character_BP_Thrall_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Megatherium.DinoCharacterStatusComponent_BP_Megatherium_C",
+  "status_component_name": "DinoCharacterStatus_BP_Megatherium_C1"
+ },
+ "/Game/LostColony/Dinos/Thrall/Characters/RideableCreatures/Raptor_Character_BP_Thrall.Raptor_Character_BP_Thrall_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Raptor.DinoCharacterStatusComponent_BP_Raptor_C",
+  "status_component_name": "DinoCharacterStatus_BP_Raptor_C1"
+ },
+ "/Game/LostColony/Dinos/Thrall/Characters/RideableCreatures/Rex_Character_BP_Thrall.Rex_Character_BP_Thrall_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Rex.DinoCharacterStatusComponent_BP_Rex_C",
+  "status_component_name": "DinoCharacterStatus_BP_Rex_C1"
+ },
+ "/Game/LostColony/Dinos/Thrall/Characters/RideableCreatures/Saber_Character_BP_Thrall.Saber_Character_BP_Thrall_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Saber.DinoCharacterStatusComponent_BP_Saber_C",
+  "status_component_name": "DinoCharacterStatus_BP_Saber_C1"
+ },
+ "/Game/LostColony/Dinos/Thrall/Characters/RideableCreatures/Scorpion_Character_BP_Thrall.Scorpion_Character_BP_Thrall_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Scorpion.DinoCharacterStatusComponent_BP_Scorpion_C",
+  "status_component_name": "DinoCharacterStatus_BP_Scorpion_C1"
+ },
+ "/Game/LostColony/Dinos/Thrall/Characters/RideableCreatures/SnowMonster_Character_BP_Thrall.SnowMonster_Character_BP_Thrall_C": {
+  "status_component": "/Game/LostColony/Dinos/SnowMonster/DinoCharacterStatusComponent_BP_SnowMonster.DinoCharacterStatusComponent_BP_SnowMonster_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_SnowMonster"
+ },
+ "/Game/LostColony/Dinos/Thrall/Characters/RideableCreatures/Spino_Character_BP_Thrall.Spino_Character_BP_Thrall_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Spino.DinoCharacterStatusComponent_BP_Spino_C",
+  "status_component_name": "DinoCharacterStatus_BP_Spino_C1"
+ },
+ "/Game/LostColony/Dinos/Thrall/Characters/RideableCreatures/Therizino_Character_BP_Thrall.Therizino_Character_BP_Thrall_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Therizino.DinoCharacterStatusComponent_BP_Therizino_C",
+  "status_component_name": "DinoCharacterStatus_BP_Therizino_C1"
+ },
+ "/Game/LostColony/Dinos/Thrall/Characters/RideableCreatures/Thylacoleo_Character_BP_Thrall.Thylacoleo_Character_BP_Thrall_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Thylaco.DinoCharacterStatusComponent_BP_Thylaco_C",
+  "status_component_name": "DinoCharacterStatus_BP_Thylaco_C1"
+ },
+ "/Game/LostColony/Dinos/Thrall/Characters/Servant/Cultist/Thrall_Character_BP_Cultist.Thrall_Character_BP_Cultist_C": {
+  "status_component": "/Game/LostColony/Dinos/Thrall/Components/DinoCharacterStatusComponent_BP_Thrall_Base.DinoCharacterStatusComponent_BP_Thrall_Base_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_Thrall_Base",
+  "tame_affinity": [
+   105.0,
+   5.0
+  ]
+ },
+ "/Game/LostColony/Dinos/Thrall/Characters/Servant/Tamer/Thrall_Character_BP_Tamer.Thrall_Character_BP_Tamer_C": {
+  "status_component": "/Game/LostColony/Dinos/Thrall/Components/DinoCharacterStatusComponent_BP_Thrall_Base.DinoCharacterStatusComponent_BP_Thrall_Base_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_Thrall_Base",
+  "tame_affinity": [
+   105.0,
+   5.0
+  ]
+ },
+ "/Game/LostColony/Dinos/Thrall/Characters/Soldier/Fighter/Thrall_Character_BP_Fighter.Thrall_Character_BP_Fighter_C": {
+  "status_component": "/Game/LostColony/Dinos/Thrall/Components/DinoCharacterStatusComponent_BP_Thrall_Base.DinoCharacterStatusComponent_BP_Thrall_Base_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_Thrall_Base",
+  "tame_affinity": [
+   105.0,
+   5.0
+  ]
+ },
+ "/Game/LostColony/Dinos/Thrall/Characters/Soldier/Thrall_Character_BP_Soldier.Thrall_Character_BP_Soldier_C": {
+  "status_component": "/Game/LostColony/Dinos/Thrall/Components/DinoCharacterStatusComponent_BP_Thrall_Base.DinoCharacterStatusComponent_BP_Thrall_Base_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_Thrall_Base",
+  "tame_affinity": [
+   105.0,
+   5.0
+  ]
+ },
+ "/Game/LostColony/Dinos/Thrall/Characters/Soldier/Thrall_Character_BP_SoldierWithPistol.Thrall_Character_BP_SoldierWithPistol_C": {
+  "status_component": "/Game/LostColony/Dinos/Thrall/Components/DinoCharacterStatusComponent_BP_Thrall_Base.DinoCharacterStatusComponent_BP_Thrall_Base_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_Thrall_Base",
+  "tame_affinity": [
+   105.0,
+   5.0
+  ]
+ },
+ "/Game/LostColony/Dinos/Thrall/Characters/Test/Thrall_Character_BP_WithBola.Thrall_Character_BP_WithBola_C": {
+  "status_component": "/Game/LostColony/Dinos/Thrall/Components/DinoCharacterStatusComponent_BP_Thrall_Base.DinoCharacterStatusComponent_BP_Thrall_Base_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_Thrall_Base",
+  "tame_affinity": [
+   105.0,
+   5.0
+  ]
+ },
+ "/Game/LostColony/Dinos/Thrall/Characters/Test/Thrall_Character_BP_WithCrossbow.Thrall_Character_BP_WithCrossbow_C": {
+  "status_component": "/Game/LostColony/Dinos/Thrall/Components/DinoCharacterStatusComponent_BP_Thrall_Base.DinoCharacterStatusComponent_BP_Thrall_Base_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_Thrall_Base",
+  "tame_affinity": [
+   105.0,
+   5.0
+  ]
+ },
+ "/Game/LostColony/Dinos/Thrall/Characters/Test/Thrall_Character_BP_WithFlamethrower.Thrall_Character_BP_WithFlamethrower_C": {
+  "status_component": "/Game/LostColony/Dinos/Thrall/Components/DinoCharacterStatusComponent_BP_Thrall_Base.DinoCharacterStatusComponent_BP_Thrall_Base_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_Thrall_Base",
+  "tame_affinity": [
+   105.0,
+   5.0
+  ]
+ },
+ "/Game/LostColony/Dinos/Thrall/Characters/Test/Thrall_Character_BP_WithRocketLauncher.Thrall_Character_BP_WithRocketLauncher_C": {
+  "status_component": "/Game/LostColony/Dinos/Thrall/Components/DinoCharacterStatusComponent_BP_Thrall_Base.DinoCharacterStatusComponent_BP_Thrall_Base_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_Thrall_Base",
+  "tame_affinity": [
+   105.0,
+   5.0
+  ]
+ },
+ "/Game/LostColony/Dinos/Thrall/Characters/Test/Thrall_Character_BP_WithShotgun.Thrall_Character_BP_WithShotgun_C": {
+  "status_component": "/Game/LostColony/Dinos/Thrall/Components/DinoCharacterStatusComponent_BP_Thrall_Base.DinoCharacterStatusComponent_BP_Thrall_Base_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_Thrall_Base",
+  "tame_affinity": [
+   105.0,
+   5.0
+  ]
+ },
+ "/Game/LostColony/Dinos/Thrall/Characters/Test/Thrall_Character_BP_WithSniperRifle.Thrall_Character_BP_WithSniperRifle_C": {
+  "status_component": "/Game/LostColony/Dinos/Thrall/Components/DinoCharacterStatusComponent_BP_Thrall_Base.DinoCharacterStatusComponent_BP_Thrall_Base_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_Thrall_Base",
+  "tame_affinity": [
+   105.0,
+   5.0
+  ]
+ },
+ "/Game/LostColony/Dinos/YoungIceFox/YoungIceFox_DinoCompanion_Character_BP.YoungIceFox_DinoCompanion_Character_BP_C": {
+  "status_component": "/Game/LostColony/Dinos/YoungIceFox/DinoCharacterStatusComponent_BP_YoungIceFox.DinoCharacterStatusComponent_BP_YoungIceFox_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_YoungIceFox",
+  "wild_team": 5,
+  "tame_affinity": [
+   10005.0,
+   5.0
+  ]
+ },
+ "/Game/LostColony/Dinos/YoungIceFox/YoungIceFox_DinoCompanion_Character_WildClone_BP.YoungIceFox_DinoCompanion_Character_WildClone_BP_C": {
+  "status_component": "/Game/LostColony/Dinos/YoungIceFox/DinoCharacterStatusComponent_BP_YoungIceFox.DinoCharacterStatusComponent_BP_YoungIceFox_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_YoungIceFox"
+ },
+ "/Game/LostColony/Dinos/Zombie/MegaZombie_Character_BP_Hulking.MegaZombie_Character_BP_Hulking_C": {
+  "status_component": "/Game/LostColony/Dinos/Zombie/DinoCharacterStatusComponent_BP_Zombie_Hulking_Mega.DinoCharacterStatusComponent_BP_Zombie_Hulking_Mega_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_Zombie_Hulking_Mega",
+  "tame_affinity": [
+   105.0,
+   5.0
+  ]
+ },
+ "/Game/LostColony/Dinos/Zombie/Zombie_Character_BP_Bloated.Zombie_Character_BP_Bloated_C": {
+  "status_component": "/Game/LostColony/Dinos/Zombie/DinoCharacterStatusComponent_BP_Zombie_Bloated.DinoCharacterStatusComponent_BP_Zombie_Bloated_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_Zombie_Bloated",
+  "tame_affinity": [
+   105.0,
+   5.0
+  ]
+ },
+ "/Game/LostColony/Dinos/Zombie/Zombie_Character_BP_Hulking.Zombie_Character_BP_Hulking_C": {
+  "status_component": "/Game/LostColony/Dinos/Zombie/DinoCharacterStatusComponent_BP_Zombie_Hulking.DinoCharacterStatusComponent_BP_Zombie_Hulking_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_Zombie_Hulking",
+  "tame_affinity": [
+   105.0,
+   5.0
+  ]
+ },
+ "/Game/LostColony/Dinos/Zombie/Zombie_Character_BP_Skinny.Zombie_Character_BP_Skinny_C": {
+  "status_component": "/Game/LostColony/Dinos/Zombie/DinoCharacterStatusComponent_BP_Zombie_Skinny.DinoCharacterStatusComponent_BP_Zombie_Skinny_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_Zombie_Skinny",
+  "tame_affinity": [
+   105.0,
+   5.0
+  ]
+ },
+ "/Game/LostColony/Dinos/ZombieDino/Carno/Carno_Character_BP_Child_Corrupt_Zombie.Carno_Character_BP_Child_Corrupt_Zombie_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Carno.DinoCharacterStatusComponent_BP_Carno_C",
+  "status_component_name": "DinoCharacterStatus_BP_Carno_C1",
+  "tame_affinity": [
+   2100.0,
+   100.0
+  ]
+ },
+ "/Game/LostColony/Dinos/ZombieDino/DevilFox/DevilFox_Character_BP_Corrupt_Zombie.DevilFox_Character_BP_Corrupt_Zombie_C": {
+  "status_component": "/Game/LostColony/Dinos/DevilFox/DinoCharacterStatusComponent_BP_DevilFox.DinoCharacterStatusComponent_BP_DevilFox_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_DevilFox",
+  "tame_affinity": [
+   1260.0,
+   60.0
+  ]
+ },
+ "/Game/LostColony/Dinos/ZombieDino/Dilo/Dilo_Character_BP_Corrupt_Zombie.Dilo_Character_BP_Corrupt_Zombie_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Dilo.DinoCharacterStatusComponent_BP_Dilo_C",
+  "status_component_name": "DinoCharacterStatus_BP_Dilo_C1",
+  "tame_affinity": [
+   472.5,
+   22.5
+  ]
+ },
+ "/Game/LostColony/Dinos/ZombieDino/Dimorphodon/Dimorph_Character_BP_Corrupted_Zombie.Dimorph_Character_BP_Corrupted_Zombie_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Dimorph.DinoCharacterStatusComponent_BP_Dimorph_C",
+  "status_component_name": "DinoCharacterStatus_BP_Dimorph_C1",
+  "tame_affinity": [
+   945.0,
+   45.0
+  ]
+ },
+ "/Game/LostColony/Dinos/ZombieDino/DireWolf/Direwolf_Character_BP_Corrupted_Zombie.Direwolf_Character_BP_Corrupted_Zombie_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Direwolf.DinoCharacterStatusComponent_BP_Direwolf_C",
+  "status_component_name": "DinoCharacterStatus_BP_Direwolf_C1",
+  "tame_affinity": [
+   1260.0,
+   60.0
+  ]
+ },
+ "/Game/LostColony/Dinos/ZombieDino/IceFox/YoungIceFox_Character_BP_Corrupted_Zombie.YoungIceFox_Character_BP_Corrupted_Zombie_C": {
+  "status_component": "/Game/LostColony/Dinos/YoungIceFox/DinoCharacterStatusComponent_BP_YoungIceFox.DinoCharacterStatusComponent_BP_YoungIceFox_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_YoungIceFox",
+  "tame_affinity": [
+   10005.0,
+   5.0
+  ]
+ },
+ "/Game/LostColony/Dinos/ZombieDino/Mammoth/Mammoth_Character_BP_Corrupted_Zombie.Mammoth_Character_BP_Corrupted_Zombie_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Mammoth.DinoCharacterStatusComponent_BP_Mammoth_C",
+  "status_component_name": "DinoCharacterStatus_BP_Mammoth_C1"
+ },
+ "/Game/LostColony/Dinos/ZombieDino/Para/Para_Character_BP_Corrupted_Zombie.Para_Character_BP_Corrupted_Zombie_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Para.DinoCharacterStatusComponent_BP_Para_C",
+  "status_component_name": "DinoCharacterStatus_BP_Para_C1",
+  "tame_affinity": [
+   1575.0,
+   75.0
+  ]
+ },
+ "/Game/LostColony/Dinos/ZombieDino/Ptero/Ptero_Character_BP_Corrupted_Zombie.Ptero_Character_BP_Corrupted_Zombie_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Ptero.DinoCharacterStatusComponent_BP_Ptero_C",
+  "status_component_name": "DinoCharacterStatus_BP_Ptero_C1",
+  "tame_affinity": [
+   1260.0,
+   60.0
+  ]
+ },
+ "/Game/LostColony/Dinos/ZombieDino/Raptor/Raptor_Character_BP_Corrupted_Zombie.Raptor_Character_BP_Corrupted_Zombie_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Raptor.DinoCharacterStatusComponent_BP_Raptor_C",
+  "status_component_name": "DinoCharacterStatus_BP_Raptor_C1",
+  "tame_affinity": [
+   1260.0,
+   60.0
+  ]
+ },
+ "/Game/LostColony/Dinos/ZombieDino/Rex/Rex_Character_BP_Corrupt_Zombie.Rex_Character_BP_Corrupt_Zombie_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Rex.DinoCharacterStatusComponent_BP_Rex_C",
+  "status_component_name": "DinoCharacterStatus_BP_Rex_C1",
+  "tame_affinity": [
+   3600.0,
+   150.0
+  ]
+ },
+ "/Game/LostColony/Dinos/ZombieDino/Saber/Saber_Character_BP_Corrupted_Zombie.Saber_Character_BP_Corrupted_Zombie_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Saber.DinoCharacterStatusComponent_BP_Saber_C",
+  "status_component_name": "DinoCharacterStatus_BP_Saber_C1",
+  "tame_affinity": [
+   1260.0,
+   60.0
+  ]
+ },
+ "/Game/LostColony/Dinos/ZombieDino/Sauropod/Sauropod_Character_BP_Corrupt_Zombie.Sauropod_Character_BP_Corrupt_Zombie_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Sauropod.DinoCharacterStatusComponent_BP_Sauropod_C",
+  "status_component_name": "DinoCharacterStatus_BP_Sauropod_C1"
+ },
+ "/Game/LostColony/Dinos/ZombieDino/SnowMonster/SnowMonster_Character_BP_Corrupt_Zombie.SnowMonster_Character_BP_Corrupt_Zombie_C": {
+  "status_component": "/Game/LostColony/Dinos/SnowMonster/DinoCharacterStatusComponent_BP_SnowMonster.DinoCharacterStatusComponent_BP_SnowMonster_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_SnowMonster"
+ },
+ "/Game/LostColony/Dinos/ZombieDino/Spino/Spino_Character_BP_Corrupted_Zombie.Spino_Character_BP_Corrupted_Zombie_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Spino.DinoCharacterStatusComponent_BP_Spino_C",
+  "status_component_name": "DinoCharacterStatus_BP_Spino_C1",
+  "tame_affinity": [
+   3350.0,
+   150.0
+  ]
+ },
+ "/Game/LostColony/Dinos/ZombieDino/Stego/Stego_Character_BP_Corrupted_Zombie.Stego_Character_BP_Corrupted_Zombie_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Stego.DinoCharacterStatusComponent_BP_Stego_C",
+  "status_component_name": "DinoCharacterStatus_BP_Stego_C1"
+ },
+ "/Game/LostColony/Dinos/ZombieDino/Therizinosaurus/Therizino_Character_BP_Corrupted_Zombie.Therizino_Character_BP_Corrupted_Zombie_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Therizino.DinoCharacterStatusComponent_BP_Therizino_C",
+  "status_component_name": "DinoCharacterStatus_BP_Therizino_C1",
+  "tame_affinity": [
+   6960.0,
+   160.0
+  ]
+ },
+ "/Game/LostColony/Dinos/ZombieDino/Troodon/Troodon_Character_BP_Corrupted_Zombie.Troodon_Character_BP_Corrupted_Zombie_C": {
+  "status_component": "/Game/PrimalEarth/Dinos/Troodon/DinoCharacterStatusComponent_BP_Troodon.DinoCharacterStatusComponent_BP_Troodon_C",
+  "status_component_name": "DinoCharacterStatus_BP_Troodon_C1",
+  "tame_affinity": [
+   525.0,
+   45.0
+  ]
+ },
+ "/Game/LostColony/Dinos/ZombieDino/Yutyrannus/Yutyrannus_Character_BP_Corrupted_Zombie.Yutyrannus_Character_BP_Corrupted_Zombie_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Yutyrannus.DinoCharacterStatusComponent_BP_Yutyrannus_C",
+  "status_component_name": "DinoCharacterStatus_BP_Yutyrannus_C1",
+  "tame_affinity": [
+   4425.0,
+   175.0
+  ]
+ },
+ "/Game/Mods/Astraeos/Assets/CoreBlueprints/Creatures/Astral_Creatures/Argentavis/AstralArgent_Character_BP.AstralArgent_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_MegaRaptor.DinoCharacterStatusComponent_BP_MegaRaptor_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_MegaRaptor",
+  "wild_team": 6,
+  "tame_affinity": [
+   2100.0,
+   100.0
+  ]
+ },
+ "/Game/Mods/Astraeos/Assets/CoreBlueprints/Creatures/Astral_Creatures/Carno/AstralCarno_Character_BP.AstralCarno_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_MegaCarno.DinoCharacterStatusComponent_BP_MegaCarno_C",
+  "status_component_name": "DinoCharacterStatus_BP_MegaCarno_C1",
+  "wild_team": 7,
+  "tame_affinity": [
+   2100.0,
+   100.0
+  ]
+ },
+ "/Game/Mods/Astraeos/Assets/CoreBlueprints/Creatures/Astral_Creatures/Direwolf/AstralDirewolf_Character_BP.AstralDirewolf_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_MegaCarno.DinoCharacterStatusComponent_BP_MegaCarno_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_MegaCarno",
+  "wild_team": 5,
+  "tame_affinity": [
+   1260.0,
+   60.0
+  ]
+ },
+ "/Game/Mods/Astraeos/Assets/CoreBlueprints/Creatures/Astral_Creatures/Mammoth/AstralMammoth_Character_BP.AstralMammoth_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_MegaRex.DinoCharacterStatusComponent_BP_MegaRex_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_MegaRex",
+  "wild_team": 1,
+  "tame_affinity": [
+   5250.0,
+   250.0
+  ]
+ },
+ "/Game/Mods/Astraeos/Assets/CoreBlueprints/Creatures/Astral_Creatures/Megalodon/AstralMegalodon_Character_BP.AstralMegalodon_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_AlphaMEga.DinoCharacterStatusComponent_BP_AlphaMega_C",
+  "status_component_name": "DinoCharacterStatus_BP_AlphaMega_C1",
+  "wild_team": 9,
+  "tame_affinity": [
+   2100.0,
+   100.0
+  ]
+ },
+ "/Game/Mods/Astraeos/Assets/CoreBlueprints/Creatures/Astral_Creatures/Mosasaurus/Astral_Mosa_Character_BP.Astral_Mosa_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/Dinos/Mosasaurus/DinoCharacterStatusComponent_BP_Mosasaur_Mega.DinoCharacterStatusComponent_BP_Mosasaur_Mega_C",
+  "status_component_name": "DinoCharacterStatus_BP_Mosasaur_Mega_C1",
+  "wild_team": 9,
+  "tame_affinity": [
+   11600.0,
+   600.0
+  ]
+ },
+ "/Game/Mods/Astraeos/Assets/CoreBlueprints/Creatures/Astral_Creatures/Raptor/AstralRaptor_Character_BP.AstralRaptor_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_MegaRaptor.DinoCharacterStatusComponent_BP_MegaRaptor_C",
+  "status_component_name": "DinoCharacterStatus_BP_MegaRaptor_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   1260.0,
+   60.0
+  ]
+ },
+ "/Game/Mods/Astraeos/Assets/CoreBlueprints/Creatures/Astral_Creatures/Rex/AstralRex_Character_BP.AstralRex_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_MegaRex.DinoCharacterStatusComponent_BP_MegaRex_C",
+  "status_component_name": "DinoCharacterStatus_BP_MegaRex_C1",
+  "wild_team": 7,
+  "tame_affinity": [
+   3600.0,
+   150.0
+  ]
+ },
+ "/Game/Mods/Astraeos/Assets/CoreBlueprints/Creatures/Astral_Creatures/Tusoteuthis/Astral_Tusoteuthis_Character_BP.Astral_Tusoteuthis_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/Mega_DinoCharacterStatusComponent_BP_Tuso.Mega_DinoCharacterStatusComponent_BP_Tuso_C",
+  "status_component_name": "Mega_DinoCharacterStatus_BP_Tuso_C1",
+  "wild_team": 9,
+  "tame_affinity": [
+   12625.0,
+   125.0
+  ]
+ },
+ "/Game/Mods/Astraeos/Assets/CoreBlueprints/Creatures/Kirayli/Kirayli_Character_BP.Kirayli_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Sheep.DinoCharacterStatusComponent_BP_Sheep_C",
+  "status_component_name": "DinoCharacterStatus_BP_Sheep_C1",
+  "wild_team": 13,
+  "tame_affinity": [
+   1260.0,
+   60.0
+  ]
+ },
+ "/Game/Mods/Astraeos/Assets/CoreBlueprints/Creatures/LightningInfused/Arthro/Arthro_Character_BP_Lightning.Arthro_Character_BP_Lightning_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Arthro.DinoCharacterStatusComponent_BP_Arthro_C",
+  "status_component_name": "DinoCharacterStatus_BP_Arthro_C1",
+  "wild_team": 16,
+  "tame_affinity": [
+   3075.0,
+   75.0
+  ]
+ },
+ "/Game/Mods/Astraeos/Assets/CoreBlueprints/Creatures/LightningInfused/Carno/Carno_Character_BP_Lightning.Carno_Character_BP_Lightning_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Carno.DinoCharacterStatusComponent_BP_Carno_C",
+  "status_component_name": "DinoCharacterStatus_BP_Carno_C1",
+  "wild_team": 16,
+  "tame_affinity": [
+   2100.0,
+   100.0
+  ]
+ },
+ "/Game/Mods/Astraeos/Assets/CoreBlueprints/Creatures/LightningInfused/Chalicotherium/Chalico_Character_BP_Lightning.Chalico_Character_BP_Lightning_C": {
+  "status_component": "/Game/PrimalEarth/Dinos/Chalicotherium/DinoCharacterStatusComponent_BP_Chalico.DinoCharacterStatusComponent_BP_Chalico_C",
+  "status_component_name": "DinoCharacterStatus_BP_Chalico_C1",
+  "wild_team": 16,
+  "tame_affinity": [
+   5275.0,
+   275.0
+  ]
+ },
+ "/Game/Mods/Astraeos/Assets/CoreBlueprints/Creatures/LightningInfused/Dilo/Dilo_Character_BP_Lightning.Dilo_Character_BP_Lightning_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Dilo.DinoCharacterStatusComponent_BP_Dilo_C",
+  "status_component_name": "DinoCharacterStatus_BP_Dilo_C1",
+  "wild_team": 16,
+  "tame_affinity": [
+   472.5,
+   22.5
+  ]
+ },
+ "/Game/Mods/Astraeos/Assets/CoreBlueprints/Creatures/LightningInfused/PTero/Ptero_Character_BP_Lightning.Ptero_Character_BP_Lightning_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Ptero.DinoCharacterStatusComponent_BP_Ptero_C",
+  "status_component_name": "DinoCharacterStatus_BP_Ptero_C1",
+  "wild_team": 16,
+  "tame_affinity": [
+   1260.0,
+   60.0
+  ]
+ },
+ "/Game/Mods/Astraeos/Assets/CoreBlueprints/Creatures/LightningInfused/Paraceratherium/Paracer_Character_BP_Lightning.Paracer_Character_BP_Lightning_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Paracer.DinoCharacterStatusComponent_BP_Paracer_C",
+  "status_component_name": "DinoCharacterStatus_BP_Paracer_C1",
+  "wild_team": 16,
+  "tame_affinity": [
+   6825.0,
+   325.0
+  ]
+ },
+ "/Game/Mods/Astraeos/Assets/CoreBlueprints/Creatures/LightningInfused/Raptor/Raptor_Character_BP_Lightning.Raptor_Character_BP_Lightning_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Raptor.DinoCharacterStatusComponent_BP_Raptor_C",
+  "status_component_name": "DinoCharacterStatus_BP_Raptor_C1",
+  "wild_team": 16,
+  "tame_affinity": [
+   1260.0,
+   60.0
+  ]
+ },
+ "/Game/Mods/Astraeos/Assets/CoreBlueprints/Creatures/LightningInfused/Rex/Rex_Character_BP_Lightning.Rex_Character_BP_Lightning_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Rex.DinoCharacterStatusComponent_BP_Rex_C",
+  "status_component_name": "DinoCharacterStatus_BP_Rex_C1",
+  "wild_team": 16,
+  "tame_affinity": [
+   3600.0,
+   150.0
+  ]
+ },
+ "/Game/Mods/Astraeos/Assets/CoreBlueprints/Creatures/LightningInfused/RockDrake/RockDrake_Character_BP_Lightning.RockDrake_Character_BP_Lightning_C": {
+  "status_component": "/Game/Aberration/Dinos/RockDrake/DinoCharacterStatusComponent_BP_RockDrake.DinoCharacterStatusComponent_BP_RockDrake_C",
+  "status_component_name": "DinoCharacterStatus_BP_RockDrake_C1",
+  "wild_team": 16,
+  "tame_affinity": [
+   8585.0,
+   85.0
+  ]
+ },
+ "/Game/Mods/Astraeos/Assets/CoreBlueprints/Creatures/LightningInfused/Spino/Spino_Character_BP_Lightning.Spino_Character_BP_Lightning_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Spino.DinoCharacterStatusComponent_BP_Spino_C",
+  "status_component_name": "DinoCharacterStatus_BP_Spino_C1",
+  "wild_team": 16,
+  "tame_affinity": [
+   3350.0,
+   150.0
+  ]
+ },
+ "/Game/Mods/Astraeos/Assets/CoreBlueprints/Creatures/LightningInfused/Stegosaurus/Stego_Character_BP_Lightning.Stego_Character_BP_Lightning_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Stego.DinoCharacterStatusComponent_BP_Stego_C",
+  "status_component_name": "DinoCharacterStatus_BP_Stego_C1",
+  "wild_team": 16,
+  "tame_affinity": [
+   6300.0,
+   300.0
+  ]
+ },
+ "/Game/Mods/Astraeos/Assets/CoreBlueprints/Creatures/LightningInfused/Trike/Trike_Character_BP_Lightning.Trike_Character_BP_Lightning_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Trike.DinoCharacterStatusComponent_BP_Trike_C",
+  "status_component_name": "DinoCharacterStatus_BP_Trike_C1",
+  "wild_team": 16,
+  "tame_affinity": [
+   3150.0,
+   150.0
+  ]
+ },
+ "/Game/Mods/Astraeos/Assets/CoreBlueprints/Creatures/Minotaur/CaveMinotaur_Character_BP_New.CaveMinotaur_Character_BP_New_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Rex.DinoCharacterStatusComponent_BP_Rex_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_Rex_C",
+  "wild_team": 7,
+  "tame_affinity": [
+   10005.0,
+   5.0
+  ]
+ },
+ "/Game/Mods/Ragnarok/Custom_Assets/Dinos/Polar_Bear/Polar_Bear.Polar_Bear_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Direbear.DinoCharacterStatusComponent_BP_Direbear_C",
+  "status_component_name": "DinoCharacterStatus_BP_Direbear_C1",
+  "wild_team": 11,
+  "tame_affinity": [
+   4125.0,
+   125.0
+  ]
+ },
+ "/Game/Mods/Valguero/Assets/Dinos/SpiderL/SpiderL_VAL_Character_BP.SpiderL_VAL_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_SpiderBoss.DinoCharacterStatusComponent_BP_SpiderBoss_C",
+  "status_component_name": "DinoCharacterStatus_BP_SpiderBoss_C1",
+  "wild_team": 7,
+  "tame_affinity": [
+   1575.0,
+   75.0
+  ]
+ },
+ "/Game/Packs/Frontier/Dinos/Oasisaur/Oasisaur_Character_BP.Oasisaur_Character_BP_C": {
+  "status_component": "/Game/Packs/Frontier/Dinos/Oasisaur/DinoCharacterStatusComponent_BP_Oasisaur.DinoCharacterStatusComponent_BP_Oasisaur_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_Oasisaur",
+  "wild_team": 3
+ },
+ "/Game/Packs/Frontier/Dinos/Train/Train_Character.Train_Character_C": {
+  "status_component": "/Game/Packs/Frontier/Dinos/Train/DinoCharacterStatusComponent_BP_Train.DinoCharacterStatusComponent_BP_Train_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_Train"
+ },
+ "/Game/Packs/Steampunk/Dinos/HelperBot/HelperBot_Character_BP.HelperBot_Character_BP_C": {
+  "status_component": "/Game/Packs/Steampunk/Dinos/HelperBot/DinoCharacterStatusComponent_BP_HelperBot.DinoCharacterStatusComponent_BP_HelperBot_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_HelperBot"
+ },
+ "/Game/Packs/Steampunk/Dinos/JumpingSpider/JumpingSpider_Character_BP.JumpingSpider_Character_BP_C": {
+  "status_component": "/Game/Packs/Steampunk/Dinos/JumpingSpider/DinoCharacterStatusComponent_BP_JumpingSpider.DinoCharacterStatusComponent_BP_JumpingSpider_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_JumpingSpider",
+  "wild_team": 4,
+  "tame_affinity": [
+   2265.0,
+   65.0
+  ]
+ },
+ "/Game/Packs/Steampunk/Dinos/Zeppelin/Zeppelin_Character_BP.Zeppelin_Character_BP_C": {
+  "status_component": "/Game/Packs/Steampunk/Dinos/Zeppelin/DinoCharacterStatusComponent_BP_Zeppelin.DinoCharacterStatusComponent_BP_Zeppelin_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_Zeppelin"
+ },
+ "/Game/Packs/TidesOfFortune/Dinos/Axolotl/Axolotl_Large/Axolotl_Large_Character_BP.Axolotl_Large_Character_BP_C": {
+  "status_component": "/Game/Packs/TidesOfFortune/Dinos/Axolotl/Axolotl_Large/DinoCharacterStatusComponent_BP_Axolotl_Large.DinoCharacterStatusComponent_BP_Axolotl_Large_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_Axolotl_Large"
+ },
+ "/Game/Packs/TidesOfFortune/Dinos/Axolotl/Axolotl_Small/Axolotl_Small_Character_BP.Axolotl_Small_Character_BP_C": {
+  "status_component": "/Game/Packs/TidesOfFortune/Dinos/Axolotl/Axolotl_Small/DinoCharacterStatusComponent_BP_Axolotl_Small.DinoCharacterStatusComponent_BP_Axolotl_Small_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_Axolotl_Small",
+  "wild_team": 4,
+  "tame_affinity": [
+   1835.0,
+   85.0
+  ]
+ },
+ "/Game/Packs/TidesOfFortune/Dinos/Paleoctopus/MegaPalaeoctopus_Character_BP.MegaPalaeoctopus_Character_BP_C": {
+  "status_component": "/Game/Packs/TidesOfFortune/Dinos/Paleoctopus/DinoCharacterStatusComponent_BP_Paleoctopus.DinoCharacterStatusComponent_BP_Paleoctopus_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_Paleoctopus",
+  "wild_team": 9,
+  "tame_affinity": [
+   10200.0,
+   200.0
+  ]
+ },
+ "/Game/Packs/TidesOfFortune/Dinos/Paleoctopus/Palaeoctopus_Character_BP.Palaeoctopus_Character_BP_C": {
+  "status_component": "/Game/Packs/TidesOfFortune/Dinos/Paleoctopus/DinoCharacterStatusComponent_BP_Paleoctopus.DinoCharacterStatusComponent_BP_Paleoctopus_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_Paleoctopus",
+  "wild_team": 9,
+  "tame_affinity": [
+   10200.0,
+   200.0
+  ]
+ },
+ "/Game/Packs/TidesOfFortune/Dinos/Parrot/Parrot_Character_BP.Parrot_Character_BP_C": {
+  "status_component": "/Game/Packs/TidesOfFortune/Dinos/Parrot/DinoCharacterStatusComponent_BP_Parrot.DinoCharacterStatusComponent_BP_Parrot_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_Parrot",
+  "wild_team": 2,
+  "tame_affinity": [
+   1665.0,
+   65.0
+  ]
+ },
+ "/Game/Packs/Wasteland/Dinos/Doggo/Doggo_Character_BP.Doggo_Character_BP_C": {
+  "status_component": "/Game/Packs/Wasteland/Dinos/Doggo/DinoCharacterStatusComponent_BP_Doggo.DinoCharacterStatusComponent_BP_Doggo_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_Doggo",
+  "wild_team": 5,
+  "tame_affinity": [
+   10005.0,
+   5.0
+  ]
+ },
+ "/Game/Packs/Wasteland/Vehicles/Car/Car_Vehicle_BP.Car_Vehicle_BP_C": {
+  "status_component": "/Game/Packs/Wasteland/Vehicles/Car/DinoCharacterStatusComponent_BP_Car.DinoCharacterStatusComponent_BP_Car_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_Car"
+ },
+ "/Game/PrimalEarth/Dinos/Achatina/Achatina_Character_BP.Achatina_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/Dinos/Achatina/DinoCharacterStatusComponent_BP_Achatina.DinoCharacterStatusComponent_BP_Achatina_C",
+  "status_component_name": "DinoCharacterStatus_BP_Achatina_C1",
+  "tame_affinity": [
+   4150.0,
+   150.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Achatina/Achatina_Character_BP_Aberrant.Achatina_Character_BP_Aberrant_C": {
+  "status_component": "/Game/PrimalEarth/Dinos/Achatina/DinoCharacterStatusComponent_BP_Achatina.DinoCharacterStatusComponent_BP_Achatina_C",
+  "status_component_name": "DinoCharacterStatus_BP_Achatina_C1",
+  "tame_affinity": [
+   4150.0,
+   150.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Allosaurus/Allo_Character_BP.Allo_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Allo.DinoCharacterStatusComponent_BP_Allo_C",
+  "status_component_name": "DinoCharacterStatus_BP_Allo_C2",
+  "wild_team": 7,
+  "tame_affinity": [
+   2500.0,
+   100.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Ammonite/Ammonite_Character.Ammonite_Character_C": {
+  "status_component": "/Game/PrimalEarth/Dinos/Trilobite/DinoCharacterStatusComponent_BP_Ammonite.DinoCharacterStatusComponent_BP_Ammonite_C",
+  "status_component_name": "DinoCharacterStatus_BP_Ammonite_C1",
+  "wild_team": 9
+ },
+ "/Game/PrimalEarth/Dinos/Anglerfish/Angler_Character_BP.Angler_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Angler.DinoCharacterStatusComponent_BP_Angler_C",
+  "status_component_name": "DinoCharacterStatus_BP_Angler_C1",
+  "wild_team": 9,
+  "tame_affinity": [
+   1890.0,
+   90.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Anglerfish/Angler_Character_BP_Aberrant.Angler_Character_BP_Aberrant_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Angler.DinoCharacterStatusComponent_BP_Angler_C",
+  "status_component_name": "DinoCharacterStatus_BP_Angler_C1",
+  "wild_team": 9,
+  "tame_affinity": [
+   1890.0,
+   90.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Ankylo/Ankylo_Character_BP.Ankylo_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Ankylo.DinoCharacterStatusComponent_BP_Ankylo_C",
+  "status_component_name": "DinoCharacterStatus_BP_Anklyo_C1",
+  "wild_team": 1,
+  "tame_affinity": [
+   3150.0,
+   150.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Ankylo/Ankylo_Character_BP_Aberrant.Ankylo_Character_BP_Aberrant_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Ankylo.DinoCharacterStatusComponent_BP_Ankylo_C",
+  "status_component_name": "DinoCharacterStatus_BP_Anklyo_C1",
+  "wild_team": 1,
+  "tame_affinity": [
+   3150.0,
+   150.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Ant/Ant_Character_BP.Ant_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Ant.DinoCharacterStatusComponent_BP_Ant_C",
+  "status_component_name": "DinoCharacterStatus_BP_Ant_C1",
+  "wild_team": 6,
+  "tame_affinity": [
+   472.5,
+   22.5
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Ant/FlyingAnt_Character_BP.FlyingAnt_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_FlyingAnt.DinoCharacterStatusComponent_BP_FlyingAnt_C",
+  "status_component_name": "DinoCharacterStatus_BP_FlyingAnt_C1",
+  "wild_team": 6,
+  "tame_affinity": [
+   945.0,
+   45.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Archaeopteryx/Archa_Character_BP.Archa_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Archa.DinoCharacterStatusComponent_BP_Archa_C",
+  "status_component_name": "DinoCharacterStatus_BP_Archa_C1",
+  "wild_team": 4,
+  "tame_affinity": [
+   522.5,
+   22.5
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Argentavis/Argent_Character_BP.Argent_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Argent.DinoCharacterStatusComponent_BP_Argent_C",
+  "status_component_name": "DinoCharacterStatus_BP_Argent_C1",
+  "wild_team": 6,
+  "tame_affinity": [
+   2100.0,
+   100.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Arthropluera/Arthro_Character_BP.Arthro_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Arthro.DinoCharacterStatusComponent_BP_Arthro_C",
+  "status_component_name": "DinoCharacterStatus_BP_Arthro_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   3075.0,
+   75.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Arthropluera/Arthro_Character_BP_Aberrant.Arthro_Character_BP_Aberrant_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Arthro.DinoCharacterStatusComponent_BP_Arthro_C",
+  "status_component_name": "DinoCharacterStatus_BP_Arthro_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   3075.0,
+   75.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Baryonyx/Baryonyx_Character_BP.Baryonyx_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Baryonyx.DinoCharacterStatusComponent_BP_Baryonyx_C",
+  "status_component_name": "DinoCharacterStatus_BP_Baryonyx_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   2600.0,
+   100.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Baryonyx/Baryonyx_Character_BP_Aberrant.Baryonyx_Character_BP_Aberrant_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Baryonyx.DinoCharacterStatusComponent_BP_Baryonyx_C",
+  "status_component_name": "DinoCharacterStatus_BP_Baryonyx_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   2600.0,
+   100.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Basilosaurus/Basilosaurus_Character_BP.Basilosaurus_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/Dinos/Basilosaurus/DinoCharacterStatusComponent_BP_Basil.DinoCharacterStatusComponent_BP_Basil_C",
+  "status_component_name": "DinoCharacterStatus_BP_Basil_C1",
+  "wild_team": 9
+ },
+ "/Game/PrimalEarth/Dinos/Bat/Bat_Character_BP.Bat_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Bat.DinoCharacterStatusComponent_BP_Bat_C",
+  "status_component_name": "DinoCharacterStatus_BP_Bat_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   3090.0,
+   90.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Beaver/Beaver_Character_BP.Beaver_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Beaver.DinoCharacterStatusComponent_BP_Beaver_C",
+  "status_component_name": "DinoCharacterStatus_BP_Beaver_C1",
+  "wild_team": 2,
+  "tame_affinity": [
+   2100.0,
+   100.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Bee/Bee_Queen_Character_BP.Bee_Queen_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_QueenBee.DinoCharacterStatusComponent_BP_QueenBee_C",
+  "status_component_name": "DinoCharacterStatus_BP_QueenBee_C1",
+  "wild_team": 6
+ },
+ "/Game/PrimalEarth/Dinos/Bigfoot/Bigfoot_Character_BP.Bigfoot_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Bigfoot.DinoCharacterStatusComponent_BP_Bigfoot_C",
+  "status_component_name": "DinoCharacterStatus_BP_Bigfoot_C1",
+  "wild_team": 11,
+  "tame_affinity": [
+   4675.0,
+   75.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Bigfoot/Bigfoot_Character_BP_Aberrant.Bigfoot_Character_BP_Aberrant_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Bigfoot.DinoCharacterStatusComponent_BP_Bigfoot_C",
+  "status_component_name": "DinoCharacterStatus_BP_Bigfoot_C1",
+  "wild_team": 11,
+  "tame_affinity": [
+   4675.0,
+   75.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Bigfoot/Yeti_Character_BP.Yeti_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Yeti.DinoCharacterStatusComponent_BP_Yeti_C",
+  "status_component_name": "DinoCharacterStatus_BP_Yeti_C1",
+  "wild_team": 11,
+  "tame_affinity": [
+   4675.0,
+   75.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/BoaFrill/BoaFrill_Character_BP.BoaFrill_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_BoaFrill.DinoCharacterStatusComponent_BP_BoaFrill_C",
+  "status_component_name": "DinoCharacterStatus_BP_BoaFrill_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   2040.0,
+   90.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/BoaFrill/BoaFrill_Character_BP_Aberrant.BoaFrill_Character_BP_Aberrant_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_BoaFrill.DinoCharacterStatusComponent_BP_BoaFrill_C",
+  "status_component_name": "DinoCharacterStatus_BP_BoaFrill_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   2040.0,
+   90.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Carcharodontosaurus/Carcha_Character_BP.Carcha_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Carcha.DinoCharacterStatusComponent_BP_Carcha_C",
+  "status_component_name": "DinoCharacterStatus_BP_Carcha_C2",
+  "wild_team": 7,
+  "tame_affinity": [
+   9240.0,
+   240.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Carno/Carno_Character_BP.Carno_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Carno.DinoCharacterStatusComponent_BP_Carno_C",
+  "status_component_name": "DinoCharacterStatus_BP_Carno_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   2100.0,
+   100.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Carno/Carno_Character_BP_Aberrant.Carno_Character_BP_Aberrant_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Carno.DinoCharacterStatusComponent_BP_Carno_C",
+  "status_component_name": "DinoCharacterStatus_BP_Carno_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   2100.0,
+   100.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Carno/MegaCarno_Character_BP.MegaCarno_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_MegaCarno.DinoCharacterStatusComponent_BP_MegaCarno_C",
+  "status_component_name": "DinoCharacterStatus_BP_MegaCarno_C1",
+  "wild_team": 7,
+  "tame_affinity": [
+   2100.0,
+   100.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Chalicotherium/Chalico_Character_BP.Chalico_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/Dinos/Chalicotherium/DinoCharacterStatusComponent_BP_Chalico.DinoCharacterStatusComponent_BP_Chalico_C",
+  "status_component_name": "DinoCharacterStatus_BP_Chalico_C1",
+  "wild_team": 11,
+  "tame_affinity": [
+   5275.0,
+   275.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Cnidaria/Cnidaria_Character_BP.Cnidaria_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Cnidaria.DinoCharacterStatusComponent_BP_Cnidaria_C",
+  "status_component_name": "DinoCharacterStatus_BP_Cnidaria_C1",
+  "wild_team": 10
+ },
+ "/Game/PrimalEarth/Dinos/Cnidaria/Cnidaria_Character_BP_Aberrant.Cnidaria_Character_BP_Aberrant_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Cnidaria.DinoCharacterStatusComponent_BP_Cnidaria_C",
+  "status_component_name": "DinoCharacterStatus_BP_Cnidaria_C1",
+  "wild_team": 10
+ },
+ "/Game/PrimalEarth/Dinos/Coelacanth/Coel_Character_BP.Coel_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Coel.DinoCharacterStatusComponent_BP_Coel_C",
+  "status_component_name": "DinoCharacterStatus_BP_Coel_C1",
+  "wild_team": 8
+ },
+ "/Game/PrimalEarth/Dinos/Coelacanth/Coel_Character_BP_Aberrant.Coel_Character_BP_Aberrant_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Coel.DinoCharacterStatusComponent_BP_Coel_C",
+  "status_component_name": "DinoCharacterStatus_BP_Coel_C1",
+  "wild_team": 8
+ },
+ "/Game/PrimalEarth/Dinos/Coelacanth/Coel_Character_BP_Ocean.Coel_Character_BP_Ocean_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Coel.DinoCharacterStatusComponent_BP_Coel_C",
+  "status_component_name": "DinoCharacterStatus_BP_Coel_C1",
+  "wild_team": 8
+ },
+ "/Game/PrimalEarth/Dinos/Compy/Compy_Character_BP.Compy_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Compy.DinoCharacterStatusComponent_BP_Compy_C",
+  "status_component_name": "DinoCharacterStatus_BP_Compy_C1",
+  "wild_team": 6,
+  "tame_affinity": [
+   565.0,
+   65.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Daeodon/Daeodon_Character_BP.Daeodon_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Daeodon.DinoCharacterStatusComponent_BP_Daeodon_C",
+  "status_component_name": "DinoCharacterStatus_BP_Daeodon_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   4745.0,
+   245.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Dilo/Dilo_Character_BP.Dilo_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Dilo.DinoCharacterStatusComponent_BP_Dilo_C",
+  "status_component_name": "DinoCharacterStatus_BP_Dilo_C1",
+  "wild_team": 4,
+  "tame_affinity": [
+   472.5,
+   22.5
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Dimetrodon/Dimetro_Character_BP.Dimetro_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Dimetrodon.DinoCharacterStatusComponent_BP_Dimetrodon_C",
+  "status_component_name": "DinoCharacterStatus_BP_Dimetrodon_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   1590.0,
+   90.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Dimetrodon/Dimetro_Character_BP_Aberrant.Dimetro_Character_BP_Aberrant_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Dimetrodon.DinoCharacterStatusComponent_BP_Dimetrodon_C",
+  "status_component_name": "DinoCharacterStatus_BP_Dimetrodon_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   1590.0,
+   90.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Dimorphodon/Dimorph_Character_BP.Dimorph_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Dimorph.DinoCharacterStatusComponent_BP_Dimorph_C",
+  "status_component_name": "DinoCharacterStatus_BP_Dimorph_C1",
+  "wild_team": 4,
+  "tame_affinity": [
+   945.0,
+   45.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Dimorphodon/Dimorph_Character_BP_Aberrant.Dimorph_Character_BP_Aberrant_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Dimorph.DinoCharacterStatusComponent_BP_Dimorph_C",
+  "status_component_name": "DinoCharacterStatus_BP_Dimorph_C1",
+  "wild_team": 4,
+  "tame_affinity": [
+   945.0,
+   45.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Diplocaulus/Diplocaulus_Character_BP.Diplocaulus_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Diplocaulus.DinoCharacterStatusComponent_BP_Diplocaulus_C",
+  "status_component_name": "DinoCharacterStatus_BP_Diplocaulus_C2",
+  "wild_team": 6,
+  "tame_affinity": [
+   2075.0,
+   75.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Diplocaulus/Diplocaulus_Character_BP_Aberrant.Diplocaulus_Character_BP_Aberrant_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Diplocaulus.DinoCharacterStatusComponent_BP_Diplocaulus_C",
+  "status_component_name": "DinoCharacterStatus_BP_Diplocaulus_C2",
+  "wild_team": 6,
+  "tame_affinity": [
+   2075.0,
+   75.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Diplodocus/Diplodocus_Character_BP.Diplodocus_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Diplodocus.DinoCharacterStatusComponent_BP_Diplodocus_C",
+  "status_component_name": "DinoCharacterStatus_BP_Diplodocus_C1",
+  "wild_team": 13,
+  "tame_affinity": [
+   7875.0,
+   375.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Diplodocus/Diplodocus_Character_BP_Aberrant.Diplodocus_Character_BP_Aberrant_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Diplodocus.DinoCharacterStatusComponent_BP_Diplodocus_C",
+  "status_component_name": "DinoCharacterStatus_BP_Diplodocus_C1",
+  "wild_team": 13,
+  "tame_affinity": [
+   7875.0,
+   375.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Direbear/Direbear_Character_BP.Direbear_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Direbear.DinoCharacterStatusComponent_BP_Direbear_C",
+  "status_component_name": "DinoCharacterStatus_BP_Direbear_C1",
+  "wild_team": 11,
+  "tame_affinity": [
+   4125.0,
+   125.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Direbear/Direbear_Character_BP_Aberrant.Direbear_Character_BP_Aberrant_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Direbear.DinoCharacterStatusComponent_BP_Direbear_C",
+  "status_component_name": "DinoCharacterStatus_BP_Direbear_C1",
+  "wild_team": 11,
+  "tame_affinity": [
+   4125.0,
+   125.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Direbear/Direbear_Character_Polar.Direbear_Character_Polar_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Direbear.DinoCharacterStatusComponent_BP_Direbear_C",
+  "status_component_name": "DinoCharacterStatus_BP_Direbear_C1",
+  "wild_team": 11,
+  "tame_affinity": [
+   4125.0,
+   125.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Direwolf/Direwolf_Character_BP.Direwolf_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Direwolf.DinoCharacterStatusComponent_BP_Direwolf_C",
+  "status_component_name": "DinoCharacterStatus_BP_Direwolf_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   1260.0,
+   60.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Dodo/Dodo_Character_BP.Dodo_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Dodo.DinoCharacterStatusComponent_BP_Dodo_C",
+  "status_component_name": "DinoCharacterStatus_BP_Dodo_C1",
+  "wild_team": 1,
+  "tame_affinity": [
+   472.5,
+   22.5
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Dodo/Dodo_Character_BP_Aberrant.Dodo_Character_BP_Aberrant_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Dodo.DinoCharacterStatusComponent_BP_Dodo_C",
+  "status_component_name": "DinoCharacterStatus_BP_Dodo_C1",
+  "wild_team": 1
+ },
+ "/Game/PrimalEarth/Dinos/Dodo/ZombieDodo_Character_BP.ZombieDodo_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Zomdod.DinoCharacterStatusComponent_BP_Zomdod_C",
+  "status_component_name": "DinoCharacterStatus_BP_Zomdod_C1",
+  "wild_team": 1722154824
+ },
+ "/Game/PrimalEarth/Dinos/Doedicurus/Doed_Character_BP.Doed_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Doed.DinoCharacterStatusComponent_BP_Doed_C",
+  "status_component_name": "DinoCharacterStatus_BP_Doed_C1",
+  "wild_team": 1,
+  "tame_affinity": [
+   4150.0,
+   150.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Doedicurus/Doed_Character_BP_Aberrant.Doed_Character_BP_Aberrant_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Doed.DinoCharacterStatusComponent_BP_Doed_C",
+  "status_component_name": "DinoCharacterStatus_BP_Doed_C1",
+  "wild_team": 1
+ },
+ "/Game/PrimalEarth/Dinos/Dolphin/Dolphin_Character_BP.Dolphin_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Dolphin.DinoCharacterStatusComponent_BP_Dolphin_C",
+  "status_component_name": "DinoCharacterStatus_BP_Dolphin_C1",
+  "wild_team": 9,
+  "tame_affinity": [
+   1575.0,
+   75.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Dragonfly/Dragonfly_Character_BP.Dragonfly_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Dragonfly.DinoCharacterStatusComponent_BP_Dragonfly_C",
+  "status_component_name": "DinoCharacterStatus_BP_Dragonfly_C1",
+  "wild_team": 6,
+  "tame_affinity": [
+   472.5,
+   22.5
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Dragonfly/Dragonfly_Character_BP_Aberrant.Dragonfly_Character_BP_Aberrant_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Dragonfly.DinoCharacterStatusComponent_BP_Dragonfly_C",
+  "status_component_name": "DinoCharacterStatus_BP_Dragonfly_C1",
+  "wild_team": 6
+ },
+ "/Game/PrimalEarth/Dinos/DungBeetle/DungBeetle_Character_BP.DungBeetle_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Beetle.DinoCharacterStatusComponent_BP_Beetle_C",
+  "status_component_name": "DinoCharacterStatus_BP_Beetle_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   950.0,
+   50.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/DungBeetle/DungBeetle_Character_BP_Aberrant.DungBeetle_Character_BP_Aberrant_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Beetle.DinoCharacterStatusComponent_BP_Beetle_C",
+  "status_component_name": "DinoCharacterStatus_BP_Beetle_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   950.0,
+   50.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Dunkleosteus/Dunkle_Character_BP.Dunkle_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Dunkle.DinoCharacterStatusComponent_BP_Dunkle_C",
+  "status_component_name": "DinoCharacterStatus_BP_Dunkle_C1",
+  "wild_team": 9,
+  "tame_affinity": [
+   1360.0,
+   60.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Eel/Eel_Character_BP.Eel_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Eel.DinoCharacterStatusComponent_BP_Eel_C",
+  "status_component_name": "DinoCharacterStatus_BP_Eel_C1",
+  "wild_team": 9,
+  "tame_affinity": [
+   2340.0,
+   90.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Eel/Eel_Character_BP_Aberrant.Eel_Character_BP_Aberrant_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Eel.DinoCharacterStatusComponent_BP_Eel_C",
+  "status_component_name": "DinoCharacterStatus_BP_Eel_C1",
+  "wild_team": 9,
+  "tame_affinity": [
+   2340.0,
+   90.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Equus/Equus_Character_BP.Equus_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Equus.DinoCharacterStatusComponent_BP_Equus_C",
+  "status_component_name": "DinoCharacterStatus_BP_Equus_C1",
+  "wild_team": 11,
+  "tame_affinity": [
+   3780.0,
+   180.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Equus/Equus_Character_BP_Aberrant.Equus_Character_BP_Aberrant_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Equus.DinoCharacterStatusComponent_BP_Equus_C",
+  "status_component_name": "DinoCharacterStatus_BP_Equus_C1",
+  "wild_team": 11
+ },
+ "/Game/PrimalEarth/Dinos/Equus/Equus_Character_BP_Unicorn.Equus_Character_BP_Unicorn_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Equus.DinoCharacterStatusComponent_BP_Equus_C",
+  "status_component_name": "DinoCharacterStatus_BP_Equus_C1",
+  "wild_team": 11,
+  "tame_affinity": [
+   3780.0,
+   180.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Eurypterid/Euryp_Character.Euryp_Character_C": {
+  "status_component": "/Game/PrimalEarth/Dinos/Trilobite/DinoCharacterStatusComponent_BP_Trilobite.DinoCharacterStatusComponent_BP_Trilobite_C",
+  "status_component_name": "DinoCharacterStatus_BP_Trilobite_C1",
+  "wild_team": 9
+ },
+ "/Game/PrimalEarth/Dinos/Gallimimus/Galli_Character_BP.Galli_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Galli.DinoCharacterStatusComponent_BP_Galli_C",
+  "status_component_name": "DinoCharacterStatus_BP_Galli_C1",
+  "wild_team": 1,
+  "tame_affinity": [
+   2295.0,
+   95.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Giganotosaurus/BionicGigant_Character_BP.BionicGigant_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Gigant.DinoCharacterStatusComponent_BP_Gigant_C",
+  "status_component_name": "DinoCharacterStatus_BP_Gigant_C1",
+  "wild_team": 7
+ },
+ "/Game/PrimalEarth/Dinos/Giganotosaurus/Gigant_Character_BP.Gigant_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Gigant.DinoCharacterStatusComponent_BP_Gigant_C",
+  "status_component_name": "DinoCharacterStatus_BP_Gigant_C1",
+  "wild_team": 7,
+  "tame_affinity": [
+   5160.0,
+   160.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Griffin/Griffin_Character_BP.Griffin_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Griffin.DinoCharacterStatusComponent_BP_Griffin_C",
+  "status_component_name": "DinoCharacterStatus_BP_Griffin_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   2300.0,
+   100.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Hesperornis/Hesperornis_Character_BP.Hesperornis_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Hesperornis.DinoCharacterStatusComponent_BP_Hesperornis_C",
+  "status_component_name": "DinoCharacterStatus_BP_Hesperornis_C1",
+  "wild_team": 4,
+  "tame_affinity": [
+   1245.0,
+   45.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Hyaenodon/Hyaenodon_Character_BP.Hyaenodon_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Hyaenodon.DinoCharacterStatusComponent_BP_Hyaenodon_C",
+  "status_component_name": "DinoCharacterStatus_BP_Hyaenodon_C1",
+  "wild_team": 4,
+  "tame_affinity": [
+   6080.0,
+   80.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Ichthyornis/Ichthyornis_Character_BP.Ichthyornis_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Ichthyornis.DinoCharacterStatusComponent_BP_Ichthyornis_C",
+  "status_component_name": "DinoCharacterStatus_BP_Ichthyornis_C1",
+  "wild_team": 4,
+  "tame_affinity": [
+   1835.0,
+   85.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Iguanodon/Iguanodon_Character_BP.Iguanodon_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Iguanodon.DinoCharacterStatusComponent_BP_Iguanodon_C",
+  "status_component_name": "DinoCharacterStatus_BP_Iguanodon_C1",
+  "wild_team": 1,
+  "tame_affinity": [
+   2940.0,
+   140.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Iguanodon/Iguanodon_Character_BP_Aberrant.Iguanodon_Character_BP_Aberrant_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Iguanodon.DinoCharacterStatusComponent_BP_Iguanodon_C",
+  "status_component_name": "DinoCharacterStatus_BP_Iguanodon_C1",
+  "wild_team": 1,
+  "tame_affinity": [
+   2940.0,
+   140.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Kairuku/Kairuku_Character_BP.Kairuku_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Kairuku.DinoCharacterStatusComponent_BP_Kairuku_C",
+  "status_component_name": "DinoCharacterStatus_BP_Kairuku_C1",
+  "wild_team": 1,
+  "tame_affinity": [
+   1245.0,
+   45.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Kaprosuchus/Kaprosuchus_Character_BP.Kaprosuchus_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Kaprosuchus.DinoCharacterStatusComponent_BP_Kaprosuchus_C",
+  "status_component_name": "DinoCharacterStatus_BP_Kaprosuchus_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   2075.0,
+   75.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Kentrosaurus/Kentro_Character_BP.Kentro_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Kentro.DinoCharacterStatusComponent_BP_Kentro_C",
+  "status_component_name": "DinoCharacterStatus_BP_Kentro_C1",
+  "wild_team": 11,
+  "tame_affinity": [
+   5785.0,
+   285.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Leech/Leech_Character.Leech_Character_C": {
+  "status_component": "/Game/PrimalEarth/Dinos/Trilobite/DinoCharacterStatusComponent_BP_Leech.DinoCharacterStatusComponent_BP_Leech_C",
+  "status_component_name": "DinoCharacterStatus_BP_Leech_C1",
+  "wild_team": 12
+ },
+ "/Game/PrimalEarth/Dinos/Leech/Leech_Character_Diseased.Leech_Character_Diseased_C": {
+  "status_component": "/Game/PrimalEarth/Dinos/Trilobite/DinoCharacterStatusComponent_BP_Leech_Diseased.DinoCharacterStatusComponent_BP_Leech_Diseased_C",
+  "status_component_name": "DinoCharacterStatus_BP_Leech_Diseased_C1",
+  "wild_team": 12
+ },
+ "/Game/PrimalEarth/Dinos/Leedsichthys/Alpha_Leedsichthys_Character_BP.Alpha_Leedsichthys_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/Dinos/Leedsichthys/DinoCharacterStatusComponent_BP_Leedsichthys.DinoCharacterStatusComponent_BP_Leedsichthys_C",
+  "status_component_name": "DinoCharacterStatus_BP_Leedsichthys_C1",
+  "wild_team": 10
+ },
+ "/Game/PrimalEarth/Dinos/Leedsichthys/Leedsichthys_Character_BP.Leedsichthys_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/Dinos/Leedsichthys/DinoCharacterStatusComponent_BP_Leedsichthys.DinoCharacterStatusComponent_BP_Leedsichthys_C",
+  "status_component_name": "DinoCharacterStatus_BP_Leedsichthys_C1",
+  "wild_team": 10
+ },
+ "/Game/PrimalEarth/Dinos/Liopleurodon/Liopleurodon_Character_BP.Liopleurodon_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Liopleurodon.DinoCharacterStatusComponent_BP_Liopleurodon_C",
+  "status_component_name": "DinoCharacterStatus_BP_Liopleurodon_C1",
+  "wild_team": 9
+ },
+ "/Game/PrimalEarth/Dinos/Lystrosaurus/Lystro_Character_BP.Lystro_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Lystro.DinoCharacterStatusComponent_BP_Lystro_C",
+  "status_component_name": "DinoCharacterStatus_BP_Lystro_C1",
+  "wild_team": 1,
+  "tame_affinity": [
+   2022.5,
+   22.5
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Lystrosaurus/Lystro_Character_BP_Aberrant.Lystro_Character_BP_Aberrant_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Lystro.DinoCharacterStatusComponent_BP_Lystro_C",
+  "status_component_name": "DinoCharacterStatus_BP_Lystro_C1",
+  "wild_team": 1
+ },
+ "/Game/PrimalEarth/Dinos/Mammoth/Mammoth_Character_BP.Mammoth_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Mammoth.DinoCharacterStatusComponent_BP_Mammoth_C",
+  "status_component_name": "DinoCharacterStatus_BP_Mammoth_C1",
+  "wild_team": 1,
+  "tame_affinity": [
+   5250.0,
+   250.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Manta/Manta_Character_BP.Manta_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Manta.DinoCharacterStatusComponent_BP_Manta_C",
+  "status_component_name": "DinoCharacterStatus_BP_Manta_C1",
+  "wild_team": 9,
+  "tame_affinity": [
+   1575.0,
+   75.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Manta/Manta_Character_BP_Aberrant.Manta_Character_BP_Aberrant_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Manta.DinoCharacterStatusComponent_BP_Manta_C",
+  "status_component_name": "DinoCharacterStatus_BP_Manta_C1",
+  "wild_team": 9,
+  "tame_affinity": [
+   1575.0,
+   75.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Megalania/Megalania_Character_BP.Megalania_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Megalania.DinoCharacterStatusComponent_BP_Megalania_C",
+  "status_component_name": "DinoCharacterStatus_BP_Megalania_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   4085.0,
+   85.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Megalania/Megalania_Character_BP_Aberrant.Megalania_Character_BP_Aberrant_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Megalania.DinoCharacterStatusComponent_BP_Megalania_C",
+  "status_component_name": "DinoCharacterStatus_BP_Megalania_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   4085.0,
+   85.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Megalodon/MEgaMegalodon_Character_BP.MegaMegalodon_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_AlphaMEga.DinoCharacterStatusComponent_BP_AlphaMega_C",
+  "status_component_name": "DinoCharacterStatus_BP_AlphaMega_C1",
+  "wild_team": 9,
+  "tame_affinity": [
+   2100.0,
+   100.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Megalodon/Megalodon_Character_BP.Megalodon_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Mega.DinoCharacterStatusComponent_BP_Mega_C",
+  "status_component_name": "DinoCharacterStatus_BP_Mega_C1",
+  "wild_team": 9,
+  "tame_affinity": [
+   2100.0,
+   100.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Megalosaurus/Megalosaurus_Character_BP.Megalosaurus_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/Dinos/Megalosaurus/DinoCharacterStatusComponent_BP_Megalosaurus.DinoCharacterStatusComponent_BP_Megalosaurus_C",
+  "status_component_name": "DinoCharacterStatus_BP_Megalosaurus_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   3600.0,
+   150.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Megalosaurus/Megalosaurus_Character_BP_Aberrant.Megalosaurus_Character_BP_Aberrant_C": {
+  "status_component": "/Game/PrimalEarth/Dinos/Megalosaurus/DinoCharacterStatusComponent_BP_Megalosaurus.DinoCharacterStatusComponent_BP_Megalosaurus_C",
+  "status_component_name": "DinoCharacterStatus_BP_Megalosaurus_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   3600.0,
+   150.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Megalosaurus/Megalosaurus_Character_BP_TekCave.Megalosaurus_Character_BP_TekCave_C": {
+  "status_component": "/Game/PrimalEarth/Dinos/Megalosaurus/DinoCharacterStatusComponent_BP_Megalosaurus.DinoCharacterStatusComponent_BP_Megalosaurus_C",
+  "status_component_name": "DinoCharacterStatus_BP_Megalosaurus_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   3600.0,
+   150.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Megatherium/Megatherium_Character_BP.Megatherium_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Megatherium.DinoCharacterStatusComponent_BP_Megatherium_C",
+  "status_component_name": "DinoCharacterStatus_BP_Megatherium_C1",
+  "wild_team": 7,
+  "tame_affinity": [
+   5130.0,
+   130.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Microraptor/Microraptor_Character_BP.Microraptor_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Microraptor.DinoCharacterStatusComponent_BP_Microraptor_C",
+  "status_component_name": "DinoCharacterStatus_BP_Microraptor_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   472.5,
+   22.5
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Monkey/Monkey_Character_BP.Monkey_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Monkey.DinoCharacterStatusComponent_BP_Monkey_C",
+  "status_component_name": "DinoCharacterStatus_BP_Monkey_C1",
+  "wild_team": 11,
+  "tame_affinity": [
+   2265.0,
+   65.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Mosasaurus/Mosa_Character_BP.Mosa_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/Dinos/Mosasaurus/DinoCharacterStatusComponent_BP_Mosasaur.DinoCharacterStatusComponent_BP_Mosasaur_C",
+  "status_component_name": "DinoCharacterStatus_BP_Mosasaur_C1",
+  "wild_team": 9,
+  "tame_affinity": [
+   11600.0,
+   600.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Mosasaurus/Mosa_Character_BP_Cave.Mosa_Character_BP_Cave_C": {
+  "status_component": "/Game/PrimalEarth/Dinos/Mosasaurus/DinoCharacterStatusComponent_BP_Mosasaur.DinoCharacterStatusComponent_BP_Mosasaur_C",
+  "status_component_name": "DinoCharacterStatus_BP_Mosasaur_C1",
+  "wild_team": 9,
+  "tame_affinity": [
+   11600.0,
+   600.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Mosasaurus/Mosa_Character_BP_Mega.Mosa_Character_BP_Mega_C": {
+  "status_component": "/Game/PrimalEarth/Dinos/Mosasaurus/DinoCharacterStatusComponent_BP_Mosasaur_Mega.DinoCharacterStatusComponent_BP_Mosasaur_Mega_C",
+  "status_component_name": "DinoCharacterStatus_BP_Mosasaur_Mega_C1",
+  "wild_team": 9,
+  "tame_affinity": [
+   11600.0,
+   600.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Moschops/Moschops_Character_BP.Moschops_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Moschops.DinoCharacterStatusComponent_BP_Moschops_C",
+  "status_component_name": "DinoCharacterStatus_BP_Moschops_C1",
+  "wild_team": 1,
+  "tame_affinity": [
+   6150.0,
+   150.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Moschops/Moschops_Character_BP_Aberrant.Moschops_Character_BP_Aberrant_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Moschops.DinoCharacterStatusComponent_BP_Moschops_C",
+  "status_component_name": "DinoCharacterStatus_BP_Moschops_C1",
+  "wild_team": 1,
+  "tame_affinity": [
+   6150.0,
+   150.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Otter/Otter_Character_BP.Otter_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Otter.DinoCharacterStatusComponent_BP_Otter_C",
+  "status_component_name": "DinoCharacterStatus_BP_Otter_C1",
+  "wild_team": 4,
+  "tame_affinity": [
+   1225.0,
+   25.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Otter/Otter_Character_BP_Aberrant.Otter_Character_BP_Aberrant_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Otter.DinoCharacterStatusComponent_BP_Otter_C",
+  "status_component_name": "DinoCharacterStatus_BP_Otter_C1",
+  "wild_team": 4,
+  "tame_affinity": [
+   1225.0,
+   25.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Oviraptor/Oviraptor_Character_BP.Oviraptor_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Oviraptor.DinoCharacterStatusComponent_BP_Oviraptor_C",
+  "status_component_name": "DinoCharacterStatus_BP_Oviraptor_C1",
+  "wild_team": 4,
+  "tame_affinity": [
+   1002.0,
+   42.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Oviraptor/Oviraptor_Character_BP_Aberrant.Oviraptor_Character_BP_Aberrant_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Oviraptor.DinoCharacterStatusComponent_BP_Oviraptor_C",
+  "status_component_name": "DinoCharacterStatus_BP_Oviraptor_C1",
+  "wild_team": 4
+ },
+ "/Game/PrimalEarth/Dinos/Pachy/Pachy_Character_BP.Pachy_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Pachy.DinoCharacterStatusComponent_BP_Pachy_C",
+  "status_component_name": "DinoCharacterStatus_BP_Pachy_C1",
+  "wild_team": 1,
+  "tame_affinity": [
+   1260.0,
+   60.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Pachyrhinosaurus/Pachyrhino_Character_BP.Pachyrhino_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Pachyrhino.DinoCharacterStatusComponent_BP_Pachyrhino_C",
+  "status_component_name": "DinoCharacterStatus_BP_Pachyrhino_C1",
+  "wild_team": 2,
+  "tame_affinity": [
+   4675.0,
+   175.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Para/BionicPara_Character_BP.BionicPara_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Para.DinoCharacterStatusComponent_BP_Para_C",
+  "status_component_name": "DinoCharacterStatus_BP_Para_C1",
+  "wild_team": 1,
+  "tame_affinity": [
+   1575.0,
+   75.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Para/Para_Character_BP.Para_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Para.DinoCharacterStatusComponent_BP_Para_C",
+  "status_component_name": "DinoCharacterStatus_BP_Para_C1",
+  "wild_team": 1,
+  "tame_affinity": [
+   1575.0,
+   75.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Para/Para_Character_BP_Aberrant.Para_Character_BP_Aberrant_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Para.DinoCharacterStatusComponent_BP_Para_C",
+  "status_component_name": "DinoCharacterStatus_BP_Para_C1",
+  "wild_team": 1
+ },
+ "/Game/PrimalEarth/Dinos/Paraceratherium/Paracer_Character_BP.Paracer_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Paracer.DinoCharacterStatusComponent_BP_Paracer_C",
+  "status_component_name": "DinoCharacterStatus_BP_Paracer_C1",
+  "wild_team": 3,
+  "tame_affinity": [
+   6825.0,
+   325.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Paraceratherium/Paracer_Character_BP_Aberrant.Paracer_Character_BP_Aberrant_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Paracer.DinoCharacterStatusComponent_BP_Paracer_C",
+  "status_component_name": "DinoCharacterStatus_BP_Paracer_C1",
+  "wild_team": 3,
+  "tame_affinity": [
+   6825.0,
+   325.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Pegomastax/Pegomastax_Character_BP.Pegomastax_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/Dinos/Pegomastax/DinoCharacterStatusComponent_BP_Pegomastax.DinoCharacterStatusComponent_BP_Pegomastax_C",
+  "status_component_name": "DinoCharacterStatus_BP_Pegomastax_C1",
+  "wild_team": 12,
+  "tame_affinity": [
+   1935.0,
+   35.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Pelagornis/Pela_Character_BP.Pela_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Pela.DinoCharacterStatusComponent_BP_Pela_C",
+  "status_component_name": "DinoCharacterStatus_BP_Pela_C1",
+  "wild_team": 1,
+  "tame_affinity": [
+   1260.0,
+   60.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Phiomia/Phiomia_Character_BP.Phiomia_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Phiomia.DinoCharacterStatusComponent_BP_Phiomia_C",
+  "status_component_name": "DinoCharacterStatus_BP_Phiomia_C2",
+  "wild_team": 2,
+  "tame_affinity": [
+   3150.0,
+   150.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Piranha/Piranha_Character_BP.Piranha_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Piranha.DinoCharacterStatusComponent_BP_Piranha_C",
+  "status_component_name": "DinoCharacterStatus_BP_Piranha_C1",
+  "wild_team": 10
+ },
+ "/Game/PrimalEarth/Dinos/Piranha/Piranha_Character_BP_Aberrant.Piranha_Character_BP_Aberrant_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Piranha.DinoCharacterStatusComponent_BP_Piranha_C",
+  "status_component_name": "DinoCharacterStatus_BP_Piranha_C1",
+  "wild_team": 10
+ },
+ "/Game/PrimalEarth/Dinos/Plesiosaur/Plesiosaur_Character_BP.Plesiosaur_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Plesiosaur.DinoCharacterStatusComponent_BP_Plesiosaur_C",
+  "status_component_name": "DinoCharacterStatus_BP_Plesiosaur_C1",
+  "wild_team": 9,
+  "tame_affinity": [
+   5250.0,
+   250.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Procoptodon/Procoptodon_Character_BP.Procoptodon_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Proc.DinoCharacterStatusComponent_BP_Proc_C",
+  "status_component_name": "DinoCharacterStatus_BP_Proc_C1",
+  "wild_team": 2,
+  "tame_affinity": [
+   3150.0,
+   150.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Ptero/Ptero_Character_BP.Ptero_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Ptero.DinoCharacterStatusComponent_BP_Ptero_C",
+  "status_component_name": "DinoCharacterStatus_BP_Ptero_C1",
+  "wild_team": 1
+ },
+ "/Game/PrimalEarth/Dinos/Purlovia/Purlovia_Character_BP.Purlovia_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/Dinos/Purlovia/DinoCharacterStatusComponent_BP_Purlovia.DinoCharacterStatusComponent_BP_Purlovia_C",
+  "status_component_name": "DinoCharacterStatus_BP_Purlovia_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   2350.0,
+   100.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Purlovia/Purlovia_Character_BP_Aberrant.Purlovia_Character_BP_Aberrant_C": {
+  "status_component": "/Game/PrimalEarth/Dinos/Purlovia/DinoCharacterStatusComponent_BP_Purlovia.DinoCharacterStatusComponent_BP_Purlovia_C",
+  "status_component_name": "DinoCharacterStatus_BP_Purlovia_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   2350.0,
+   100.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Purlovia/Purlovia_Character_BP_Polar.Purlovia_Character_BP_Polar_C": {
+  "status_component": "/Game/PrimalEarth/Dinos/Purlovia/DinoCharacterStatusComponent_BP_Purlovia_Polar.DinoCharacterStatusComponent_BP_Purlovia_Polar_C",
+  "status_component_name": "DinoCharacterStatus_BP_Purlovia_Polar_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   2350.0,
+   100.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Quetzalcoatlus/BionicQuetz_Character_BP.BionicQuetz_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Quetz.DinoCharacterStatusComponent_BP_Quetz_C",
+  "status_component_name": "DinoCharacterStatus_BP_Quetz_C1",
+  "wild_team": 1
+ },
+ "/Game/PrimalEarth/Dinos/Quetzalcoatlus/Bone_Quetz_Character_BP.Bone_Quetz_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Quetz_Bone.DinoCharacterStatusComponent_BP_Quetz_Bone_C",
+  "status_component_name": "DinoCharacterStatus_BP_Quetz_Bone_C1"
+ },
+ "/Game/PrimalEarth/Dinos/Quetzalcoatlus/Quetz_Character_BP.Quetz_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Quetz.DinoCharacterStatusComponent_BP_Quetz_C",
+  "status_component_name": "DinoCharacterStatus_BP_Quetz_C1",
+  "wild_team": 1,
+  "tame_affinity": [
+   7150.0,
+   300.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Raptor/BionicRaptor_Character_BP.BionicRaptor_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Raptor.DinoCharacterStatusComponent_BP_Raptor_C",
+  "status_component_name": "DinoCharacterStatus_BP_Raptor_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   1260.0,
+   60.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Raptor/Bone_MegaRaptor_Character_BP.Bone_MegaRaptor_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_MegaRaptor.DinoCharacterStatusComponent_BP_MegaRaptor_C",
+  "status_component_name": "DinoCharacterStatus_BP_MegaRaptor_C1"
+ },
+ "/Game/PrimalEarth/Dinos/Raptor/MegaRaptor_Character_BP.MegaRaptor_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_MegaRaptor.DinoCharacterStatusComponent_BP_MegaRaptor_C",
+  "status_component_name": "DinoCharacterStatus_BP_MegaRaptor_C1",
+  "wild_team": 7,
+  "tame_affinity": [
+   1260.0,
+   60.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Raptor/Raptor_Character_BP.Raptor_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Raptor.DinoCharacterStatusComponent_BP_Raptor_C",
+  "status_component_name": "DinoCharacterStatus_BP_Raptor_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   1260.0,
+   60.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Raptor/Raptor_Character_BP_Aberrant.Raptor_Character_BP_Aberrant_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Raptor.DinoCharacterStatusComponent_BP_Raptor_C",
+  "status_component_name": "DinoCharacterStatus_BP_Raptor_C1",
+  "wild_team": 5
+ },
+ "/Game/PrimalEarth/Dinos/Raptor/Uberraptor/Deinonychus_Character_BP.Deinonychus_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Deinonychus.DinoCharacterStatusComponent_BP_Deinonychus_C",
+  "status_component_name": "DinoCharacterStatus_BP_Deinonychus_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   1260.0,
+   60.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Rex/BionicRex_Character_BP.BionicRex_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Rex.DinoCharacterStatusComponent_BP_Rex_C",
+  "status_component_name": "DinoCharacterStatus_BP_Rex_C1",
+  "wild_team": 7,
+  "tame_affinity": [
+   3600.0,
+   150.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Rex/MegaRex_Character_BP.MegaRex_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_MegaRex.DinoCharacterStatusComponent_BP_MegaRex_C",
+  "status_component_name": "DinoCharacterStatus_BP_MegaRex_C1",
+  "wild_team": 7,
+  "tame_affinity": [
+   3600.0,
+   150.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Rex/Rex_Character_BP.Rex_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Rex.DinoCharacterStatusComponent_BP_Rex_C",
+  "status_component_name": "DinoCharacterStatus_BP_Rex_C1",
+  "wild_team": 7,
+  "tame_affinity": [
+   3600.0,
+   150.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Rhyniognatha/Rhynio_Character_BP.Rhynio_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/Dinos/Rhyniognatha/DinoCharacterStatusComponent_BP_Rhynio.DinoCharacterStatusComponent_BP_Rhynio_C",
+  "status_component_name": "DinoCharacterStatus_BP_Rhynio_C1",
+  "wild_team": 7,
+  "tame_affinity": [
+   7150.0,
+   300.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Saber/Saber_Character_BP.Saber_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Saber.DinoCharacterStatusComponent_BP_Saber_C",
+  "status_component_name": "DinoCharacterStatus_BP_Saber_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   1260.0,
+   60.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Salmon/Salmon_Character_Aberrant.Salmon_Character_Aberrant_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Salmon.DinoCharacterStatusComponent_BP_Salmon_C",
+  "status_component_name": "DinoCharacterStatus_BP_C1",
+  "wild_team": 10
+ },
+ "/Game/PrimalEarth/Dinos/Salmon/Salmon_Character_BP.Salmon_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Salmon.DinoCharacterStatusComponent_BP_Salmon_C",
+  "status_component_name": "DinoCharacterStatus_BP_C1",
+  "wild_team": 10,
+  "tame_affinity": [
+   10005.0,
+   5.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Sarco/Sarco_Character_BP.Sarco_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Sarco.DinoCharacterStatusComponent_BP_Sarco_C",
+  "status_component_name": "DinoCharacterStatus_BP_Sarco_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   2075.0,
+   75.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Sarco/Sarco_Character_BP_Aberrant.Sarco_Character_BP_Aberrant_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Sarco.DinoCharacterStatusComponent_BP_Sarco_C",
+  "status_component_name": "DinoCharacterStatus_BP_Sarco_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   2075.0,
+   75.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Sauropod/Sauropod_Character_BP.Sauropod_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Sauropod.DinoCharacterStatusComponent_BP_Sauropod_C",
+  "status_component_name": "DinoCharacterStatus_BP_Sauropod_C1",
+  "wild_team": 3,
+  "tame_affinity": [
+   10500.0,
+   500.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Scorpion/Scorpion_Character_BP.Scorpion_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Scorpion.DinoCharacterStatusComponent_BP_Scorpion_C",
+  "status_component_name": "DinoCharacterStatus_BP_Scorpion_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   1575.0,
+   75.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Scorpion/Scorpion_Character_BP_Aberrant.Scorpion_Character_BP_Aberrant_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Scorpion.DinoCharacterStatusComponent_BP_Scorpion_C",
+  "status_component_name": "DinoCharacterStatus_BP_Scorpion_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   1575.0,
+   75.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Sheep/Sheep_Character_BP.Sheep_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Sheep.DinoCharacterStatusComponent_BP_Sheep_C",
+  "status_component_name": "DinoCharacterStatus_BP_Sheep_C1",
+  "wild_team": 1,
+  "tame_affinity": [
+   1260.0,
+   60.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Sheep/Sheep_Character_BP_Aberrant.Sheep_Character_BP_Aberrant_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Sheep.DinoCharacterStatusComponent_BP_Sheep_C",
+  "status_component_name": "DinoCharacterStatus_BP_Sheep_C1",
+  "wild_team": 1
+ },
+ "/Game/PrimalEarth/Dinos/Spider-Small/SpiderS_Character_BP.SpiderS_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Spider.DinoCharacterStatusComponent_BP_Spider_C",
+  "status_component_name": "DinoCharacterStatus_BP_Spider_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   4120.0,
+   120.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Spider-Small/SpiderS_Character_BP_Aberrant.SpiderS_Character_BP_Aberrant_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Spider.DinoCharacterStatusComponent_BP_Spider_C",
+  "status_component_name": "DinoCharacterStatus_BP_Spider_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   4120.0,
+   120.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Spider-Small/SpiderS_Character_BP_Juvenile.SpiderS_Character_BP_Juvenile_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Spider.DinoCharacterStatusComponent_BP_Spider_C",
+  "status_component_name": "DinoCharacterStatus_BP_Spider_C1",
+  "wild_team": 5
+ },
+ "/Game/PrimalEarth/Dinos/Spino/Spino_Character_BP.Spino_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Spino.DinoCharacterStatusComponent_BP_Spino_C",
+  "status_component_name": "DinoCharacterStatus_BP_Spino_C1",
+  "wild_team": 7,
+  "tame_affinity": [
+   3350.0,
+   150.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Spino/Spino_Character_BP_Aberrant.Spino_Character_BP_Aberrant_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Spino.DinoCharacterStatusComponent_BP_Spino_C",
+  "status_component_name": "DinoCharacterStatus_BP_Spino_C1",
+  "wild_team": 7,
+  "tame_affinity": [
+   3350.0,
+   150.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Stag/Stag_Character_BP.Stag_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Stag.DinoCharacterStatusComponent_BP_Stag_C",
+  "status_component_name": "DinoCharacterStatus_BP_Stag_C1",
+  "wild_team": 2,
+  "tame_affinity": [
+   1260.0,
+   60.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Stego/BionicStego_Character_BP.BionicStego_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Stego.DinoCharacterStatusComponent_BP_Stego_C",
+  "status_component_name": "DinoCharacterStatus_BP_Stego_C1",
+  "wild_team": 2,
+  "tame_affinity": [
+   6300.0,
+   300.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Stego/Stego_Character_BP.Stego_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Stego.DinoCharacterStatusComponent_BP_Stego_C",
+  "status_component_name": "DinoCharacterStatus_BP_Stego_C1",
+  "wild_team": 2,
+  "tame_affinity": [
+   6300.0,
+   300.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Stego/Stego_Character_BP_Aberrant.Stego_Character_BP_Aberrant_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Stego.DinoCharacterStatusComponent_BP_Stego_C",
+  "status_component_name": "DinoCharacterStatus_BP_Stego_C1",
+  "wild_team": 2
+ },
+ "/Game/PrimalEarth/Dinos/Tapejara/Tapejara_Character_BP.Tapejara_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Tape.DinoCharacterStatusComponent_BP_Tape_C",
+  "status_component_name": "DinoCharacterStatus_BP_Tape_C1",
+  "wild_team": 11,
+  "tame_affinity": [
+   2300.0,
+   100.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/TerrorBird/TerrorBird_Character_BP.TerrorBird_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_TerrorBird.DinoCharacterStatusComponent_BP_TerrorBird_C",
+  "status_component_name": "DinoCharacterStatus_BP_TerrorBird_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   1685.0,
+   85.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Therizinosaurus/Therizino_Character_BP.Therizino_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Therizino.DinoCharacterStatusComponent_BP_Therizino_C",
+  "status_component_name": "DinoCharacterStatus_BP_Therizino_C1",
+  "wild_team": 13,
+  "tame_affinity": [
+   6960.0,
+   160.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Thylacoleo/Thylacoleo_Character_BP.Thylacoleo_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Thylaco.DinoCharacterStatusComponent_BP_Thylaco_C",
+  "status_component_name": "DinoCharacterStatus_BP_Thylaco_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   2310.0,
+   60.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Toad/Toad_Character_BP.Toad_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Toad.DinoCharacterStatusComponent_BP_Toad_C",
+  "status_component_name": "DinoCharacterStatus_BP_Toad_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   1875.0,
+   75.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Toad/Toad_Character_BP_Aberrant.Toad_Character_BP_Aberrant_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Toad.DinoCharacterStatusComponent_BP_Toad_C",
+  "status_component_name": "DinoCharacterStatus_BP_Toad_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   1875.0,
+   75.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Trike/BionicTrike_Character_BP.BionicTrike_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Trike.DinoCharacterStatusComponent_BP_Trike_C",
+  "status_component_name": "DinoCharacterStatus_BP_Trike_C1",
+  "wild_team": 2,
+  "tame_affinity": [
+   3150.0,
+   150.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Trike/Trike_Character_BP.Trike_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Trike.DinoCharacterStatusComponent_BP_Trike_C",
+  "status_component_name": "DinoCharacterStatus_BP_Trike_C1",
+  "wild_team": 2,
+  "tame_affinity": [
+   3150.0,
+   150.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Trike/Trike_Character_BP_Aberrant.Trike_Character_BP_Aberrant_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Trike.DinoCharacterStatusComponent_BP_Trike_C",
+  "status_component_name": "DinoCharacterStatus_BP_Trike_C1",
+  "wild_team": 2,
+  "tame_affinity": [
+   3150.0,
+   150.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Trilobite/Trilobite_Character.Trilobite_Character_C": {
+  "status_component": "/Game/PrimalEarth/Dinos/Trilobite/DinoCharacterStatusComponent_BP_Trilobite.DinoCharacterStatusComponent_BP_Trilobite_C",
+  "status_component_name": "DinoCharacterStatus_BP_Trilobite_C1",
+  "wild_team": 8
+ },
+ "/Game/PrimalEarth/Dinos/Trilobite/Trilobite_Character_Aberrant.Trilobite_Character_Aberrant_C": {
+  "status_component": "/Game/PrimalEarth/Dinos/Trilobite/DinoCharacterStatusComponent_BP_Trilobite.DinoCharacterStatusComponent_BP_Trilobite_C",
+  "status_component_name": "DinoCharacterStatus_BP_Trilobite_C1",
+  "wild_team": 8
+ },
+ "/Game/PrimalEarth/Dinos/Troodon/Troodon_Character_BP.Troodon_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/Dinos/Troodon/DinoCharacterStatusComponent_BP_Troodon.DinoCharacterStatusComponent_BP_Troodon_C",
+  "status_component_name": "DinoCharacterStatus_BP_Troodon_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   525.0,
+   45.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Turtle/Turtle_Character_BP.Turtle_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Turtle.DinoCharacterStatusComponent_BP_Turtle_C",
+  "status_component_name": "DinoCharacterStatus_BP_Turtle_C1",
+  "wild_team": 2,
+  "tame_affinity": [
+   3150.0,
+   150.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Turtle/Turtle_Character_BP_Aberrant.Turtle_Character_BP_Aberrant_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Turtle.DinoCharacterStatusComponent_BP_Turtle_C",
+  "status_component_name": "DinoCharacterStatus_BP_Turtle_C1",
+  "wild_team": 2
+ },
+ "/Game/PrimalEarth/Dinos/Tusoteuthis/Mega_Tusoteuthis_Character_BP.Mega_Tusoteuthis_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/Mega_DinoCharacterStatusComponent_BP_Tuso.Mega_DinoCharacterStatusComponent_BP_Tuso_C",
+  "status_component_name": "Mega_DinoCharacterStatus_BP_Tuso_C1",
+  "wild_team": 9,
+  "tame_affinity": [
+   12625.0,
+   125.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Tusoteuthis/Tusoteuthis_Character_BP.Tusoteuthis_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Tuso.DinoCharacterStatusComponent_BP_Tuso_C",
+  "status_component_name": "DinoCharacterStatus_BP_Tuso_C1",
+  "wild_team": 9,
+  "tame_affinity": [
+   12625.0,
+   125.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/WoollyRhino/Rhino_Character_BP.Rhino_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Rhino.DinoCharacterStatusComponent_BP_Rhino_C",
+  "status_component_name": "DinoCharacterStatus_BP_Rhino_C1",
+  "wild_team": 2,
+  "tame_affinity": [
+   3575.0,
+   125.0
+  ]
+ },
+ "/Game/PrimalEarth/Dinos/Yutyrannus/Yutyrannus_Character_BP.Yutyrannus_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Yutyrannus.DinoCharacterStatusComponent_BP_Yutyrannus_C",
+  "status_component_name": "DinoCharacterStatus_BP_Yutyrannus_C1",
+  "wild_team": 7
+ },
+ "/Game/PrimalEarth/Dinos/titanosaur/Titanosaur_Character_BP.Titanosaur_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Titanosaur.DinoCharacterStatusComponent_BP_Titanosaur_C",
+  "status_component_name": "DinoCharacterStatus_BP_Titanosaur_C2",
+  "wild_team": 3
+ },
+ "/Game/PrimalEarth/Items/Raft/MotorRaft_BP.MotorRaft_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Motorboat.DinoCharacterStatusComponent_BP_Motorboat_C",
+  "status_component_name": "DinoCharacterStatus_BP_Motorboat_C1"
+ },
+ "/Game/PrimalEarth/Items/Raft/Raft_BP.Raft_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Raft.DinoCharacterStatusComponent_BP_Raft_C",
+  "status_component_name": "DinoCharacterStatus_BP_C1"
+ },
+ "/Game/ScorchedEarth/Dinos/Camelsaurus/camelsaurus_Character_BP.camelsaurus_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Camel.DinoCharacterStatusComponent_BP_Camel_C",
+  "status_component_name": "DinoCharacterStatus_BP_Camel_C1",
+  "wild_team": 2,
+  "tame_affinity": [
+   3150.0,
+   150.0
+  ]
+ },
+ "/Game/ScorchedEarth/Dinos/DeathWorm/DeathWorm_Character_BP.Deathworm_Character_BP_C": {
+  "status_component": "/Game/ScorchedEarth/Dinos/Deathworm/DinoCharacterStatusComponent_BP_Deathworm.DinoCharacterStatusComponent_BP_Deathworm_C",
+  "status_component_name": "DinoCharacterStatus_BP_Deathworm_C1",
+  "wild_team": 7
+ },
+ "/Game/ScorchedEarth/Dinos/Deathworm/MegaDeathworm_Character_BP.MegaDeathworm_Character_BP_C": {
+  "status_component": "/Game/ScorchedEarth/Dinos/Deathworm/DinoCharacterStatusComponent_BP_Deathworm_Alpha.DinoCharacterStatusComponent_BP_Deathworm_Alpha_C",
+  "status_component_name": "DinoCharacterStatus_BP_Deathworm_Alpha_C1",
+  "wild_team": 7
+ },
+ "/Game/ScorchedEarth/Dinos/Jerboa/Jerboa_Character_BP.Jerboa_Character_BP_C": {
+  "status_component": "/Game/ScorchedEarth/Dinos/Jerboa/DinoCharacterStatusComponent_BP_Jerboa.DinoCharacterStatusComponent_BP_Jerboa_C",
+  "status_component_name": "DinoCharacterStatus_BP_Jerboa_C1",
+  "wild_team": 1,
+  "tame_affinity": [
+   1372.5,
+   22.5
+  ]
+ },
+ "/Game/ScorchedEarth/Dinos/Jugbug/Jugbug_Oil_Character_BP.Jugbug_Oil_Character_BP_C": {
+  "status_component": "/Game/ScorchedEarth/Dinos/JugBug/DinoCharacterStatusComponent_BP_JugBug.DinoCharacterStatusComponent_BP_JugBug_C",
+  "status_component_name": "DinoCharacterStatus_BP_JugBug_C1",
+  "wild_team": 1
+ },
+ "/Game/ScorchedEarth/Dinos/Jugbug/Jugbug_Water_Character_BP.Jugbug_Water_Character_BP_C": {
+  "status_component": "/Game/ScorchedEarth/Dinos/JugBug/DinoCharacterStatusComponent_BP_JugBug.DinoCharacterStatusComponent_BP_JugBug_C",
+  "status_component_name": "DinoCharacterStatus_BP_JugBug_C1",
+  "wild_team": 1
+ },
+ "/Game/ScorchedEarth/Dinos/Mantis/Mantis_Character_BP.Mantis_Character_BP_C": {
+  "status_component": "/Game/ScorchedEarth/Dinos/Mantis/DinoCharacterStatusComponent_BP_Mantis.DinoCharacterStatusComponent_BP_Mantis_C",
+  "status_component_name": "DinoCharacterStatus_BP_Mantis_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   1875.0,
+   75.0
+  ]
+ },
+ "/Game/ScorchedEarth/Dinos/Moth/Moth_Character_BP.Moth_Character_BP_C": {
+  "status_component": "/Game/ScorchedEarth/Dinos/Moth/DinoCharacterStatusComponent_BP_Moth.DinoCharacterStatusComponent_BP_Moth_C",
+  "status_component_name": "DinoCharacterStatus_BP_Moth_C1",
+  "wild_team": 1,
+  "tame_affinity": [
+   1900.0,
+   100.0
+  ]
+ },
+ "/Game/ScorchedEarth/Dinos/Phoenix/Phoenix_Character_BP.Phoenix_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Phoenix.DinoCharacterStatusComponent_BP_Phoenix_C",
+  "status_component_name": "DinoCharacterStatus_BP_Phoenix_C1",
+  "wild_team": 1,
+  "tame_affinity": [
+   6800.0,
+   200.0
+  ]
+ },
+ "/Game/ScorchedEarth/Dinos/RockGolem/RockGolem_Character_BP.RockGolem_Character_BP_C": {
+  "status_component": "/Game/ScorchedEarth/Dinos/RockGolem/DinoCharacterStatusComponent_BP_RockGolem.DinoCharacterStatusComponent_BP_RockGolem_C",
+  "status_component_name": "DinoCharacterStatus_BP_RockGolem_C1",
+  "wild_team": 7,
+  "tame_affinity": [
+   6825.0,
+   325.0
+  ]
+ },
+ "/Game/ScorchedEarth/Dinos/RockGolem/RubbleGolem_Character_BP.RubbleGolem_Character_BP_C": {
+  "status_component": "/Game/ScorchedEarth/Dinos/RockGolem/DinoCharacterStatusComponent_BP_RubbleGolem.DinoCharacterStatusComponent_BP_RubbleGolem_C",
+  "status_component_name": "DinoCharacterStatus_BP_RubbleGolem_C1",
+  "wild_team": 7,
+  "tame_affinity": [
+   6825.0,
+   325.0
+  ]
+ },
+ "/Game/ScorchedEarth/Dinos/SpineyLizard/SpineyLizard_Character_BP.SpineyLizard_Character_BP_C": {
+  "status_component": "/Game/ScorchedEarth/Dinos/SpineyLizard/DinoCharacterStatusComponent_BP_SpineyLizard.DinoCharacterStatusComponent_BP_SpineyLizard_C",
+  "status_component_name": "DinoCharacterStatus_BP_SpineyLizard_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   3150.0,
+   150.0
+  ]
+ },
+ "/Game/ScorchedEarth/Dinos/Vulture/Vulture_Character_BP.Vulture_Character_BP_C": {
+  "status_component": "/Game/ScorchedEarth/Dinos/Vulture/DinoCharacterStatusComponent_BP_Vulture.DinoCharacterStatusComponent_BP_Vulture_C",
+  "status_component_name": "DinoCharacterStatus_BP_Vulture_C1",
+  "wild_team": 6,
+  "tame_affinity": [
+   700.0,
+   45.0
+  ]
+ },
+ "/Game/ScorchedEarth/Dinos/Wyvern/MegaWyvern_Character_BP_Fire.MegaWyvern_Character_BP_Fire_C": {
+  "status_component": "/Game/ScorchedEarth/Dinos/Wyvern/DinoCharacterStatusComponent_BP_MegaWyvern.DinoCharacterStatusComponent_BP_MegaWyvern_C",
+  "status_component_name": "DinoCharacterStatus_BP_MegaWyvern_C1",
+  "wild_team": 7,
+  "tame_affinity": [
+   8650.0,
+   150.0
+  ]
+ },
+ "/Game/ScorchedEarth/Dinos/Wyvern/Wyvern_Character_BP_Fire.Wyvern_Character_BP_Fire_C": {
+  "status_component": "/Game/ScorchedEarth/Dinos/Wyvern/DinoCharacterStatusComponent_BP_Wyvern.DinoCharacterStatusComponent_BP_Wyvern_C",
+  "status_component_name": "DinoCharacterStatus_BP_Wyvern_C1",
+  "wild_team": 7,
+  "tame_affinity": [
+   8650.0,
+   150.0
+  ]
+ },
+ "/Game/ScorchedEarth/Dinos/Wyvern/Wyvern_Character_BP_Lightning.Wyvern_Character_BP_Lightning_C": {
+  "status_component": "/Game/ScorchedEarth/Dinos/Wyvern/DinoCharacterStatusComponent_BP_Wyvern.DinoCharacterStatusComponent_BP_Wyvern_C",
+  "status_component_name": "DinoCharacterStatus_BP_Wyvern_C1",
+  "wild_team": 7,
+  "tame_affinity": [
+   8650.0,
+   150.0
+  ]
+ },
+ "/Game/ScorchedEarth/Dinos/Wyvern/Wyvern_Character_BP_Poison.Wyvern_Character_BP_Poison_C": {
+  "status_component": "/Game/ScorchedEarth/Dinos/Wyvern/DinoCharacterStatusComponent_BP_Wyvern.DinoCharacterStatusComponent_BP_Wyvern_C",
+  "status_component_name": "DinoCharacterStatus_BP_Wyvern_C1",
+  "wild_team": 7,
+  "tame_affinity": [
+   8650.0,
+   150.0
+  ]
+ },
+ "/Game/ScorchedEarth/Dinos/Wyvern/Wyvern_Character_BP_ZombieFire.Wyvern_Character_BP_ZombieFire_C": {
+  "status_component": "/Game/ScorchedEarth/Dinos/Wyvern/DinoCharacterStatusComponent_BP_Wyvern.DinoCharacterStatusComponent_BP_Wyvern_C",
+  "status_component_name": "DinoCharacterStatus_BP_Wyvern_C1"
+ },
+ "/Game/ScorchedEarth/Dinos/Wyvern/Wyvern_Character_BP_ZombieLightning.Wyvern_Character_BP_ZombieLightning_C": {
+  "status_component": "/Game/ScorchedEarth/Dinos/Wyvern/DinoCharacterStatusComponent_BP_Wyvern.DinoCharacterStatusComponent_BP_Wyvern_C",
+  "status_component_name": "DinoCharacterStatus_BP_Wyvern_C1"
+ },
+ "/Game/ScorchedEarth/Dinos/Wyvern/Wyvern_Character_BP_ZombiePoison.Wyvern_Character_BP_ZombiePoison_C": {
+  "status_component": "/Game/ScorchedEarth/Dinos/Wyvern/DinoCharacterStatusComponent_BP_Wyvern.DinoCharacterStatusComponent_BP_Wyvern_C",
+  "status_component_name": "DinoCharacterStatus_BP_Wyvern_C1"
+ },
+ "/Game/Water/Vessels/Brig/BrigShipBP.BrigShipBP_C": {
+  "status_component": "/Game/Water/Vessels/Brig/DinoCharacterStatusComponent_BP_BrigShip.DinoCharacterStatusComponent_BP_BrigShip_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_BrigShip",
+  "wild_team": 1565012133
+ },
+ "/Game/Water/Vessels/Brig/BrigShipPlayerFollowingBP_Miniboss.BrigShipPlayerFollowingBP_Miniboss_C": {
+  "status_component": "/Game/Water/Vessels/Brig/DinoCharacterStatusComponent_BP_BrigShipPlayerFollowing_Miniboss.DinoCharacterStatusComponent_BP_BrigShipPlayerFollowing_Miniboss_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_BrigShipPlayerFollowing_Miniboss"
+ },
+ "/Game/Water/Vessels/Sloop/SloopShipBP.SloopShipBP_C": {
+  "status_component": "/Game/Water/Vessels/Sloop/DinoCharacterStatusComponent_BP_SloopShip.DinoCharacterStatusComponent_BP_SloopShip_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_SloopShip",
+  "wild_team": 1893738413
+ },
+ "/Gigantoraptor/Gigantoraptor/Gigantoraptor_Character_BP.Gigantoraptor_Character_BP_C": {
+  "status_component": "/Gigantoraptor/Gigantoraptor/DinoCharacterStatusComponent_BP_Gigantoraptor.DinoCharacterStatusComponent_BP_Gigantoraptor_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_Gigantoraptor"
+ },
+ "/LoveEvolved/Dinos/Coelacanth/Coel_Character_BP_VDay.Coel_Character_BP_VDay_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Coel.DinoCharacterStatusComponent_BP_Coel_C",
+  "status_component_name": "DinoCharacterStatus_BP_Coel_C1",
+  "wild_team": 8
+ },
+ "/LoveEvolved/Dinos/Coelacanth/Coel_Character_BP_VDay_Ocean.Coel_Character_BP_VDay_Ocean_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Coel.DinoCharacterStatusComponent_BP_Coel_C",
+  "status_component_name": "DinoCharacterStatus_BP_Coel_C1",
+  "wild_team": 8
+ },
+ "/LoveEvolved/Dinos/LoveBird/LanternBird_Character_BP_LoveBird.LanternBird_Character_BP_LoveBird_C": {
+  "status_component": "/LoveEvolved/Dinos/LoveBird/DinoCharacterStatusComponent_BP_LanternBird_LoveBird.DinoCharacterStatusComponent_BP_LanternBird_LoveBird_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_LanternBird_LoveBird",
+  "wild_team": 1
+ },
+ "/LoveEvolved/Dinos/LoveBug/Rhynio_Character_BP_LoveBug.Rhynio_Character_BP_LoveBug_C": {
+  "status_component": "/LoveEvolved/Dinos/LoveBug/DinoCharacterStatusComponent_BP_Rhynio_LoveBug.DinoCharacterStatusComponent_BP_Rhynio_LoveBug_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_Rhynio_LoveBug",
+  "wild_team": 7
+ },
+ "/SDinoVariants/S-Acro/S-Acrocanthosaurus_Character_BP.S-Acrocanthosaurus_Character_BP_C": {
+  "status_component": "/Game/ASA/Dinos/Acrocanthosaurus/DinoCharacterStatusComponent_BP_Acrocanthosaurus.DinoCharacterStatusComponent_BP_Acrocanthosaurus_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_Acrocanthosaurus",
+  "wild_team": 7,
+  "tame_affinity": [
+   3900.0,
+   150.0
+  ]
+ },
+ "/SDinoVariants/S-Allosaurus/S-Allo_Character_BP.S-Allo_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Allo.DinoCharacterStatusComponent_BP_Allo_C",
+  "status_component_name": "DinoCharacterStatus_BP_Allo_C2",
+  "wild_team": 7,
+  "tame_affinity": [
+   2500.0,
+   100.0
+  ]
+ },
+ "/SDinoVariants/S-Andrewsarchus/S-Andrewsarchus_Character_BP.S-Andrewsarchus_Character_BP_C": {
+  "status_component": "/Game/Fjordur/Dinos/Andrewsarchus/DinoCharacterStatusComponent_BP_Andrewsarchus.DinoCharacterStatusComponent_BP_Andrewsarchus_C",
+  "status_component_name": "DinoCharacterStatus_BP_Andrewsarchus_C1",
+  "wild_team": 11,
+  "tame_affinity": [
+   5250.0,
+   250.0
+  ]
+ },
+ "/SDinoVariants/S-Ankylosaurus/S-Ankylo_Character_BP.S-Ankylo_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Ankylo.DinoCharacterStatusComponent_BP_Ankylo_C",
+  "status_component_name": "DinoCharacterStatus_BP_Anklyo_C1",
+  "wild_team": 1,
+  "tame_affinity": [
+   3150.0,
+   150.0
+  ]
+ },
+ "/SDinoVariants/S-Araneo/S-SpiderS_Character_BP.S-SpiderS_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Spider.DinoCharacterStatusComponent_BP_Spider_C",
+  "status_component_name": "DinoCharacterStatus_BP_Spider_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   4120.0,
+   120.0
+  ]
+ },
+ "/SDinoVariants/S-Argentavis/S-Argent_Character_BP.S-Argent_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Argent.DinoCharacterStatusComponent_BP_Argent_C",
+  "status_component_name": "DinoCharacterStatus_BP_Argent_C1",
+  "wild_team": 6,
+  "tame_affinity": [
+   2100.0,
+   100.0
+  ]
+ },
+ "/SDinoVariants/S-Basilosaurus/S-Basilosaurus_Character_BP.S-Basilosaurus_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/Dinos/Basilosaurus/DinoCharacterStatusComponent_BP_Basil.DinoCharacterStatusComponent_BP_Basil_C",
+  "status_component_name": "DinoCharacterStatus_BP_Basil_C1"
+ },
+ "/SDinoVariants/S-BeeQueen/S-Bee_Queen_Character_BP.S-Bee_Queen_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_QueenBee.DinoCharacterStatusComponent_BP_QueenBee_C",
+  "status_component_name": "DinoCharacterStatus_BP_QueenBee_C1"
+ },
+ "/SDinoVariants/S-Carcha/S-Carcha_Character_BP.S-Carcha_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Carcha.DinoCharacterStatusComponent_BP_Carcha_C",
+  "status_component_name": "DinoCharacterStatus_BP_Carcha_C2"
+ },
+ "/SDinoVariants/S-Casteroides/S-Beaver_Character_BP.S-Beaver_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Beaver.DinoCharacterStatusComponent_BP_Beaver_C",
+  "status_component_name": "DinoCharacterStatus_BP_Beaver_C1",
+  "wild_team": 2,
+  "tame_affinity": [
+   2100.0,
+   100.0
+  ]
+ },
+ "/SDinoVariants/S-Cat/S-Cat_Character_BP.S-Cat_Character_BP_C": {
+  "status_component": "/Game/ASA/Dinos/Cat/DinoCharacterStatusComponent_BP_Cat.DinoCharacterStatusComponent_BP_Cat_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_Cat",
+  "wild_team": 11,
+  "tame_affinity": [
+   1665.0,
+   65.0
+  ]
+ },
+ "/SDinoVariants/S-Cerato/S-Ceratosaurus_Character_BP_ASA.S-Ceratosaurus_Character_BP_ASA_C": {
+  "status_component": "/Game/ASA/Dinos/Ceratosaurus/Dinos/DinoCharacterStatusComponent_BP_Ceratosaurus_ASA.DinoCharacterStatusComponent_BP_Ceratosaurus_ASA_C",
+  "status_component_name": "DinoCharacterStatus_BP_CeratosaurusAA_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   4425.0,
+   175.0
+  ]
+ },
+ "/SDinoVariants/S-Cherufe/S-Cherufe_Character_BP.S-Cherufe_Character_BP_C": {
+  "status_component": "/Game/Genesis/CoreBlueprints/DinoCharacterStatusComponent_BP_Cherufe.DinoCharacterStatusComponent_BP_Cherufe_C",
+  "status_component_name": "DinoCharacterStatus_BP_Cherufe_C1",
+  "wild_team": 7,
+  "tame_affinity": [
+   8650.0,
+   150.0
+  ]
+ },
+ "/SDinoVariants/S-Daeodon/S-Daeodon_Character_BP.S-Daeodon_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Rex.DinoCharacterStatusComponent_BP_Rex_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_Rex",
+  "wild_team": 5,
+  "tame_affinity": [
+   4745.0,
+   245.0
+  ]
+ },
+ "/SDinoVariants/S-Deinonychus/S-Deinonychus_Character_BP.S-Deinonychus_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Deinonychus.DinoCharacterStatusComponent_BP_Deinonychus_C",
+  "status_component_name": "DinoCharacterStatus_BP_Deinonychus_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   3100.0,
+   100.0
+  ]
+ },
+ "/SDinoVariants/S-Deinosuchus/S-DeinosuchusASA_Character_BP.S-DeinosuchusASA_Character_BP_C": {
+  "status_component": "/Game/ASA/Dinos/Deinosuchus/DinoCharacterStatus_BP_Deino_ASA.DinoCharacterStatus_BP_Deino_ASA_C",
+  "status_component_name": "DinoCharacterStatus_BP_Deino_ASA",
+  "wild_team": 7,
+  "tame_affinity": [
+   5160.0,
+   160.0
+  ]
+ },
+ "/SDinoVariants/S-Desmodus/S-Desmodus_Character_BP.S-Desmodus_Character_BP_C": {
+  "status_component": "/Game/Fjordur/Dinos/Desmodus/DinoCharacterStatusComponent_BP_Desmodus.DinoCharacterStatusComponent_BP_Desmodus_C",
+  "status_component_name": "DinoCharacterStatus_BP_Desmodus_C1"
+ },
+ "/SDinoVariants/S-Direbear/S-Direbear_Character_BP.S-Direbear_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Direbear.DinoCharacterStatusComponent_BP_Direbear_C",
+  "status_component_name": "DinoCharacterStatus_BP_Direbear_C1",
+  "wild_team": 11,
+  "tame_affinity": [
+   4125.0,
+   125.0
+  ]
+ },
+ "/SDinoVariants/S-Direwolf/S-Direwolf_Character_BP.S-Direwolf_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Direwolf.DinoCharacterStatusComponent_BP_Direwolf_C",
+  "status_component_name": "DinoCharacterStatus_BP_Direwolf_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   1260.0,
+   60.0
+  ]
+ },
+ "/SDinoVariants/S-Doedicurus/S-Doed_Character_BP.S-Doed_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Doed.DinoCharacterStatusComponent_BP_Doed_C",
+  "status_component_name": "DinoCharacterStatus_BP_Doed_C1",
+  "wild_team": 1,
+  "tame_affinity": [
+   4150.0,
+   150.0
+  ]
+ },
+ "/SDinoVariants/S-Dunkleosteus/S-Dunkle_Character_BP.S-Dunkle_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Dunkle.DinoCharacterStatusComponent_BP_Dunkle_C",
+  "status_component_name": "DinoCharacterStatus_BP_Dunkle_C1",
+  "wild_team": 9,
+  "tame_affinity": [
+   1360.0,
+   60.0
+  ]
+ },
+ "/SDinoVariants/S-Fasolasuchus/S-Fasola_Character_BP.S-Fasola_Character_BP_C": {
+  "status_component": "/Game/ASA/Dinos/Fasolasuchus/DinoCharacterStatusComponent_BP_Fasola.DinoCharacterStatusComponent_BP_Fasola_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_Fasola"
+ },
+ "/SDinoVariants/S-Fenrir/S-Fenrir_Character_BP.S-Fenrir_Character_BP_C": {
+  "status_component": "/SDinoVariants/S-Fenrir/DinoCharacterStatusComponent_BP_S-Fenrir.DinoCharacterStatusComponent_BP_S-Fenrir_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_S-Fenrir",
+  "wild_team": 5,
+  "tame_affinity": [
+   1260.0,
+   60.0
+  ]
+ },
+ "/SDinoVariants/S-Griffin/S-Griffin_Character_BP.S-Griffin_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Griffin.DinoCharacterStatusComponent_BP_Griffin_C",
+  "status_component_name": "DinoCharacterStatus_BP_Griffin_C1"
+ },
+ "/SDinoVariants/S-Helicoprion/S-Helicoprion_Character_BP.S-Helicoprion_Character_BP_C": {
+  "status_component": "/Game/ASA/Dinos/Helicoprion/DinoCharacterStatusComponent_BP_Helicoprion.DinoCharacterStatusComponent_BP_Helicoprion_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_GHelicoprion"
+ },
+ "/SDinoVariants/S-IceWyvern/S-Wyvern_Character_BP_Ice.S-Wyvern_Character_BP_Ice_C": {
+  "status_component": "/Game/ScorchedEarth/Dinos/Wyvern/DinoCharacterStatusComponent_BP_Wyvern.DinoCharacterStatusComponent_BP_Wyvern_C",
+  "status_component_name": "DinoCharacterStatus_BP_Wyvern_C1",
+  "wild_team": 7,
+  "tame_affinity": [
+   8650.0,
+   150.0
+  ]
+ },
+ "/SDinoVariants/S-Maeguana/S-Maelizard_Character_BP.S-Maelizard_Character_BP_C": {
+  "status_component": "/Game/Genesis2/Dinos/MilkGlider/DinoCharacterStatusComponent_BP_MilkGlider.DinoCharacterStatusComponent_BP_MilkGlider_C",
+  "status_component_name": "DinoCharacterStatus_BP_MilkGlider_C1"
+ },
+ "/SDinoVariants/S-Maewing/S-MilkGlider_Character_BP.S-MilkGlider_Character_BP_C": {
+  "status_component": "/Game/Genesis2/Dinos/MilkGlider/DinoCharacterStatusComponent_BP_MilkGlider.DinoCharacterStatusComponent_BP_MilkGlider_C",
+  "status_component_name": "DinoCharacterStatus_BP_MilkGlider_C1",
+  "wild_team": 2,
+  "tame_affinity": [
+   3150.0,
+   150.0
+  ]
+ },
+ "/SDinoVariants/S-Managarmr/S-IceJumper_Character_BP.S-IceJumper_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_IceJumper.DinoCharacterStatusComponent_BP_IceJumper_C",
+  "status_component_name": "DinoCharacterStatus_BP_IceJumper_C1"
+ },
+ "/SDinoVariants/S-Mantis/S-Mantis_Character_BP.S-Mantis_Character_BP_C": {
+  "status_component": "/Game/ScorchedEarth/Dinos/Mantis/DinoCharacterStatusComponent_BP_Mantis.DinoCharacterStatusComponent_BP_Mantis_C",
+  "status_component_name": "DinoCharacterStatus_BP_Mantis_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   1875.0,
+   75.0
+  ]
+ },
+ "/SDinoVariants/S-Megalodon/S-Megalodon_Character_BP.S-Megalodon_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Mega.DinoCharacterStatusComponent_BP_Mega_C",
+  "status_component_name": "DinoCharacterStatus_BP_Mega_C1",
+  "wild_team": 9,
+  "tame_affinity": [
+   2100.0,
+   100.0
+  ]
+ },
+ "/SDinoVariants/S-Megalosaurus/S-Megalosaurus_Character_BP.S-Megalosaurus_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/Dinos/Megalosaurus/DinoCharacterStatusComponent_BP_Megalosaurus.DinoCharacterStatusComponent_BP_Megalosaurus_C",
+  "status_component_name": "DinoCharacterStatus_BP_Megalosaurus_C1",
+  "wild_team": 5
+ },
+ "/SDinoVariants/S-Megaraptor/S-Megaraptor_Character_BP.S-Megaraptor_Character_BP_C": {
+  "status_component": "/Game/ASA/Dinos/Megaraptor/DinoCharacterStatusComponent_BP_ValMegaraptor.DinoCharacterStatusComponent_BP_ValMegaraptor_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_ValMegaraptor",
+  "wild_team": 5,
+  "tame_affinity": [
+   2625.0,
+   125.0
+  ]
+ },
+ "/SDinoVariants/S-Mosa/S-Mosa_Character_BP.S-Mosa_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/Dinos/Mosasaurus/DinoCharacterStatusComponent_BP_Mosasaur.DinoCharacterStatusComponent_BP_Mosasaur_C",
+  "status_component_name": "DinoCharacterStatus_BP_Mosasaur_C1",
+  "wild_team": 9
+ },
+ "/SDinoVariants/S-Ossidon/S-SnowMonster_Character_BP.S-SnowMonster_Character_BP_C": {
+  "status_component": "/Game/LostColony/Dinos/SnowMonster/DinoCharacterStatusComponent_BP_SnowMonster.DinoCharacterStatusComponent_BP_SnowMonster_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_SnowMonster"
+ },
+ "/SDinoVariants/S-Otter/S-Otter_Character_BP.S-Otter_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Otter.DinoCharacterStatusComponent_BP_Otter_C",
+  "status_component_name": "DinoCharacterStatus_BP_Otter_C1",
+  "wild_team": 4,
+  "tame_affinity": [
+   1225.0,
+   25.0
+  ]
+ },
+ "/SDinoVariants/S-Plesiosaur/S-Plesiosaur_Character_BP.S-Plesiosaur_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Plesiosaur.DinoCharacterStatusComponent_BP_Plesiosaur_C",
+  "status_component_name": "DinoCharacterStatus_BP_Plesiosaur_C1",
+  "wild_team": 9,
+  "tame_affinity": [
+   5250.0,
+   250.0
+  ]
+ },
+ "/SDinoVariants/S-Reaper/S-Xenomorph_Character_BP_Male_Tamed.S-Xenomorph_Character_BP_Male_Tamed_C": {
+  "status_component": "/Game/Aberration/CoreBlueprints/DinoCharacterStatusComponent_BP_Xenomorph_Queen.DinoCharacterStatusComponent_BP_Xenomorph_Queen_C",
+  "status_component_name": "DinoCharacterStatus_BP_Xenomorph_Queen_C1"
+ },
+ "/SDinoVariants/S-Rex/S-Rex_Character_BP.S-Rex_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Rex.DinoCharacterStatusComponent_BP_Rex_C",
+  "status_component_name": "DinoCharacterStatus_BP_Rex_C1",
+  "wild_team": 7,
+  "tame_affinity": [
+   3600.0,
+   150.0
+  ]
+ },
+ "/SDinoVariants/S-Rhynio/S-Rhynio_Character_BP.S-Rhynio_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/Dinos/Rhyniognatha/DinoCharacterStatusComponent_BP_Rhynio.DinoCharacterStatusComponent_BP_Rhynio_C",
+  "status_component_name": "DinoCharacterStatus_BP_Rhynio_C1"
+ },
+ "/SDinoVariants/S-Rockdrake/S-RockDrake_Character_BP.S-RockDrake_Character_BP_C": {
+  "status_component": "/Game/Aberration/Dinos/RockDrake/DinoCharacterStatusComponent_BP_RockDrake.DinoCharacterStatusComponent_BP_RockDrake_C",
+  "status_component_name": "DinoCharacterStatus_BP_RockDrake_C1"
+ },
+ "/SDinoVariants/S-Shinehorn/S-LanternGoat_Character_BP.S-LanternGoat_Character_BP_C": {
+  "status_component": "/Game/Aberration/CoreBlueprints/DinoCharacterStatusComponent_BP_LanternGoat.DinoCharacterStatusComponent_BP_LanternGoat_C",
+  "status_component_name": "DinoCharacterStatus_BP_LanternGoat_C1"
+ },
+ "/SDinoVariants/S-SnowOwl/S-Owl_Character_BP.S-Owl_Character_BP_C": {
+  "status_component": "/Game/Extinction/CoreBlueprints/DinoCharacterStatusComponent_BP_Owl.DinoCharacterStatusComponent_BP_Owl_C",
+  "status_component_name": "DinoCharacterStatus_BP_Owl_C1"
+ },
+ "/SDinoVariants/S-Spinosaurus/S-Spino_Character_BP.S-Spino_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Spino.DinoCharacterStatusComponent_BP_Spino_C",
+  "status_component_name": "DinoCharacterStatus_BP_Spino_C1",
+  "wild_team": 7,
+  "tame_affinity": [
+   3350.0,
+   150.0
+  ]
+ },
+ "/SDinoVariants/S-Therizinosaur/S-Therizino_Character_BP.S-Therizino_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Therizino.DinoCharacterStatusComponent_BP_Therizino_C",
+  "status_component_name": "DinoCharacterStatus_BP_Therizino_C1",
+  "wild_team": 13,
+  "tame_affinity": [
+   6960.0,
+   160.0
+  ]
+ },
+ "/SDinoVariants/S-Thylacoleo/S-Thylacoleo_Character_BP.S-Thylacoleo_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Thylaco.DinoCharacterStatusComponent_BP_Thylaco_C",
+  "status_component_name": "DinoCharacterStatus_BP_Thylaco_C1",
+  "wild_team": 5,
+  "tame_affinity": [
+   2310.0,
+   60.0
+  ]
+ },
+ "/SDinoVariants/S-Trike/S-Trike_Character_BP.S-Trike_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Trike.DinoCharacterStatusComponent_BP_Trike_C",
+  "status_component_name": "DinoCharacterStatus_BP_Trike_C1",
+  "wild_team": 2,
+  "tame_affinity": [
+   3150.0,
+   150.0
+  ]
+ },
+ "/SDinoVariants/S-Unicorn/S-Equus_Character_BP_Unicorn.S-Equus_Character_BP_Unicorn_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Equus.DinoCharacterStatusComponent_BP_Equus_C",
+  "status_component_name": "DinoCharacterStatus_BP_Equus_C1",
+  "wild_team": 11
+ },
+ "/SDinoVariants/S-Velonasaur/S-Spindles_Character_BP.S-Spindles_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Spindles.DinoCharacterStatusComponent_BP_Spindles_C",
+  "status_component_name": "DinoCharacterStatus_BP_Spindles_C1"
+ },
+ "/SDinoVariants/S-Wyvern/S-Wyvern_Character_BP_Fire.S-Wyvern_Character_BP_Fire_C": {
+  "status_component": "/Game/ScorchedEarth/Dinos/Wyvern/DinoCharacterStatusComponent_BP_Wyvern.DinoCharacterStatusComponent_BP_Wyvern_C",
+  "status_component_name": "DinoCharacterStatus_BP_Wyvern_C1"
+ },
+ "/SDinoVariants/S-Wyvern/S-Wyvern_Character_BP_Lightning.S-Wyvern_Character_BP_Lightning_C": {
+  "status_component": "/Game/ScorchedEarth/Dinos/Wyvern/DinoCharacterStatusComponent_BP_Wyvern.DinoCharacterStatusComponent_BP_Wyvern_C",
+  "status_component_name": "DinoCharacterStatus_BP_Wyvern_C1"
+ },
+ "/SDinoVariants/S-Wyvern/S-Wyvern_Character_BP_Poison.S-Wyvern_Character_BP_Poison_C": {
+  "status_component": "/Game/ScorchedEarth/Dinos/Wyvern/DinoCharacterStatusComponent_BP_Wyvern.DinoCharacterStatusComponent_BP_Wyvern_C",
+  "status_component_name": "DinoCharacterStatus_BP_Wyvern_C1"
+ },
+ "/SDinoVariants/S-Yutyrannus/S-Yutyrannus_Character_BP.S-Yutyrannus_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Yutyrannus.DinoCharacterStatusComponent_BP_Yutyrannus_C",
+  "status_component_name": "DinoCharacterStatus_BP_Yutyrannus_C1",
+  "wild_team": 7,
+  "tame_affinity": [
+   4425.0,
+   175.0
+  ]
+ },
+ "/SummerBash/Dinos/CoolPenguin/Kairuku_Character_BP_SummerBash.Kairuku_Character_BP_SummerBash_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Kairuku.DinoCharacterStatusComponent_BP_Kairuku_C",
+  "status_component_name": "DinoCharacterStatus_BP_Kairuku_C1",
+  "wild_team": 1
+ },
+ "/WinterWonderland/Dinos/JerboaElf/JerboaElfSleigh_Character_BP.JerboaElfSleigh_Character_BP_C": {
+  "status_component": "/WinterWonderland/Dinos/JerboaElf/DinoCharacterStatusComponent_BP_JerboaElf.DinoCharacterStatusComponent_BP_JerboaElf_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_JerboaElf"
+ },
+ "/WinterWonderland/Dinos/JerboaElf/JerboaElf_Character_BP.JerboaElf_Character_BP_C": {
+  "status_component": "/WinterWonderland/Dinos/JerboaElf/DinoCharacterStatusComponent_BP_JerboaElf.DinoCharacterStatusComponent_BP_JerboaElf_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_JerboaElf"
+ },
+ "/andrewsarchus/Andrewsarchus_Character_BP_Early.Andrewsarchus_Character_BP_Early_C": {
+  "status_component": "/Game/Fjordur/Dinos/Andrewsarchus/DinoCharacterStatusComponent_BP_Andrewsarchus.DinoCharacterStatusComponent_BP_Andrewsarchus_C",
+  "status_component_name": "DinoCharacterStatus_BP_Andrewsarchus_C1"
+ },
+ "/skyshroud_drakara/Dinos/Atokirina/Atokirina_Character_BP.Atokirina_Character_BP_C": {
+  "status_component": "/Game/PrimalEarth/CoreBlueprints/DinoCharacterStatusComponent_BP_Cnidaria.DinoCharacterStatusComponent_BP_Cnidaria_C",
+  "status_component_name": "DinoCharacterStatus_BP_Cnidaria_C1",
+  "wild_team": 10
+ },
+ "/skyshroud_drakara/Dinos/Drakara/Drakara_Character_BP.Drakara_Character_BP_C": {
+  "status_component": "/skyshroud_drakara/Dinos/Drakara/Blueprints/Normal_Drakara/DinoCharacterStatusComponent_BP_NewDrakara.DinoCharacterStatusComponent_BP_NewDrakara_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_NewDrakara"
+ },
+ "/skyshroud_drakara/Dinos/Drakara/Drakara_Character_BP_Bloodfang.Drakara_Character_BP_Bloodfang_C": {
+  "status_component": "/skyshroud_drakara/Dinos/Drakara/Blueprints/Bloodfang/DinoCharacterStatusComponent_BP_Bloodfang.DinoCharacterStatusComponent_BP_Bloodfang_C",
+  "status_component_name": "DinoCharacterStatusComponent_BP_Bloodfang"
+ }
+}

@@ -50,9 +50,12 @@ class DroppedItems:
     generic_fertilized_egg_wyvern: str = "/Game/PrimalEarth/Test/DroppedItemGeneric_FertilizedEgg_Wyvern.DroppedItemGeneric_FertilizedEgg_Wyvern_C"
     generic_unfertilized_egg: str = "/Game/PrimalEarth/Test/DroppedItemGeneric_UnfertilizedEgg.DroppedItemGeneric_UnfertilizedEgg_C"
 
+    generic_fertilized_egg_no_physics_deinonychus: str = "/Game/Valguero/Dinos/Deinonychus/DroppedItemGeneric_FertilizedEgg_NoPhysicsDeinonychus.DroppedItemGeneric_FertilizedEgg_NoPhysicsDeinonychus_C"
+
     all_bps = [generic_fertilized_egg_rock_drake, generic_fertilized_egg_rock_drake_no_physics, gacha_pod,
                generic_fertilized_egg_no_physics_cherufe, generic, generic_fertilized_egg_no_physics_wyvern,
-               generic_fertilized_egg_wyvern, generic_unfertilized_egg]
+               generic_fertilized_egg_wyvern, generic_unfertilized_egg,
+               generic_fertilized_egg_no_physics_deinonychus]
 
 class Nests:
     gigantoraptor: str = "/Game/ASA/Dinos/Gigantoraptor/Nest/GigantoraptorNest.GigantoraptorNest_C"
@@ -95,9 +98,20 @@ class Missions:
     npc_zone_manager_blueprint_land_world_boss: str = "/Game/PrimalEarth/CoreBlueprints/NPCZoneManagerBlueprint_Land_WorldBoss.NPCZoneManagerBlueprint_Land_WorldBoss_C"
     npc_zone_manager_blueprint_water: str = "/Game/PrimalEarth/CoreBlueprints/NPCZoneManagerBlueprint_Water.NPCZoneManagerBlueprint_Water_C"
 
+    dt_outpost_attack: str = "/Game/Dragontopia/Missions/Outpost/Manager/MissionManager_DT_Outpost_Attack.MissionManager_DT_Outpost_Attack_C"
+    dt_outpost_defend: str = "/Game/Dragontopia/Missions/Outpost/Manager/MissionManager_DT_Outpost_Defend.MissionManager_DT_Outpost_Defend_C"
+    dt_outpost_dragon_nests: str = "/Game/Dragontopia/Missions/Outpost/Manager/MissionManager_DT_Outpost_DragonNests.MissionManager_DT_Outpost_DragonNests_C"
+    dt_outpost_dragon_nests_trench_bp: str = "/Game/Dragontopia/Missions/Outpost/Manager/MissionManager_DT_Outpost_DragonNests_Trench_BP.MissionManager_DT_Outpost_DragonNests_Trench_BP_C"
+    dt_outpost_gold_islands: str = "/Game/Dragontopia/Missions/Outpost/Manager/MissionManager_DT_Outpost_GoldIslands.MissionManager_DT_Outpost_GoldIslands_C"
+    dt_titan_dragon_boss: str = "/Game/Dragontopia/Missions/TitanDragonBoss/MissionDispatcher_DT_TitanDragonBoss.MissionDispatcher_DT_TitanDragonBoss_C"
+    npc_zone_manager_to_d: str = "/Game/PrimalEarth/CoreBlueprints/NPCZoneManager_ToD.NPCZoneManager_ToD_C"
+
     all_bps = [gen_outpost_base, npc_zone_manager_patrols, lc_bossfight, lc_overworld_base,
                npc_zone_manager_blueprint_cave, npc_zone_manager_blueprint_land,
-               npc_zone_manager_blueprint_land_world_boss, npc_zone_manager_blueprint_water]
+               npc_zone_manager_blueprint_land_world_boss, npc_zone_manager_blueprint_water,
+               dt_outpost_attack, dt_outpost_defend, dt_outpost_dragon_nests,
+               dt_outpost_dragon_nests_trench_bp, dt_outpost_gold_islands, dt_titan_dragon_boss,
+               npc_zone_manager_to_d]
 
 class DayCycles:
     aberration: str = "/Game/Aberration/CoreBlueprints/AberrationDayCycle.AberrationDayCycle_C"
@@ -109,8 +123,10 @@ class DayCycles:
     manager: str = "/Game/PrimalEarth/CoreBlueprints/DCM/DayCycleManager.DayCycleManager_C"
     scorched_earth: str = "/Game/ScorchedEarth/CoreBlueprints/Core/ScorchedEarthDayCycle.ScorchedEarthDayCycle_C"
 
+    dt_day_cycle: str = "/Game/WeatherSystem/Blueprints/DayCycle/DT_DayCycle.DT_DayCycle_C"
+
     all_bps = [aberration, extinction, manager_genesis, lc_day_cycle, manager_astraeos, rag, manager,
-               scorched_earth]
+               scorched_earth, dt_day_cycle]
 
 class Vehicles:
     portable_rope_ladder_zeppelin: str = "/Game/Packs/Steampunk/Dinos/Zeppelin/PortableRope_Ladder_Zeppelin.PortableRope_Ladder_Zeppelin_C"
@@ -120,8 +136,13 @@ class Vehicles:
     raft_bp: str = "/Game/PrimalEarth/Items/Raft/Raft_BP.Raft_BP_C"
     brig_ship_player_following_bp_miniboss: str = "/Game/Water/Vessels/Brig/BrigShipPlayerFollowingBP_Miniboss.BrigShipPlayerFollowingBP_Miniboss_C"
 
+    drop_ship_bp: str = "/Game/GalaxyWars/Vehicles/Dropship/DropShipBP.DropShipBP_C"
+    brig_air_ship_bp: str = "/Game/Water/Vessels/Brig/BrigAirShipBP.BrigAirShipBP_C"
+    sloop_air_ship_bp: str = "/Game/Water/Vessels/Sloop/SloopAirShipBP.SloopAirShipBP_C"
+
     all_bps = [portable_rope_ladder_zeppelin, portable_rope_ladder_zeppelin_back, car_vehicle_bp,
-               motor_raft_bp, raft_bp, brig_ship_player_following_bp_miniboss]
+               motor_raft_bp, raft_bp, brig_ship_player_following_bp_miniboss, drop_ship_bp, brig_air_ship_bp,
+               sloop_air_ship_bp]
 
 class Misc:
     hero_poison_plant: str = "/Game/Genesis/Environment/Bog/Vegetation/Foliage/PoisonPlant/BP_HeroPoisonPlant.BP_HeroPoisonPlant_C"

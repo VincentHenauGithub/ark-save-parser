@@ -104,6 +104,11 @@ class SaveContext:
 
     def is_read_names_as_strings(self) -> bool:
         return self.save_version >= 13
+
+    def uses_legacy_object_format(self) -> bool:
+        """Saves from before ARK's UE5.5 update (version < 14) serialize game
+        objects in the older property format."""
+        return 0 < self.save_version < 14
     
     def store_names_to_json(self, path: Path):
         with open(path, "w") as f:

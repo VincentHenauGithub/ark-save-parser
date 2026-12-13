@@ -131,13 +131,18 @@ class BossTributes:
     the_center_hard: str = "/Game/PrimalEarth/CoreBlueprints/Items/Armor/Cloth/PrimalItem_BossTribute_TheCenter_Hard.PrimalItem_BossTribute_TheCenter_Hard_C"
     the_center_medium: str = "/Game/PrimalEarth/CoreBlueprints/Items/Armor/Cloth/PrimalItem_BossTribute_TheCenter_Medium.PrimalItem_BossTribute_TheCenter_Medium_C"
 
+    titan_dragon_alpha: str = "/Game/Dragontopia/Missions/TitanDragonBoss/PrimalItem_BossTribute_TitanDragon_Alpha.PrimalItem_BossTribute_TitanDragon_Alpha_C"
+    titan_dragon_beta: str = "/Game/Dragontopia/Missions/TitanDragonBoss/PrimalItem_BossTribute_TitanDragon_Beta.PrimalItem_BossTribute_TitanDragon_Beta_C"
+    titan_dragon_gamma: str = "/Game/Dragontopia/Missions/TitanDragonBoss/PrimalItem_BossTribute_TitanDragon_Gamma.PrimalItem_BossTribute_TitanDragon_Gamma_C"
+
     all_bps = [rag_wyv_boss_easy, rag_wyv_boss_hard, rag_wyv_boss_medium, aberration_easy, aberration_hard,
                aberration_medium, desert_kaiju, forest_kaiju, ice_kaiju, king_kaiju_easy, king_kaiju_hard,
                king_kaiju_medium, final_battle_easy, final_battle_easy_hard, final_battle_easy_medium, boars,
                cyclops_easy, cyclops_hard, cyclops_medium, medusa_easy, medusa_hard, medusa_medium,
                dragon_easy, dragon_hard, dragon_medium, gorilla_easy, gorilla_hard, gorilla_medium,
                manticore_easy, manticore_hard, manticore_medium, spider_easy, spider_hard, spider_medium,
-               the_center, the_center_hard, the_center_medium]
+               the_center, the_center_hard, the_center_medium, titan_dragon_alpha, titan_dragon_beta,
+               titan_dragon_gamma]
 
 class VehicleParts:
     train_car_platform: str = "/Game/Packs/Frontier/Structures/TrainCarts/PrimalItem_TrainCar_Platform.PrimalItem_TrainCar_Platform_C"
@@ -176,6 +181,15 @@ class VehicleParts:
     ship_craft_trireme: str = "/Game/Water/Vessels/Trireme/PrimalItemShip_Craft_Trireme.PrimalItemShip_Craft_Trireme_C"
     primal_inventory_component_shipyard_large: str = "/Game/Packs/TidesOfFortune/Structures/Shipyard/Gameplay/PrimalInventoryComponent_ShipyardLarge.PrimalInventoryComponent_ShipyardLarge_C"
 
+    ship_craft_air_brig: str = "/Game/Dragontopia/Vehicles/AirBrigatine/PrimalItemShip_Craft_Air_Brig.PrimalItemShip_Craft_Air_Brig_C"
+    ship_craft_air_sloop: str = "/Game/Dragontopia/Vehicles/AirSloop/PrimalItemShip_Craft_Air_Sloop.PrimalItemShip_Craft_Air_Sloop_C"
+    primal_inventory_component_air_shipyard_large: str = "/Game/Dragontopia/Structures/AirShipyard/Gameplay/PrimalInventoryComponent_AirShipyardLarge.PrimalInventoryComponent_AirShipyardLarge_C"
+    drop_ship: str = "/Game/GalaxyWars/Vehicles/Dropship/PrimalInventoryBP_DropShip.PrimalInventoryBP_DropShip_C"
+    air_ship_door_brig: str = "/Game/Dragontopia/Vehicles/Shared/AirShipDoor/BP_AirShipDoor_Brig.BP_AirShipDoor_Brig_C"
+    air_ship_window_brig: str = "/Game/Dragontopia/Vehicles/Shared/AirShipWindow/BP_AirShipWindow_Brig.BP_AirShipWindow_Brig_C"
+    air_ship_ladder_side: str = "/Game/Dragontopia/Vehicles/Shared/Ladder/BP_AirShipLadder_Side.BP_AirShipLadder_Side_C"
+    cryo_fridge_drop_ship: str = "/Game/GalaxyWars/Vehicles/Dropship/CryoFridge_DropShip.CryoFridge_DropShip_C"
+
     all_bps = [train_car_platform, ship_craft_brig, ship_craft_galleon, ship_craft_sloop, car_bed_racer,
                car_bed_rollcage, car_bed_truck, car_cab_racer, car_cab_rollcage, car_cab_truck,
                car_chassis_main, car_engine_racer, car_engine_rollcage, car_engine_truck, car_frontmod_armor,
@@ -183,7 +197,9 @@ class VehicleParts:
                car_rearmod_hook, car_rearmod_jump, car_rearmod_mines, car_rearmod_sludge, car_rearmod_smoke,
                car_turret_cannon, car_turret_flamethrower, car_turret_flight_seeker, car_turret_minigun,
                car_turret_shotgun, car_wheels_racer, car_wheels_rollcage, car_wheels_truck, raft,
-               ship_craft_trireme, primal_inventory_component_shipyard_large]
+               ship_craft_trireme, primal_inventory_component_shipyard_large, ship_craft_air_brig,
+               ship_craft_air_sloop, primal_inventory_component_air_shipyard_large, drop_ship,
+               air_ship_door_brig, air_ship_window_brig, air_ship_ladder_side, cryo_fridge_drop_ship]
 
 class Recipes:
     type1: str = "/Game/PrimalEarth/CoreBlueprints/Items/Consumables/PrimalItemCustomDrinkRecipe_Type1.PrimalItemCustomDrinkRecipe_Type1_C"
@@ -229,8 +245,10 @@ class TreasureMaps:
     wild_bottle_s2_gen1: str = "/Game/Packs/TidesOfFortune/Items/Tools/TreasureMapBottle/PrimalItem_TreasureMap_Wild_Bottle_S2_Gen1.PrimalItem_TreasureMap_Wild_Bottle_S2_Gen1_C"
     wild_bottle_s3_gen1: str = "/Game/Packs/TidesOfFortune/Items/Tools/TreasureMapBottle/PrimalItem_TreasureMap_Wild_Bottle_S3_Gen1.PrimalItem_TreasureMap_Wild_Bottle_S3_Gen1_C"
 
+    wild_bottle_s1_dt: str = "/Game/Dragontopia/Items/TreasureBottle/PrimalItem_TreasureMap_Wild_Bottle_S1_DT.PrimalItem_TreasureMap_Wild_Bottle_S1_DT_C"
+
     all_bps = [shoulder_dragon, treasure_map, wild_supply_drop, wild_bottle_s1_gen1, wild_bottle_s2_gen1,
-               wild_bottle_s3_gen1]
+               wild_bottle_s3_gen1, wild_bottle_s1_dt]
 
 class Spawners:
     enforcer: str = "/Game/Extinction/CoreBlueprints/Items/PrimalItem_Spawner_Enforcer.PrimalItem_Spawner_Enforcer_C"
@@ -365,6 +383,10 @@ class Inventories:
     oil_pump: str = "/Game/ScorchedEarth/Structures/OilPump/PrimalInventoryBP_oilPump.PrimalInventoryBP_oilPump_C"
     water_well: str = "/Game/ScorchedEarth/Structures/WaterWell/PrimalInventoryBP_WaterWell.PrimalInventoryBP_WaterWell_C"
 
+    alchemy_cannon: str = "/Game/Dragontopia/Structures/AlchemyCannon/PrimalInventoryBP_AlchemyCannon.PrimalInventoryBP_AlchemyCannon_C"
+    potion_station: str = "/Game/Dragontopia/Structures/PotionStation/PrimalInventoryBP_PotionStation.PrimalInventoryBP_PotionStation_C"
+    sky_platform_generator: str = "/Game/Dragontopia/Structures/SkyPlatformGenerator/PrimalInventoryBP_SkyPlatformGenerator.PrimalInventoryBP_SkyPlatformGenerator_C"
+
     all_bps = [gas_collector, primal_inventory_component_bp_city_terminal,
                primal_inventory_component_bp_power_node,
                primal_inventory_component_bp_radio_active_charge_lantern_ground, cryo_fridge,
@@ -385,7 +407,8 @@ class Inventories:
                tek_generator, tek_light, tek_replicator, tek_shield, tek_transmitter, tek_trough, toilet,
                tree_sap_tap, tribute_terminal1, tribute_terminal_blue, tribute_terminal_green,
                tribute_terminal_purple, tribute_terminal_red, trophy_base, trophy_wall, turret, turret_tek,
-               vessel, water_tank, bee_hive, decor_box, display_case, dedicated_storage, oil_pump, water_well]
+               vessel, water_tank, bee_hive, decor_box, display_case, dedicated_storage, oil_pump, water_well,
+               alchemy_cannon, potion_station, sky_platform_generator]
 
 class Buffs:
     trick_meter_bonuses_concavenator: str = "/Game/ASA/Dinos/Concavenator/Buff_TrickMeterBonuses_Concavenator.Buff_TrickMeterBonuses_Concavenator_C"
@@ -412,6 +435,8 @@ class Buffs:
     primal_persistent_data_generic_time_remaining: str = "/Game/ScorchedEarth/CoreBlueprints/Buffs/PrimalBuffPersistentData_GenericTimeRemaining.PrimalBuffPersistentData_GenericTimeRemaining_C"
     primal_persistent_data_heat_stroke: str = "/Game/ScorchedEarth/CoreBlueprints/Buffs/PrimalBuffPersistentData_HeatStroke.PrimalBuffPersistentData_HeatStroke_C"
 
+    wounded_fury_gigant: str = "/Game/PrimalEarth/Dinos/Giganotosaurus/Buff_WoundedFury_Gigant.Buff_WoundedFury_Gigant_C"
+
     all_bps = [trick_meter_bonuses_concavenator, glider, primal_persistent_data_impregnate, cryo_cooldown,
                sanguine_elixir_used, nameless_preggers_lc, gargoyle_bp, thrall_hostile,
                primal_persistent_data_thrall_hostile, dino_companion_young_ice_fox,
@@ -419,7 +444,7 @@ class Buffs:
                primal_persistent_data_dino_companion, dino_companion_doggo, cake_slice_cooldown_breeding,
                leech, swamp_fever, tek_bed_vitals, data_template_tool_owner, template_tool_owner,
                base_persistent_heatstroke, primal_persistent_data_generic_time_remaining,
-               primal_persistent_data_heat_stroke]
+               primal_persistent_data_heat_stroke, wounded_fury_gigant]
 
 class Misc:
     black_hole_dino: str = "/Game/ASA/Dinos/DarkPegasus/Cryo/PrimalItem_BlackHoleDino.PrimalItem_BlackHoleDino_C"
@@ -468,6 +493,22 @@ class Misc:
     byte_array_object: str = "/Game/PrimalEarth/CoreBlueprints/ByteArrayObject.ByteArrayObject_C"
     pda_voice_collection: str = "/Game/PrimalEarth/Sound/PlayerVoice/PDA_VoiceCollection.PDA_VoiceCollection_C"
 
+    accessory_ranger_cape: str = "/Game/Dragontopia/CoreBlueprints/Armor/PrimalItemAccessory_RangerCape.PrimalItemAccessory_RangerCape_C"
+    offering_crystal: str = "/Game/Dragontopia/CoreBlueprints/Offerings/Crystal/PrimalItem_Offering_Crystal.PrimalItem_Offering_Crystal_C"
+    offering_fire: str = "/Game/Dragontopia/CoreBlueprints/Offerings/Fire/PrimalItem_Offering_Fire.PrimalItem_Offering_Fire_C"
+    offering_grass: str = "/Game/Dragontopia/CoreBlueprints/Offerings/Grass/PrimalItem_Offering_Grass.PrimalItem_Offering_Grass_C"
+    offering_ice: str = "/Game/Dragontopia/CoreBlueprints/Offerings/Ice/PrimalItem_Offering_Ice.PrimalItem_Offering_Ice_C"
+    watchtower_unlock_bp_big_trees: str = "/Game/Dragontopia/CoreBlueprints/WindBoosts/PrimalItem_WatchtowerUnlockBP_BigTrees.PrimalItem_WatchtowerUnlockBP_BigTrees_C"
+    watchtower_unlock_bp_electric_island: str = "/Game/Dragontopia/CoreBlueprints/WindBoosts/PrimalItem_WatchtowerUnlockBP_ElectricIsland.PrimalItem_WatchtowerUnlockBP_ElectricIsland_C"
+    watchtower_unlock_bp_elemental_island: str = "/Game/Dragontopia/CoreBlueprints/WindBoosts/PrimalItem_WatchtowerUnlockBP_ElementalIsland.PrimalItem_WatchtowerUnlockBP_ElementalIsland_C"
+    watchtower_unlock_bp_glaciar: str = "/Game/Dragontopia/CoreBlueprints/WindBoosts/PrimalItem_WatchtowerUnlockBP_Glaciar.PrimalItem_WatchtowerUnlockBP_Glaciar_C"
+    watchtower_unlock_bp_volcano: str = "/Game/Dragontopia/CoreBlueprints/WindBoosts/PrimalItem_WatchtowerUnlockBP_Volcano.PrimalItem_WatchtowerUnlockBP_Volcano_C"
+    dragon_horn_base: str = "/Game/Dragontopia/Dragons/Base/DragonHorn/PrimalItem_DragonHornBase.PrimalItem_DragonHornBase_C"
+    rag_item_egg_wyvern_fertilized_ice_nest: str = "/Game/Dragontopia/Missions/Outpost/DragonNest/Base/Eggs/RAG_Item_Egg_Wyvern_Fertilized_Ice_Nest.RAG_Item_Egg_Wyvern_Fertilized_Ice_Nest_C"
+    alchemy_potion: str = "/Game/Dragontopia/Weapons/DragonfireLauncher/PrimalItem_Alchemy_Potion.PrimalItem_Alchemy_Potion_C"
+    chibi_dino_random_craftable_birthday: str = "/Game/PrimalEarth/CoreBlueprints/Items/Armor/Skin/ChibiDinos/PrimalItem_ChibiDino_RandomCraftable_Birthday.PrimalItem_ChibiDino_RandomCraftable_Birthday_C"
+    death_item_cache_dragon_horn_store: str = "/Game/Dragontopia/Dragons/Base/DeathItemCache_DragonHornStore.DeathItemCache_DragonHornStore_C"
+
     all_bps = [black_hole_dino, rag_item_egg_wyvern_fertilized_ice, charge_battery, glow_stick,
                plant_species_z_grenade, tek_sniper, accessory_draconic_cape, sanguine_elixir,
                hotbar_skill_base, empty_cryopod_angel_fox, pristine_vulpite, corrupted_vulpite,
@@ -477,7 +518,12 @@ class Misc:
                power_node_charge, chibi_dino_random_craftable, note, starting_note, fish_basket_filled,
                pliers, motorboat, love_tap_club, template_tablet, dino_costume_custom, blood_extractor,
                camera, val_megaraptor_spike, polar_bear, mb_button, helper_bot_ai_data,
-               helper_bot_docking_bay, byte_array_object, pda_voice_collection]
+               helper_bot_docking_bay, byte_array_object, pda_voice_collection, accessory_ranger_cape,
+               offering_crystal, offering_fire, offering_grass, offering_ice, watchtower_unlock_bp_big_trees,
+               watchtower_unlock_bp_electric_island, watchtower_unlock_bp_elemental_island,
+               watchtower_unlock_bp_glaciar, watchtower_unlock_bp_volcano, dragon_horn_base,
+               rag_item_egg_wyvern_fertilized_ice_nest, alchemy_potion, chibi_dino_random_craftable_birthday,
+               death_item_cache_dragon_horn_store]
 
 class Items:
     armor_traits: ArmorTraits = ArmorTraits()

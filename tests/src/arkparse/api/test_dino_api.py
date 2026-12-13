@@ -7,6 +7,7 @@ from arkparse import AsaSave
 from arkparse.object_model.dinos import TamedDino, BabyStage
 from arkparse.enums import ArkMap, ArkDinoTrait
 from arkparse.parsing.game_object_reader_configuration import GameObjectReaderConfiguration
+from arkparse.classes import Classes
 
 NR_DINOS = 34471
 NR_TAMED = 2949
@@ -16,6 +17,12 @@ NR_WILD_BABIES = 2747
 NR_TAMED_BABIES = 40
 NR_BABIES = NR_WILD_BABIES + NR_TAMED_BABIES
 NR_BABIES_IN_CRYO = 40
+
+# Structures that carry a DinoID1 of their own: it refers to the creature
+# assigned to them, so they are rightly left out of the parsed dinos.
+NON_CREATURE_DINO_ID_CARRIERS = {
+    Classes.structures.placed.furniture.companion_bed_base,
+}
 
 def dinos_per_map():
     """ Fixture to provide the expected number of dinos for each map. """
@@ -30,6 +37,7 @@ def dinos_per_map():
         ArkMap.LOST_COLONY: 25672,
         ArkMap.VALGUERO: 38492,
         ArkMap.GENESIS: 23643,
+        ArkMap.DRAGONTOPIA: 65900,
     }
 
 @pytest.fixture(scope="session")
@@ -113,6 +121,8 @@ def test_all_dinos_with_id_are_parsed(map_save):
     count = 0
     unparsed_bps = set()
     for uuid2, d in with_id.items():
+        if d.blueprint in NON_CREATURE_DINO_ID_CARRIERS:
+            continue
         if uuid2.bytes not in parsed_ids:
             count += 1
             unparsed_bps.add(d.blueprint)

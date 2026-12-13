@@ -1,7 +1,7 @@
 import json
 from dataclasses import dataclass
 from uuid import UUID
-from typing import Dict
+from typing import Dict, List
 from pathlib import Path
 
 from arkparse.object_model.misc.__parsed_object_base import ParsedObjectBase
@@ -155,6 +155,35 @@ class Inventory(ParsedObjectBase):
         self.binary.replace_array("InventoryItems", "ObjectProperty", object_references if len(object_references) > 0 else None)
         self.update_binary()
 
+    @property
+    def equipped_items(self) -> List[UUID]:
+        """What is equipped from this inventory (a dino's saddle, a player's
+        armour). Equipped items are listed apart, not in `items`."""
+        if self.object is None:
+            return []
+        refs = self.object.get_array_property_value("EquippedItems") or []
+        return [UUID(str(ref.value)) for ref in refs if ref is not None and ref.value is not None]
+
+    def unequip_item(self, item: UUID):
+        """Take `item` off: out of the equipped list, and no longer marked equipped,
+        so it can go into another inventory as a normal item. The item itself is
+        left alone otherwise (add it to an inventory, or delete it)."""
+        equipped = self.equipped_items
+        if item not in equipped:
+            raise ValueError(f"{item} is not equipped from inventory {self.object.uuid}")
+        remaining = [get_uuid_reference_bytes(u) for u in equipped if u != item]
+        self.binary.set_property_position("EquippedItems")
+        self.binary.replace_array("EquippedItems", "ObjectProperty", remaining or None)
+        self.update_binary()
+        self.update_object()
+
+        if self.save.is_in_db(item):
+            equipment = InventoryItem(item, self.save)
+            flag = equipment.object.find_property("bEquippedItem")
+            if flag is not None:
+                equipment.binary.replace_boolean(flag, False)
+                equipment.update_binary()
+
     def clear_items(self):
         if len(self.items) == 0:
             return
@@ -172,6 +201,9 @@ class Inventory(ParsedObjectBase):
             return
         for key, item in self.items.items():
             item.store_binary(path, prefix="itm_")
+        for uuid in self.equipped_items:
+            if self.save.is_in_db(uuid):
+                InventoryItem(uuid, self.save).store_binary(path, prefix="itm_")
 
     def __str__(self):
         out = f"Inventory(items={len(self.items)}; uuid={self.object.uuid})"
