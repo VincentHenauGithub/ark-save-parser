@@ -67,6 +67,10 @@ class ArkGameObject(ArkPropertyContainer):
         string_names: List[str] = []
         string_name_offsets: List[int] = []
         super().__init__()
+        # The custom __init__ skips the dataclass defaults: objects built without
+        # a binary (hibernated objects, templates) still get their name lists.
+        self.names = []
+        self.name_metadata = []
         if binary_reader:
             ArkSaveLogger.set_file(binary_reader, "debug.bin")
             ArkSaveLogger.parser_log(f"Parsing object with UUID: {uuid}, Blueprint: {blueprint}, From custom bytes: {from_custom_bytes}, No header: {no_header}")
