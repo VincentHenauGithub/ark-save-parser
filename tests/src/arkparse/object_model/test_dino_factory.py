@@ -139,6 +139,22 @@ def test_generated_tamed_dino(api: DinoApi, temp_file_folder: Path):
     assert not read.is_female
 
 
+def test_generated_tamed_dino_with_tamed_points(api: DinoApi, temp_file_folder: Path):
+    tamed = {ArkStat.HEALTH: 255, ArkStat.FOOD: 40}
+    dino = api.generate_dino(Classes.dinos.rex, LOCATION, owner=_owner(), name="Guard",
+                             stat_points={ArkStat.HEALTH: 9}, tamed_points=tamed)
+
+    read = _reloaded(api, temp_file_folder, "generated_tamed_points.db").get_all_tamed(include_cryopodded=False)[dino.uuid]
+    assert read.stats.base_level == 10
+    assert {stat: read.stats.added_stat_points.get_stat(stat) for stat in tamed} == tamed
+    assert read.stats.object.get_property_value("ExtraCharacterLevel") == 295
+
+
+def test_tamed_points_need_an_owner(api: DinoApi):
+    with pytest.raises(ValueError, match="Only a tamed dino"):
+        api.generate_dino(RAPTOR, LOCATION, level=5, tamed_points={ArkStat.HEALTH: 3})
+
+
 def test_generated_dino_can_be_cryopodded(api: DinoApi):
     dino = api.generate_dino(RAPTOR, LOCATION, level=10, owner=_owner())
     cryopod = api.cryopod_dino(dino)

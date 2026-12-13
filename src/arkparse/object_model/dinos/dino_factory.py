@@ -131,7 +131,8 @@ def _closing(writer: PropertyWriter, own_uuid: UUID, flag: int) -> bytes:
 
 def build_wild_dino(save: "AsaSave", blueprint: str, species: DinoSpecies, dino_uuid: UUID,
                     status_uuid: UUID, location: ActorTransform, stat_points: Mapping[ArkStat, int],
-                    is_female: bool, colors: Sequence[int], dino_id: DinoId) -> Tuple[bytes, bytes]:
+                    is_female: bool, colors: Sequence[int], dino_id: DinoId,
+                    tamed_points: Optional[Mapping[ArkStat, int]] = None) -> Tuple[bytes, bytes]:
     """The save objects of a wild adult dino: (dino binary, status component binary).
 
     The dino carries what the game writes on every wild dino, minus the
@@ -177,7 +178,14 @@ def build_wild_dino(save: "AsaSave", blueprint: str, species: DinoSpecies, dino_
     status = b"".join(_property(names, "NumberOfLevelUpPointsApplied", ("ByteProperty",), bytes([points]),
                                 index=stat.value)
                       for stat, points in sorted(stat_points.items(), key=lambda s: s[0].value) if points)
+    tamed_points = {stat: points for stat, points in (tamed_points or {}).items() if points}
+    status += b"".join(_property(names, "NumberOfLevelUpPointsAppliedTamed", ("ByteProperty",), bytes([points]),
+                                index=stat.value)
+                      for stat, points in sorted(tamed_points.items(), key=lambda s: s[0].value))
     status += boolean("bServerFirstInitialized") + integer("BaseCharacterLevel", level)
+    if tamed_points:
+        status += _property(names, "ExtraCharacterLevel", ("UInt16Property",),
+                            struct.pack("<H", sum(tamed_points.values())))
     status += b"".join(_property(names, "CurrentStatusValues", ("FloatProperty",), struct.pack("<f", FULL_VALUE),
                                  index=stat.value) for stat in FULL_STATS)
 
@@ -193,7 +201,8 @@ def generate(save: "AsaSave", blueprint: str, location: ActorTransform, level: O
              stat_points: Optional[Mapping[ArkStat, int]] = None, is_female: Optional[bool] = None,
              colors: Optional[Sequence[int]] = None, owner: Optional["DinoOwner"] = None,
              name: Optional[str] = None, server_name: Optional[str] = None,
-             species: Optional[DinoSpecies] = None) -> "Dino | TamedDino":
+             species: Optional[DinoSpecies] = None,
+             tamed_points: Optional[Mapping[ArkStat, int]] = None) -> "Dino | TamedDino":
     """Create an adult dino of `blueprint` at `location` in `save` and return it.
 
     The dino is wild unless `owner` is given, in which case it is tamed by them
@@ -205,6 +214,9 @@ def generate(save: "AsaSave", blueprint: str, location: ActorTransform, level: O
     unless given; `colors` are up to six color ids, one per color region (0
     leaves a region at the species' default). The dino starts with full
     health, stamina, oxygen and food.
+
+    `tamed_points` are level-ups spent after taming (a tamed dino only, so an
+    `owner` is needed); they add to its level as the game's ExtraCharacterLevel.
 
     `species` is only needed for a blueprint `known_blueprints` doesn't list;
     `DinoSpecies.of` takes it from an existing dino of that species.
@@ -230,10 +242,16 @@ def generate(save: "AsaSave", blueprint: str, location: ActorTransform, level: O
         if level is not None and level != 1 + sum(stat_points.values()):
             raise ValueError(f"Level {level} doesn't match the {sum(stat_points.values())} stat points given")
 
+    if tamed_points:
+        if owner is None:
+            raise ValueError("Only a tamed dino has tamed points; pass an owner too")
+        if any(not 0 <= p <= MAX_POINTS_PER_STAT for p in tamed_points.values()):
+            raise ValueError(f"Stat points go from 0 to {MAX_POINTS_PER_STAT}")
+
     dino_uuid, status_uuid = uuid4(), uuid4()
     dino_binary, status_binary = build_wild_dino(
         save, blueprint, species, dino_uuid, status_uuid, location, stat_points,
-        random.random() < 0.5 if is_female is None else is_female, colors or (), DinoId.generate())
+        random.random() < 0.5 if is_female is None else is_female, colors or (), DinoId.generate(), tamed_points)
 
     # The transform goes in first: an object is read (and kept) as it is added.
     save.add_actor_transforms(dino_uuid.bytes + location.to_bytes())
