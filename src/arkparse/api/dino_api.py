@@ -44,6 +44,7 @@ _KNOWN_SPECIAL_CASES = [
     "/Game/Mods/Ragnarok/Custom_Assets/Dinos/Polar_Bear/Polar_Bear.Polar_Bear_C",
     "/Game/PrimalEarth/Items/Raft/MotorRaft_BP.MotorRaft_BP_C",
     "/Game/Packs/Wasteland/Vehicles/Car/Car_Vehicle_BP.Car_Vehicle_BP_C",
+    "/Game/GalaxyWars/Vehicles/Dropship/DropShipBP.DropShipBP_C",  # Galaxy Wars mod, a tamed creature
     "/Game/Aberration/Dinos/Pteroteuthis/Pteroteuthis_Char_BP.Pteroteuthis_Char_BP_C",
     "/Game/Aberration/Dinos/Pteroteuthis/Pteroteuthis_Char_BP_Surface.Pteroteuthis_Char_BP_Surface_C",
     "/Game/Genesis/Dinos/Swarms/InsectSwarmChar_BP.InsectSwarmChar_BP_C",
