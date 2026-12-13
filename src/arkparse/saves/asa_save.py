@@ -266,7 +266,14 @@ class AsaSave:
         if self.game_obj_binaries is not None and obj_uuid in self.game_obj_binaries:
             return object_parser(self.game_obj_binaries[obj_uuid], self.save_context)
         if self.save_connection is not None:
-            return self.save_connection.get_parser_for_game_object(obj_uuid)
+            try:
+                return self.save_connection.get_parser_for_game_object(obj_uuid)
+            except ValueError:
+                if self._hibernation_store is not None and self.is_hibernated(obj_uuid):
+                    obj = self._hibernation_store.objects[obj_uuid]
+                    raise ValueError(f"{obj.blueprint} ({obj_uuid}) is in the hibernation store: "
+                                     f"it can be read, not edited") from None
+                raise
         return None
     
     def find_value_in_game_table_objects(self, value: bytes):

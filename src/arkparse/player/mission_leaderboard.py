@@ -151,7 +151,9 @@ class MissionLeaderboards:
         simply has none, which is not something to try to parse."""
         if not buffer or len(buffer) <= HEADER_SIZE:
             return False
-        return buffer[0] != STORE_FLAG
+        # The player/tribe store starts with STORE_FLAG, or with 0 followed by
+        # its size and archive versions: only the leaderboards have the zero header.
+        return buffer[0] != STORE_FLAG and not any(buffer[:HEADER_SIZE])
 
     @classmethod
     def from_bytes(cls, buffer: Optional[bytes]) -> Optional["MissionLeaderboards"]:
@@ -162,8 +164,14 @@ class MissionLeaderboards:
         """
         if not cls.is_leaderboard_blob(buffer):
             return None
+        buffer = bytes(buffer)
+        # The hibernation store, when there is one, is appended after the blob.
+        from arkparse.saves.hibernation import HibernationStore
+        hibernation = HibernationStore.find(buffer)
+        if hibernation is not None and hibernation >= HEADER_SIZE + 8:
+            buffer = buffer[:hibernation - 4]  # its version precedes the magic
         try:
-            return cls._parse(bytes(buffer))
+            return cls._parse(buffer)
         except Exception as exc:  # noqa: BLE001 - deliberately broad, see above
             ArkSaveLogger.warning_log(
                 f"GameModeCustomBytes is not a store but did not parse as mission "

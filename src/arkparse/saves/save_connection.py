@@ -103,6 +103,11 @@ def _parse_single_object(obj_uuid: UUID, class_name: str, binary_data: bytes, sa
                                                      selected_property_names=selected_property_names,
                                                      property_reuse=property_reuse)
 
+
+class EmptySaveError(ValueError):
+    """The .ark file is an empty database: the server never saved this world."""
+
+
 class SaveConnection:
 
     name_offset = 0
@@ -191,6 +196,10 @@ class SaveConnection:
 
     def read_header(self):
         header_data = self.get_custom_value("SaveHeader")
+        if header_data is None:
+            raise EmptySaveError(
+                "The save has no SaveHeader: the server has not written this world yet "
+                "(a new map, or a server that never finished starting).")
         ArkSaveLogger.set_file(header_data, "header.bin")
 
         self.save_context.save_version = header_data.read_short()

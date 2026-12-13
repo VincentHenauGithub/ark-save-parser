@@ -6,6 +6,7 @@ from datetime import datetime
 from arkparse.logging import ArkSaveLogger
 import re
 import threading
+import time
 import uuid
 
 class PlayerDataFiles:
@@ -153,6 +154,7 @@ class RconApi:
         self.subscribers: Dict[str, int] = {}
         self.lock = threading.Lock()  # To handle concurrent access
         self.last_error = None
+        self._state_lock = threading.Lock()
 
     @staticmethod
     def from_config(config: Path) -> "RconApi":
@@ -160,24 +162,95 @@ class RconApi:
             config = json.load(config_file)
         return RconApi(config["host"], config["port"], config["password"])
 
+    # Offline handling: after OFFLINE_AFTER failures in a row the server counts as offline.
+    # Commands then fail at once (returning None, without a network call or a log line)
+    # until the next retry, which backs off from RETRY_MIN to RETRY_MAX seconds. One line
+    # is logged when the server goes offline and one when it answers again.
+    OFFLINE_AFTER = 2
+    RETRY_MIN = 5.0
+    RETRY_MAX = 60.0
+
+    _state_lock: threading.Lock = None  # set per instance on first use
+    _failures: int = 0
+    _offline_since: float = None
+    _next_try: float = 0.0
+    _retry: float = RETRY_MIN
+
+    def _breaker(self) -> threading.Lock:
+        if self._state_lock is None:
+            self._state_lock = threading.Lock()
+        return self._state_lock
+
+    @property
+    def online(self) -> bool:
+        """False while the server counts as offline (see OFFLINE_AFTER)."""
+        return self._offline_since is None
+
+    @property
+    def offline_since(self):
+        """Epoch time the server went offline, or None while it is online."""
+        return self._offline_since
+
+    def retry_due(self) -> bool:
+        """True when a command would really be sent (online, or the next retry is due)."""
+        return self._offline_since is None or time.time() >= self._next_try
+
+    def probe(self) -> bool:
+        """Try the server now (ignoring the backoff) and report whether it answered."""
+        with self._breaker():
+            self._next_try = 0.0
+        return self.send_cmd("listplayers") is not None
+
     def send_cmd(self, cmd: str):
+        if not self.retry_due():
+            return None
         try:
             with source.Client(self.host, self.port, passwd=self.password, timeout=2) as rcon:
-                return rcon.run(cmd)
+                response = rcon.run(cmd)
         except Exception as e:
-            ArkSaveLogger.error_log(f"RCON command failed: {cmd} with error: {e}")
-            self.last_error = f"RCON command failed: {cmd} with error: {e}"
+            self._on_failure(cmd, e)
             return None
-        
+        self._on_success()
+        return response
+
+    def _on_failure(self, cmd: str, error: Exception) -> None:
+        now = time.time()
+        self.last_error = f"RCON command failed: {cmd} with error: {error}"
+        with self._breaker():
+            self._failures += 1
+            if self._offline_since is not None:
+                self._retry = min(self._retry * 2, self.RETRY_MAX)
+                self._next_try = now + self._retry
+                return
+            if self._failures < self.OFFLINE_AFTER:
+                ArkSaveLogger.error_log(self.last_error)
+                return
+            self._offline_since = now
+            self._retry = self.RETRY_MIN
+            self._next_try = now + self._retry
+        ArkSaveLogger.error_log(
+            f"RCON at {self.host}:{self.port} is not answering ({error}); treating the server as offline. "
+            f"Retrying every {self.RETRY_MIN:.0f}-{self.RETRY_MAX:.0f} s without further messages.")
+
+    def _on_success(self) -> None:
+        with self._breaker():
+            was_offline = self._offline_since
+            self._failures = 0
+            self._offline_since = None
+            self._retry = self.RETRY_MIN
+            self._next_try = 0.0
+        if was_offline is not None:
+            ArkSaveLogger.info_log(
+                f"RCON at {self.host}:{self.port} answers again after {time.time() - was_offline:.0f} s offline.")
+
     def send_message(self, message: str):
         return self.send_cmd(f"serverchat [BOT] {message}")
-    
-        
+
+
     def get_active_players(self, p = False):
         players = []
         response = self.send_cmd("listplayers")
         if response is None:
-            print("Server not responding")
             return []
         
         for l in response.split("\n"):
@@ -195,7 +268,6 @@ class RconApi:
     def __update_game_log(self):
         response = self.send_cmd("getgamelog")
         if response is None:
-            print("Server not responding")
             return
         if "Server received, But no response!!" in response:
             return

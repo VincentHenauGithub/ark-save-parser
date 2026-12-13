@@ -16,6 +16,8 @@ from arkparse.utils.tm_files import CONFIG_FILE_DIR
 
 SAVE_FILES_LOCATION = ["arksa", "ShooterGame", "Saved", "SavedArks"]
 INI_FOLDER_LOCATION = ["arksa", "ShooterGame", "Saved", "Config", "WindowsServer"]
+LOG_FOLDER_LOCATION = ["arksa", "ShooterGame", "Saved", "Logs"]
+SERVER_LOG_FILE = "ShooterGame.log"
 
 SAVE_FOLDER_EXTENSION = "_WP"
 SAVE_FILE_EXTENSION = ".ark"
@@ -188,16 +190,10 @@ class ArkFtpClient:
             self.connected = False
 
     def set_map(self, map: ArkMap):
-        if map == ArkMap.ISLAND:
-            self.map = _FtpArkMap.ISLAND
-        elif map == ArkMap.ABERRATION:
-            self.map = _FtpArkMap.ABERRATION
-        elif map == ArkMap.RAGNAROK:
-            self.map = _FtpArkMap.RAGNAROK
-        elif map == ArkMap.LOST_COLONY:
-            self.map = _FtpArkMap.LOST_COLONY
-        else:
-            raise ValueError(f"Map {map} is not supported, but you can add it in this file")
+        if not isinstance(map, ArkMap):
+            raise ValueError(f"Map {map} is not an ArkMap")
+        # The save folder on the server is <file name>_WP, as in a local install.
+        self.map = {"folder": map.to_file_name()}
 
     def _check_map(self, map: dict):
         if map is None and self.map is None:
@@ -215,6 +211,25 @@ class ArkFtpClient:
             self.ftp.cwd(location)
 
         self.ftp.cwd(map["folder"] + SAVE_FOLDER_EXTENSION) 
+
+    def read_server_log(self, tail_bytes: int = 256 * 1024):
+        """The end of the server's current ShooterGame.log: ``(text, modified_utc or None)``."""
+        self.ftp.cwd("/")
+        for location in LOG_FOLDER_LOCATION:
+            self.ftp.cwd(location)
+        self.ftp.voidcmd("TYPE I")  # SIZE needs binary mode
+        size = self.ftp.size(SERVER_LOG_FILE) or 0
+        offset = max(0, size - tail_bytes)
+        data = bytearray()
+        self.ftp.retrbinary("RETR " + SERVER_LOG_FILE, data.extend, rest=offset or None)
+        try:
+            modified = _parse_mdtm_to_utc(self.ftp.sendcmd("MDTM " + SERVER_LOG_FILE))
+        except ftplib.error_perm:
+            modified = None
+        text = data.decode("utf-8", errors="replace")
+        if offset:
+            text = text.split("\n", 1)[-1]  # drop the partial first line
+        return text, modified
 
     def __nav_to_ini_files(self):
         self.ftp.cwd("/")
