@@ -21,10 +21,26 @@ class ArkMap(Enum):
 
     def to_file_name(self) -> str:
         """
-        Converts the enum value to a file name.
+        The map's name in ASA file and folder names (``<name>_WP/<name>_WP.ark``).
         :return: The file name of the map.
         """
+        override = _FILE_NAMES.get(self.name)
+        if override is not None:
+            return override
         return self.name.replace('_', ' ').title().replace(' ', '')
+
+    @property
+    def is_genesis(self) -> bool:
+        """GENESIS and GENESIS1 both name ASA's Genesis Part 1 (``Genesis_WP``)."""
+        return self in (ArkMap.GENESIS, ArkMap.GENESIS1)
+
+
+# Maps whose ASA folder is not their enum name in CamelCase.
+_FILE_NAMES = {
+    "GENESIS1": "Genesis",
+    "ISLAND": "TheIsland",
+    "CLUB_ARK": "BobsMissions",
+}
     
 class SubMap(Enum):
     pass
