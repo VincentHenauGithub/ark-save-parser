@@ -33,6 +33,9 @@ class ArkGameObject(ArkPropertyContainer):
 
     blueprint: Optional[str] = None
     location: Optional[ActorTransform] = None
+    # True for the objects read from the hibernation store (they have no binary
+    # in the game table, so they can be read but not edited).
+    is_hibernated: bool = False
 
     names: List[str] = field(default_factory=list)
     name_metadata: List[_NameMetadata] = field(default_factory=list)
