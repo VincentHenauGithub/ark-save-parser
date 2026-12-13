@@ -121,7 +121,13 @@ class Structure(ParsedObjectBase):
             self.binary.replace_u32(bed, random.randint(0, 2**31 - 1))
         super().reidentify(new_uuid, update=update)
 
+    def _refuse_if_hibernated(self, action: str):
+        if self.is_hibernated:
+            raise ValueError(f"{self.object.blueprint} ({self.object.uuid}) is in the hibernation store: "
+                             f"it can be read, not {action}")
+
     def remove_from_save(self, save: AsaSave):
+        self._refuse_if_hibernated("removed")
         save.remove_obj_from_db(self.object.uuid)
 
     def is_owned_by(self, owner: ObjectOwner):

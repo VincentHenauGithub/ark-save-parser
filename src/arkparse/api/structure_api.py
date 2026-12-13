@@ -262,14 +262,21 @@ class StructureApi:
         structures = self.get_at_location(map, coords, radius)
         
         removed = []
+        hibernated = 0
         for uuid, obj in structures.items():
             if (owner_tribe_id is None and owner_tribe_name is None) or obj.owner.tribe_id == owner_tribe_id or obj.owner.tribe_name == owner_tribe_name:
+                if obj.is_hibernated:
+                    # Not in the game table: the hibernation store is read only.
+                    hibernated += 1
+                    continue
                 # The structure's own removal also takes its inventory and items.
                 obj.remove_from_save(self.save)
                 removed.append(uuid)
                 self.parsed_structures.pop(uuid, None)
 
         ArkSaveLogger.api_log(f"Removed {len(removed)} structures at location {coords} on map {map.name}")
+        if hibernated:
+            ArkSaveLogger.warning_log(f"Kept {hibernated} hibernated structures at location {coords}: the hibernation store is read only")
 
         return removed
 
@@ -367,6 +374,10 @@ class StructureApi:
         return result
      
     def modify_structures(self, structures: Dict[UUID, Union[Structure, StructureWithInventory]], new_owner: ObjectOwner = None, new_max_health: float = None):
+        hibernated = [key for key, obj in structures.items() if obj.is_hibernated]
+        if hibernated:
+            # Checked first, so that no structure is changed when the call is refused.
+            raise ValueError(f"{len(hibernated)} of the structures are in the hibernation store (read only), e.g. {hibernated[0]}")
         for key, obj in structures.items():
             for uuid in obj.linked_structure_uuids:
                 if uuid not in structures.keys():

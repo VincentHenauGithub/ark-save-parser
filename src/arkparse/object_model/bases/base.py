@@ -97,7 +97,16 @@ class Base:
             self.keystone = None
             self.owner = None
 
+    def _refuse_if_hibernated(self, action: str):
+        hibernated = [uuid for uuid, structure in self.structures.items() if structure.is_hibernated]
+        if hibernated:
+            # Checked first, so that the base is not left half changed.
+            raise ValueError(f"Cannot {action}: {len(hibernated)} of its structures are in the hibernation store "
+                             f"(read only), e.g. {hibernated[0]}")
+
     def move_to(self, new_location: ActorTransform, save: AsaSave = None):
+        if save is not None:
+            self._refuse_if_hibernated("move the base in the save")
         offset_x = new_location.x - self.location.x
         offset_y = new_location.y - self.location.y
         offset_z = new_location.z - self.location.z
@@ -122,12 +131,14 @@ class Base:
             self.__determine_location()
 
     def set_owner(self, new_owner: ObjectOwner):
+        self._refuse_if_hibernated("change the owner of the base")
         for uuid, structure in self.structures.items():
             # print(f"Setting owner {new_owner} for structure {structure.object.uuid}")
             structure.owner.replace_self_with(new_owner, structure.binary)
             structure.update_binary()
 
     def store_binary(self, path: Path):
+        self._refuse_if_hibernated("export the base")
         path.mkdir(parents=True, exist_ok=True)
         with open(path / "base.json", "w") as f:
             json.dump(self.__serialize(), f, indent=4)

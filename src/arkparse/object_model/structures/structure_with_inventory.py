@@ -121,6 +121,7 @@ class StructureWithInventory(Structure):
         self.set_item_quantity(self.count_items())
 
     def remove_from_save(self, save: AsaSave):
+        self._refuse_if_hibernated("removed")
         inventory = self.inventory
         if inventory is not None and inventory.object is not None:
             # item_classes holds exactly the items present in the save.
