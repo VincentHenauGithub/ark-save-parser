@@ -45,6 +45,7 @@ have no binary in the game table), so the object model classes (Structure,
 
 from __future__ import annotations
 
+import math
 import struct
 from dataclasses import dataclass, field
 from typing import Callable, Dict, List, Optional, Tuple
@@ -110,7 +111,7 @@ class HibernatedObject:
 
 
 class _Reader:
-    __slots__ = ("b", "p", "names", "imports", "unresolved", "resolve")
+    __slots__ = ("b", "p", "names", "imports", "unresolved", "resolve", "errors")
 
     def __init__(self, data: bytes, names: List[str], imports: List[Tuple[str, str, bool]],
                  resolve: Callable[[str], Optional[UUID]]):
@@ -120,6 +121,7 @@ class _Reader:
         self.imports = imports
         self.unresolved: List[str] = []
         self.resolve = resolve
+        self.errors: List[str] = []
 
     def _unpack(self, fmt: str, size: int):
         v = struct.unpack_from(fmt, self.b, self.p)[0]
@@ -229,8 +231,10 @@ def _read_value(r: _Reader, type_node: Tuple[str, list], size: int, tag_flags: i
     if t == "ArrayProperty":
         inner = params[0] if params else ("", [])
         count = r.i32()
+        if count < 0 or count > len(r.b) - r.p:
+            raise HibernationFormatError(f"invalid array length {count}")
         return [_read_array_element(r, inner) for _ in range(count)]
-    return bytes(r.b[r.p:r.p + size])
+    raise HibernationFormatError(f"unsupported property type {t}")
 
 
 def _read_array_element(r: _Reader, inner: Tuple[str, list]):
@@ -276,12 +280,22 @@ def _read_properties(r: _Reader) -> List[ArkProperty]:
             r.guid()
         if tag_flags & _TAG_HAS_PROPERTY_EXTENSIONS:
             r.u8()
+        if size < 0 or r.p + size > len(r.b):
+            raise HibernationFormatError(f"property {name} has an invalid size ({size})")
         start = r.p
         try:
             value = _read_value(r, type_node, size, tag_flags)
-        except Exception as e:  # keep going: the size tells where the next property starts
+        except Exception as e:
+            # Left out (and reported): keep going, the size tells where the next property starts.
             ArkSaveLogger.warning_log(f"Hibernation store: could not read {name} ({type_node[0]}): {e}")
-            value = bytes(r.b[start:start + size])
+            r.errors.append(f"property {name} ({type_node[0]}) left out: {e}")
+            r.p = start + size
+            continue
+        if type_node[0] != "BoolProperty" and r.p != start + size:
+            # The value was not as long as its tag says: it is damaged.
+            r.errors.append(f"property {name} ({type_node[0]}) left out: {r.p - start} bytes read, {size} expected")
+            r.p = start + size
+            continue
         r.p = start + size
         prop = ArkProperty(name, _value_type_name(type_node[0]), array_index, 0, value)
         prop.nr_of_bytes = size
@@ -305,15 +319,57 @@ class HibernationStore:
         self._external_resolve = resolve_name
         self._links_to: Optional[Dict[UUID, List[UUID]]] = None
 
+        # Read state. A save without hibernation store has found == False; a store
+        # that could not be read entirely has is_complete == False, with the reasons
+        # below (what could still be read is in `objects`).
+        self.found: bool = False
+        self.read_error: Optional[str] = None       # the store stopped being readable
+        self.object_errors: Dict[int, str] = {}     # record index -> why the object was skipped
+        self.property_errors: Dict[int, List[str]] = {}  # record index -> properties kept as raw bytes
+        self.expected_count: Optional[int] = None   # number of records the store announces
+
         if offset is None:
             offset = HibernationStore.find(data)
         if offset is None:
             return
-        self._parse(data, offset, get_name)
+        self.found = True
+        try:
+            self._parse(data, offset, get_name)
+        except Exception as e:
+            self.read_error = f"{type(e).__name__}: {e}"
+        if not self.is_complete:
+            ArkSaveLogger.error_log(f"Hibernation store not read entirely: {self.error_summary()}")
+
+    @property
+    def is_complete(self) -> bool:
+        """True when every hibernated object was read (or the save has no store)."""
+        return self.read_error is None and not self.object_errors and not self.property_errors
+
+    def error_summary(self) -> Optional[str]:
+        if self.is_complete:
+            return None
+        parts = []
+        if self.read_error is not None:
+            parts.append(self.read_error)
+        if self.object_errors:
+            index, error = next(iter(self.object_errors.items()))
+            parts.append(f"{len(self.object_errors)} object(s) skipped (first: record {index}: {error})")
+        if self.property_errors:
+            index, errors = next(iter(self.property_errors.items()))
+            parts.append(f"{len(self.property_errors)} object(s) with unreadable properties (first: record {index}: {errors[0]})")
+        total = "?" if self.expected_count is None else self.expected_count
+        parts.append(f"{len(self.objects)} of {total} objects read")
+        return "; ".join(parts)
+
+    def raise_on_error(self) -> None:
+        """Raises HibernationFormatError when the store could not be read entirely."""
+        if not self.is_complete:
+            raise HibernationFormatError(self.error_summary())
 
     @staticmethod
     def find(data: bytes) -> Optional[int]:
         """Offset of the magic number, or None when the save has no hibernation store."""
+        candidates = []
         pos = data.find(_MAGIC_BYTES)
         while pos >= 0:
             # The magic is followed by a plausible class count and a class path.
@@ -321,8 +377,12 @@ class HibernationStore:
                 count, length = struct.unpack_from("<ii", data, pos + 4)
                 if 0 <= count < 100000 and 0 < length < 1024 and data[pos + 12:pos + 13] == b"/":
                     return pos
+            # Damaged store: the magic is still preceded by the store version.
+            if pos >= 4 and 0 < struct.unpack_from("<i", data, pos - 4)[0] < 1000:
+                candidates.append(pos)
             pos = data.find(_MAGIC_BYTES, pos + 1)
-        return None
+        # Reported as found (and unreadable) rather than as absent.
+        return candidates[-1] if candidates else None
 
     def _parse(self, data: bytes, offset: int, get_name: Callable[[int], Optional[str]]):
         def name_of(name_id: int) -> str:
@@ -341,17 +401,25 @@ class HibernationStore:
             p += 4
             return v
 
-        count = i32()
+        def count_of(what: str, item_size: int) -> int:
+            count = i32()
+            if count < 0 or p + count * item_size > len(data):
+                raise HibernationFormatError(f"invalid {what} count {count} at offset {p - 4}")
+            return count
+
+        count = count_of("class", 5)
         for _ in range(count):
             length = i32()
+            if length <= 0 or length > 4096 or p + length > len(data):
+                raise HibernationFormatError(f"invalid class name length {length} at offset {p - 4}")
             self.classes.append(data[p:p + length].rstrip(b"\x00").decode("utf-8", errors="replace"))
             p += length
-        count = i32()
+        count = count_of("class id", 4)
         self.class_ids = list(struct.unpack_from(f"<{count}i", data, p)); p += 4 * count
-        count = i32()
+        count = count_of("class flag", 1)
         self.class_flags = list(data[p:p + count]); p += count
 
-        count = i32()
+        count = count_of("object name", 12)
         for i in range(count):
             name_id, number, _index = struct.unpack_from("<IIi", data, p)
             p += 12
@@ -362,43 +430,46 @@ class HibernationStore:
             self.object_paths.append(path)
             self.object_names.append(_fname_str(path.split(".")[-1], number))
 
-        count = i32()
+        count = count_of("local name", 8)
         for _ in range(count):
             name_id, number = struct.unpack_from("<II", data, p)
             p += 8
             self.local_names.append(_fname_str(name_of(name_id), number))
 
-        record_count = i32()
+        record_count = count_of("record", 60)
+        self.expected_count = record_count
+
+        # Records are read one after the other: one that cannot be read stops the
+        # reading (the position of the next one is unknown), the ones before it are kept.
         raw_records = []
-        for _ in range(record_count):
-            x, y, z, unknown, header_size = struct.unpack_from("<dddfi", data, p)
-            p += 32
-            header = struct.unpack_from(f"<{header_size // 4}i", data, p)
-            p += header_size
-            if header[:3] != (5, 522, 1018):
-                ArkSaveLogger.warning_log(f"Hibernation store: unexpected record versions {header[:3]}")
-            import_count = header[3]
-            imports = [(self.object_names[i], self.object_paths[i], self.object_names[i] == self.object_paths[i].split(".")[-1])
-                       for i in header[4:4 + import_count]]
-            object_size = i32()
-            blob = data[p:p + object_size]
-            p += object_size
-            summary, p = self._read_summary(data, p)
-            raw_records.append(((x, y, z), imports, blob, summary))
+        for index in range(record_count):
+            start = p
+            try:
+                record, p = self._read_record(data, p)
+            except Exception as e:
+                self.read_error = f"record {index} of {record_count} (offset {start}) could not be read: {e}"
+                break
+            raw_records.append((index,) + record)
+        if self.read_error is None and p != len(data):
+            self.read_error = f"{len(data) - p} unexpected byte(s) after the last record (offset {p})"
 
         # First pass: names and UUIDs, so that references between hibernated
         # objects can be resolved to UUIDs in the second pass.
         decompressed = []
         own_names: Dict[str, UUID] = {}
-        for location, imports, blob, summary in raw_records:
-            inflated = ArkBinaryParser._wildcard_decompress(bytes(blob))
-            r = _Reader(inflated, self.local_names, imports, lambda _n: None)
-            r.u32()
-            obj_uuid = r.guid()
-            decompressed.append((inflated, location, imports, summary))
-            # The object name follows the class; read it now.
-            r.fname(); r.u32()
-            names = [r.fname() for _ in range(r.i32())]
+        for index, location, imports, blob, summary in raw_records:
+            try:
+                inflated = ArkBinaryParser._wildcard_decompress(bytes(blob))
+                r = _Reader(inflated, self.local_names, imports, lambda _n: None)
+                r.u32()
+                obj_uuid = r.guid()
+                # The object name follows the class; read it now.
+                r.fname(); r.u32()
+                names = [r.fname() for _ in range(r.i32())]
+            except Exception as e:
+                self.object_errors[index] = f"{type(e).__name__}: {e}"
+                continue
+            decompressed.append((index, inflated, location, imports, summary))
             if names:
                 own_names[names[0]] = obj_uuid
 
@@ -409,12 +480,49 @@ class HibernationStore:
                 return self._external_resolve(name)
             return None
 
-        for inflated, location, imports, summary in decompressed:
+        for index, inflated, location, imports, summary in decompressed:
             try:
-                obj = self._read_object(inflated, location, imports, summary, resolve)
-                self.objects[obj.uuid] = obj
+                obj, property_errors = self._read_object(inflated, location, imports, summary, resolve)
             except Exception as e:
-                ArkSaveLogger.error_log(f"Hibernation store: could not read an object: {e}")
+                self.object_errors[index] = f"{type(e).__name__}: {e}"
+                continue
+            if obj.uuid in self.objects:
+                self.object_errors[index] = f"duplicate object {obj.uuid}"
+                continue
+            self.objects[obj.uuid] = obj
+            if property_errors:
+                self.property_errors[index] = property_errors
+
+    def _read_record(self, data: bytes, p: int):
+        """Reads the record at p; returns ((location, imports, object bytes, summary), next position)."""
+        def check(condition: bool, message: str):
+            if not condition:
+                raise HibernationFormatError(message)
+
+        check(p + 36 <= len(data), "truncated record")
+        x, y, z, _unknown, header_size = struct.unpack_from("<dddfi", data, p)
+        p += 32
+        check(all(math.isfinite(v) and abs(v) < 1e8 for v in (x, y, z)), f"invalid location ({x}, {y}, {z})")
+        check(16 <= header_size <= 16 + 4 * len(self.object_names) and header_size % 4 == 0
+              and p + header_size <= len(data), f"invalid header size {header_size}")
+        header = struct.unpack_from(f"<{header_size // 4}i", data, p)
+        p += header_size
+        check(header[:3] == (5, 522, 1018), f"unknown record versions {header[:3]}")
+        import_count = header[3]
+        check(import_count == header_size // 4 - 4, f"invalid import count {import_count}")
+        indices = header[4:4 + import_count]
+        check(all(0 <= i < len(self.object_names) for i in indices), "import index out of range")
+        imports = [(self.object_names[i], self.object_paths[i], self.object_names[i] == self.object_paths[i].split(".")[-1])
+                   for i in indices]
+        check(p + 4 <= len(data), "truncated record")
+        object_size = struct.unpack_from("<i", data, p)[0]
+        p += 4
+        check(0 < object_size and p + object_size <= len(data), f"invalid object size {object_size}")
+        blob = data[p:p + object_size]
+        p += object_size
+        summary, p = self._read_summary(data, p)
+        check(1 <= summary.class_id <= len(self.classes), f"invalid class id {summary.class_id}")
+        return ((x, y, z), imports, blob, summary), p
 
     def _read_summary(self, data: bytes, p: int) -> Tuple[HibernationSummary, int]:
         start = p
@@ -423,32 +531,64 @@ class HibernationStore:
         decay, _z0, yaw, _a, _b = struct.unpack_from("<fifii", data, p); p += 20
         _c, flag1, flag2, _d, structure_id, _e = struct.unpack_from("<HBBiIi", data, p); p += 16
         n = struct.unpack_from("<i", data, p)[0]; p += 4
+        if not 0 <= n <= 4096:
+            raise HibernationFormatError(f"invalid linked structure count {n}")
         linked = list(struct.unpack_from(f"<{n}I", data, p)); p += 4 * n
         n = struct.unpack_from("<i", data, p)[0]; p += 4
+        if not 0 <= n <= 4096:
+            raise HibernationFormatError(f"invalid placed-on-floor structure count {n}")
         on_floor = list(struct.unpack_from(f"<{n}I", data, p)); p += 4 * n
         p += 12  # unknown (mostly zeros)
+        if p > len(data):
+            raise HibernationFormatError("truncated record summary")
         return HibernationSummary(class_id, team, last_ally, decay, yaw, (flag1, flag2), structure_id,
                                   linked, on_floor, bytes(data[start:p])), p
 
     def _read_object(self, inflated: bytes, location, imports: List[Tuple[str, str, bool]], summary: HibernationSummary,
-                     resolve: Callable[[str], Optional[UUID]]) -> HibernatedObject:
+                     resolve: Callable[[str], Optional[UUID]]) -> Tuple[HibernatedObject, List[str]]:
+        def check(condition: bool, message: str):
+            if not condition:
+                raise HibernationFormatError(message)
+
         r = _Reader(inflated, self.local_names, imports, resolve)
         r.u32()  # 1
         obj_uuid = r.guid()
         blueprint = r.fname()
+        check(blueprint == self.classes[summary.class_id - 1],
+              f"class {blueprint} does not match the record summary ({self.classes[summary.class_id - 1]})")
         r.u32()  # 0
-        names = [r.fname() for _ in range(r.i32())]
+        name_count = r.i32()
+        check(0 <= name_count <= 64, f"invalid name count {name_count}")
+        names = [r.fname() for _ in range(name_count)]
         r.i32(); r.u16(); r.u16()  # section, unknown, 0
         rotation = ArkRotator()
         if r.u32() == 1:
-            r.f32(); r.f32(); r.f32()  # location (floats; the record header has it as doubles)
+            fx, fy, fz = r.f32(), r.f32(), r.f32()  # location as floats (the record header has it as doubles)
+            check(abs(fx - location[0]) < 1 and abs(fy - location[1]) < 1 and abs(fz - location[2]) < 1,
+                  "location does not match the record header")
             pitch, yaw, roll = r.f32(), r.f32(), r.f32()
             rotation = ArkRotator(pitch=pitch, yaw=yaw, roll=roll)
         properties_offset = r.u32()
         r.u32()  # 0
+        check(r.p <= properties_offset < len(r.b), f"invalid properties offset {properties_offset}")
         r.p = properties_offset
         r.u8()  # serialization control byte
         properties = _read_properties(r)
+        # The object ends with 1 and its UUID again.
+        check(bytes(r.b[r.p:]) == b"\x01\x00\x00\x00" + obj_uuid.bytes, "object end does not match its UUID")
+
+        # The summary repeats some values of the object: a difference means one of
+        # the two copies is damaged (the object is kept, and reported).
+        values = {prop.name: prop.value for prop in properties}
+        if values.get("StructureID", summary.structure_id) != summary.structure_id:
+            r.errors.append(f"StructureID {values['StructureID']} differs from the summary ({summary.structure_id})")
+        if values.get("TargetingTeam", summary.targeting_team) != summary.targeting_team:
+            r.errors.append(f"TargetingTeam {values['TargetingTeam']} differs from the summary ({summary.targeting_team})")
+        last_ally = values.get("LastInAllyRangeTimeSerialized")
+        if isinstance(last_ally, float) and last_ally != summary.last_in_ally_range_time:
+            r.errors.append(f"LastInAllyRangeTimeSerialized {last_ally} differs from the summary ({summary.last_in_ally_range_time})")
+        if abs(rotation.yaw - summary.yaw) > 0.01:
+            r.errors.append(f"yaw {rotation.yaw} differs from the summary ({summary.yaw})")
 
         transform = ActorTransform(vector=ArkVector(x=location[0], y=location[1], z=location[2]), rotator=rotation)
 
@@ -460,7 +600,7 @@ class HibernationStore:
         obj.is_hibernated = True
         return HibernatedObject(obj_uuid, blueprint, names[0] if names else "", transform, obj,
                                 [path if is_class else name for name, path, is_class in imports],
-                                sorted(set(r.unresolved)), summary)
+                                sorted(set(r.unresolved)), summary), r.errors
 
     def links_to(self, obj_uuid: UUID) -> List[UUID]:
         """Hibernated pieces whose LinkedStructures include the given object.

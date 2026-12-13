@@ -474,9 +474,13 @@ class AsaSave:
                         add(SaveConnection.byte_array_to_uuid(key), binary)
         return result
 
-    def get_hibernation_store(self) -> HibernationStore:
+    def get_hibernation_store(self, strict: bool = False) -> HibernationStore:
         """Reads (once) the hibernation store of the save. Its objects also get
-        an entry in the actor transforms, like the game table objects."""
+        an entry in the actor transforms, like the game table objects.
+
+        A store that could not be read entirely keeps what could be read and
+        reports why (found, is_complete, read_error, object_errors, property_errors,
+        error_summary()); with strict=True, HibernationFormatError is raised instead."""
         if self._hibernation_store is None:
             parser = self.get_custom_value("GameModeCustomBytes")
             data = bytes(parser.byte_buffer) if parser is not None else b""
@@ -492,16 +496,15 @@ class AsaSave:
                         live_names = self._game_object_names()
                     return live_names.get(name)
 
-                try:
-                    self._hibernation_store = HibernationStore(data, self.save_context.get_name, resolve, offset)
-                except Exception as e:
-                    ArkSaveLogger.error_log(f"Could not read the hibernation store: {e}")
-                    self._hibernation_store = HibernationStore(b"", self.save_context.get_name, offset=None)
+                # Read errors are kept by the store itself (see HibernationStore.is_complete).
+                self._hibernation_store = HibernationStore(data, self.save_context.get_name, resolve, offset)
             if self._hibernation_store.objects and self.save_context.actor_transforms is None:
                 self.save_context.actor_transforms = {}
             for obj_uuid, hibernated in self._hibernation_store.objects.items():
                 self.save_context.actor_transforms.setdefault(obj_uuid, hibernated.location)
             ArkSaveLogger.save_log(f"Hibernation store: {len(self._hibernation_store)} objects")
+        if strict:
+            self._hibernation_store.raise_on_error()
         return self._hibernation_store
 
     def get_hibernated_objects(self) -> Dict[uuid.UUID, ArkGameObject]:
