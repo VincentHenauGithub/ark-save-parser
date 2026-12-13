@@ -32,7 +32,11 @@ Layout (all integers little endian):
                                         compressed with the "wildcard" scheme
                                         (no zlib); names are uint16 indices into
                                         the L names + uint32 number, object
-                                        references are int32 (-1 = first import)
+                                        references are int32 (-1 = first import);
+                                        after the object's closing (1, UUID),
+                                        components serialized with it may follow
+                                        (painted signs: the painting component,
+                                        as properties then 1, UUID, 0)
         summary                         class id, team, last ally range time,
                                         decay period, yaw, StructureID, linked
                                         StructureIDs, ... (redundant with the
@@ -99,6 +103,19 @@ class HibernationSummary:
 
 
 @dataclass
+class HibernatedSubobject:
+    """A component serialized with its actor (the painting of a painted sign)."""
+    uuid: UUID
+    properties: List[ArkProperty]
+
+    def get_property_value(self, name: str, default=None):
+        for prop in self.properties:
+            if prop.name == name:
+                return prop.value
+        return default
+
+
+@dataclass
 class HibernatedObject:
     uuid: UUID
     blueprint: str
@@ -108,6 +125,7 @@ class HibernatedObject:
     imports: List[str]  # objects and classes the object refers to
     unresolved_references: List[str] = field(default_factory=list)
     summary: Optional[HibernationSummary] = None
+    subobjects: List[HibernatedSubobject] = field(default_factory=list)
 
 
 class _Reader:
@@ -575,7 +593,20 @@ class HibernationStore:
         r.u8()  # serialization control byte
         properties = _read_properties(r)
         # The object ends with 1 and its UUID again.
-        check(bytes(r.b[r.p:]) == b"\x01\x00\x00\x00" + obj_uuid.bytes, "object end does not match its UUID")
+        end = b"\x01\x00\x00\x00" + obj_uuid.bytes
+        check(bytes(r.b[r.p:r.p + 20]) == end, "object end does not match its UUID")
+        r.p += 20
+        # Components serialized with the actor follow (the painting of a painted
+        # sign): control byte, properties, then 1, the component UUID and 0.
+        subobjects = []
+        while r.p < len(r.b):
+            check(len(subobjects) < 16, "too many subobjects")
+            r.u8()  # serialization control byte
+            sub_properties = _read_properties(r)
+            check(r.u32() == 1, "subobject end marker missing")
+            sub_uuid = r.guid()
+            check(r.u32() == 0, "subobject does not end with 0")
+            subobjects.append(HibernatedSubobject(sub_uuid, sub_properties))
 
         # The summary repeats some values of the object: a difference means one of
         # the two copies is damaged (the object is kept, and reported).
@@ -600,7 +631,7 @@ class HibernationStore:
         obj.is_hibernated = True
         return HibernatedObject(obj_uuid, blueprint, names[0] if names else "", transform, obj,
                                 [path if is_class else name for name, path, is_class in imports],
-                                sorted(set(r.unresolved)), summary), r.errors
+                                sorted(set(r.unresolved)), summary, subobjects), r.errors
 
     def links_to(self, obj_uuid: UUID) -> List[UUID]:
         """Hibernated pieces whose LinkedStructures include the given object.
