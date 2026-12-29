@@ -9,6 +9,8 @@
 
 ### New: live servers
 - `arkparse.bridge`: find, spawn and change things on a running server through the ArkparseBridge mod. See its [readme](src/arkparse/bridge/README.md), the [examples](examples/bridge) and, for other languages, the [API description](src/arkparse/bridge/asyncapi.md).
+- `arkparse.shop`: run a points shop in the game through the ArkparseShop mod. See its [readme](src/arkparse/shop/README.md), the [examples](examples/shop) and the [API description](src/arkparse/shop/asyncapi.md).
+- Both have a simulated server to try things on: `arkparse.bridge.testing` and `arkparse.shop.testing`.
 - An RCON client that keeps its connection open.
 
 ### New: save files

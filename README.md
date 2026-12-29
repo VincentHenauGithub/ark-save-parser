@@ -44,6 +44,7 @@ I just hope it's usefull for someone!
 - **Stackable API**: Simple API for parsing basic resources, ammo, structure items and such...
 - **Json API**: Simple API for exporting data as JSON.
 - **Live server bridge**: Spawn, change and follow things on a running server through the ArkparseBridge mod. See the [bridge readme](https://github.com/VincentHenauGithub/ark-save-parser/blob/main/src/arkparse/bridge/README.md) and [examples](https://github.com/VincentHenauGithub/ark-save-parser/tree/main/examples/bridge).
+- **Points shop**: Run an in-game shop with a program of your own, through the ArkparseShop mod. See the [shop readme](https://github.com/VincentHenauGithub/ark-save-parser/blob/main/src/arkparse/shop/README.md) and [examples](https://github.com/VincentHenauGithub/ark-save-parser/tree/main/examples/shop).
 - **General Tools**: Create custom save file content or perform bulk modifications.
 
 ---
