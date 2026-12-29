@@ -78,8 +78,8 @@ class ArkTribeRankGroup:
     
     def to_json_obj(self):
         return {
-            "name": self.name,
-            "rank": self.rank,
+            "name": self.rank_group_name,
+            "rank": self.rank_group_rank,
             "inventory_rank": self.inventory_rank,
             "structure_activation_rank": self.structure_activation_rank,
             "new_structure_activation_rank": self.new_structure_activation_rank,
@@ -91,21 +91,21 @@ class ArkTribeRankGroup:
             "max_demotion_group_rank": self.max_demotion_group_rank,
             "max_banishment_group_rank": self.max_banishment_group_rank,
             "num_invites_remaining": self.num_invites_remaining,
-            "prevent_structure_demolish": self.prevent_structure_demolish,
-            "prevent_structure_attachment": self.prevent_structure_attachment,
-            "prevent_structure_build_in_range": self.prevent_structure_build_in_range,
-            "prevent_unclaiming": self.prevent_unclaiming,
-            "allow_invites": self.allow_invites,
-            "limit_invites": self.limit_invites,
-            "allow_demotions": self.allow_demotions,
-            "allow_promotions": self.allow_promotions,
-            "allow_banishments": self.allow_banishments,
-            "prevent_wireless_crafting": self.prevent_wireless_crafting,
+            "prevent_structure_demolish": self.b_prevent_structure_demolish,
+            "prevent_structure_attachment": self.b_prevent_structure_attachment,
+            "prevent_structure_build_in_range": self.b_prevent_structure_build_in_range,
+            "prevent_unclaiming": self.b_prevent_unclaiming,
+            "allow_invites": self.b_allow_invites,
+            "limit_invites": self.b_limit_invites,
+            "allow_demotions": self.b_allow_demotions,
+            "allow_promotions": self.b_allow_promotions,
+            "allow_banishments": self.b_allow_banishments,
+            "prevent_wireless_crafting": self.b_prevent_wireless_crafting,
             "teleport_members_rank": self.teleport_members_rank,
             "teleport_dinos_rank": self.teleport_dinos_rank,
-            "is_default_rank": self.is_default_rank,
-            "allow_ping": self.allow_ping,
-            "allow_rally_point": self.allow_rally_point
+            "is_default_rank": self.b_default_rank,
+            "allow_ping": self.b_allow_ping,
+            "allow_rally_point": self.b_allow_rally_point
         }
     
     def to_json_str(self):

@@ -65,5 +65,9 @@ class ArkTribeAlliance:
     def __str__(self) -> str:
         return f"name:{self.name} id:{self.id} members:{self.member_names} member_ids:{self.member_ids} admin_ids:{self.admin_ids}"
 
+    def to_json_obj(self):
+        return {"name": self.name, "id": self.id, "member_names": self.member_names,
+                "member_ids": self.member_ids, "admin_ids": self.admin_ids}
+
 
 
