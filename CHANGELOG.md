@@ -17,6 +17,7 @@
 - Structures: locks, power, skins and colors; more for turrets, generators, crop plots, signs, beds and death bags.
 - Tribes: admins, alliances, rank groups and a log you can search.
 - `StackableApi` counts what is in dedicated storage boxes.
+- `PlayerApi.left_out_players` and `left_out_tribes` list the records that couldn't be read, with the reason.
 - Wild dinos in version 10 hibernation stores are read.
 - Saves are read faster: opening one, everything that asks for certain classes, `BaseApi.get_all_bases` and the players of a server with many tribes.
 - `EquipmentApi` also gives harpoon launchers, Tek railguns, electric prods, climbing picks and Goo guns (weapons), and Mek backpacks and Doggo saddles (saddles).
@@ -25,6 +26,7 @@
 ### New: server settings and maps
 - `arkparse.config`: read and write Game.ini, GameUserSettings.ini and Engine.ini, with a catalogue of the settings and the game's loot tables.
 - FTP: a settings file is put up whole or not at all, and a save can be replaced.
+- A warning in the log when map coordinates are asked for on Crystal Isles or Deimos: those maps aren't measured yet, so the numbers differ from the game's.
 - Map pictures for Astraeos, Extinction, Genesis 2, Ragnarok, Scorched Earth, The Center and Valguero.
 
 ### Fixed
