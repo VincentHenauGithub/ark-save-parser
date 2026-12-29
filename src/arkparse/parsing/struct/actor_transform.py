@@ -12,6 +12,7 @@ import math
 if TYPE_CHECKING:
     from arkparse.parsing.ark_binary_parser import ArkBinaryParser
 from arkparse.enums.ark_map import ArkMap, SubMap
+from arkparse.logging import ArkSaveLogger
 from .ark_vector import ArkVector
 from .ark_rotator import ArkRotator
 
@@ -36,6 +37,12 @@ def _resolve_sub_map_name(sub_map_name: Optional[str | SubMap]) -> Optional[str]
         return sub_map_name
     else:
         raise ValueError(f"Invalid sub_map_name: {sub_map_name}")
+
+@lru_cache(maxsize=None)    # once per map
+def _warn_not_measured(map: ArkMap) -> None:
+    ArkSaveLogger.warning_log(f"{map.name} has not been measured: its map coordinates are worked out with "
+                              "the size of The Island and differ from those in the game")
+
 
 @dataclass
 class Bounds:
@@ -178,6 +185,8 @@ class MapCoordinateParameters:
                 )
             ]
         else:  # Fallback MinimapData_Base (ex : The Island)
+            if map not in (ArkMap.THE_ISLAND, ArkMap.ISLAND, None):
+                _warn_not_measured(map)
             self.map_data = [
                 MapData(
                     origin=Bounds(-342900.0, -342900.0, -15000.0, 342900.0, 342900.0, 54695.0),

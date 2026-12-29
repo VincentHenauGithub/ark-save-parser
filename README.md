@@ -38,7 +38,7 @@ I just hope it's usefull for someone!
 - **Player API**: Retrieve player and tribe data, including inventory details.
 - **Structure API**: Analyze and filter structures by location, owner, and other criteria, create heatmaps and more...
 - **Equipment API**: Explore equipment, armor, and saddles. Retrieve blueprints or create and insert custom items.
-- **Dino API**: Analyze dino data, generate heatmaps, find specific dinos, or track stats like mutations and levels.
+- **Dino API**: Analyze dino data, generate heatmaps, find specific dinos, or track stats like mutations and levels. Dinos carry their in-game names: `dino.get_game_name()`, and `dino_name` and `dinos_named` in `arkparse.classes`.
 - **Egg API**: Find fertilized eggs and embryos with their species, stats, mutations, sex, parents and place.
 - **Base API**: Export and import entire bases for custom scenarios.
 - **Stackable API**: Simple API for parsing basic resources, ammo, structure items and such...
@@ -258,7 +258,7 @@ save_path = Path.cwd() / "Ragnarok_WP.ark" # replace with path to your save file
 save = AsaSave(save_path) # loads save file
 json_api = JsonApi(save) # initializes the JSON API
 
-json_api.export_items() # exports items to JSON
+json_api.export_items() # exports items to JSON; all_item_classes=True adds structures as items, skins, costumes, dyes, trophies, ...
 ```
 
 ---

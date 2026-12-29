@@ -2,6 +2,7 @@ from .consumables import Consumables
 from .placed_structures import PlacedStructures
 from .structure_items import StructureItems
 from .dinos import Dinos
+from .dino_names import dino_name, dinos_named, game_name
 from .dino_components import DinoComponents
 from .resources import Resources
 from .player import Player

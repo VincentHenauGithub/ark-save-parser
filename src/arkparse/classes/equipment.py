@@ -147,6 +147,13 @@ class Saddles:
     titan_dragon_platform: str = "/Game/Dragontopia/Dragons/TitanDragon/Saddle/PrimalItemArmor_TitanDragonSaddle_Platform.PrimalItemArmor_TitanDragonSaddle_Platform_C"
     x_wing: str = "/Game/Dragontopia/Dragons/XWing/Saddle/PrimalItemArmor_XWingSaddle.PrimalItemArmor_XWingSaddle_C"
 
+    # What a Mek and an Armadoggo carry in their saddle slot (also in Mek and ArmaDoggoGear)
+    mek_shield: str = "/Game/Extinction/CoreBlueprints/Items/Saddle/PrimalItemArmor_MekBackpack_Shield.PrimalItemArmor_MekBackpack_Shield_C"
+    mek_cannon: str = "/Game/Extinction/CoreBlueprints/Items/Saddle/PrimalItemArmor_MekBackpack_SiegeCannon.PrimalItemArmor_MekBackpack_SiegeCannon_C"
+    mek_missile_pod: str = "/Game/Extinction/CoreBlueprints/Items/Saddle/PrimalItemArmor_MekBackpack_MissilePod.PrimalItemArmor_MekBackpack_MissilePod_C"
+    mek_transformer: str = "/Game/Extinction/CoreBlueprints/Items/Saddle/PrimalItemArmor_MekTransformer.PrimalItemArmor_MekTransformer_C"
+    doggo: str = "/Game/Packs/Wasteland/Dinos/Doggo/PrimalItemArmor_DinoCompanionSaddle_Doggo.PrimalItemArmor_DinoCompanionSaddle_Doggo_C"
+
     all_bps = [yi_ling, archelon, ceratosaurus, deinosuchus, fasolasuchus, gigantoraptor_ASA, shastasaurus,
                xiphactinus, helicoprion, saddle_cart_btt, rockdrake_btt, allo, ankylo, argentavis, arthro,
                baryonyx, basilo, castoroides, carcha, carno, chalico, daeodon, diplodocus, dire_bear, doedi,
@@ -164,7 +171,8 @@ class Saddles:
                axolotl, cherufe, giant_turtle, palaeoctopus, spirit_bear_saddle, boaratos, concavenator,
                grand_tortuga, grand_tortuga_platform, jackalope, lumina, umbra, gargantar, space_whale_tek,
                spiney_lizard_promo, cerberus, chameleon, classic_dragon_crystal, classic_dragon_fire,
-               classic_dragon_grass, classic_dragon_ice, hydra2, qilin, titan_dragon_platform, x_wing]
+               classic_dragon_grass, classic_dragon_ice, hydra2, qilin, titan_dragon_platform, x_wing,
+               mek_shield, mek_cannon, mek_missile_pod, mek_transformer, doggo]
     
 class Hazard:
     boots: str = "/Game/Aberration/CoreBlueprints/Items/Armor/HazardSuit/PrimalItemArmor_HazardSuitBoots.PrimalItemArmor_HazardSuitBoots_C"
@@ -385,6 +393,7 @@ class Advanced:
     tek_sword: str = "/Game/PrimalEarth/CoreBlueprints/Weapons/PrimalItem_WeaponTekSword.PrimalItem_WeaponTekSword_C"
     mining_drill: str = "/Game/Genesis/Weapons/MiningDrill/PrimalItem_WeaponMiningDrill.PrimalItem_WeaponMiningDrill_C"
     hand_cannon: str = "/Game/Packs/TidesOfFortune/Weapons/HandCannon/WeaponItem/PrimalItem_WeaponHandCannon_ToF.PrimalItem_WeaponHandCannon_ToF_C"
+    tek_sniper: str = "/Game/Aberration/WeaponTekSniper/PrimalItem_TekSniper.PrimalItem_TekSniper_C"
     tek_claws: str = "/Game/Genesis/Weapons/TekHandBlades/PrimalItem_WeaponTekClaws.PrimalItem_WeaponTekClaws_C"
     tek_grenade_launcher: str = "/Game/Genesis/Weapons/TekGrenadeLauncher/PrimalItem_WeaponTekGrenadeLauncher.PrimalItem_WeaponTekGrenadeLauncher_C"
     charge_lantern: str = "/Game/Aberration/WeaponRadioactiveLanternCharge/PrimalItem_WeaponRadioactiveLanternCharge.PrimalItem_WeaponRadioactiveLanternCharge_C"
@@ -393,7 +402,7 @@ class Advanced:
     all_bps = [compound_bow, fabricated_pistol, fabricated_shotgun, fabricated_sniper, fabricated_crossbow,
                longneck, assault_rifle, rocket_launcher, tek_rifle, chainsaw, flamethrower, tek_spear,
                tek_sword, mining_drill, hand_cannon, tek_claws, tek_grenade_launcher, charge_lantern,
-               weapon_dragonfire_launcher]
+               weapon_dragonfire_launcher, tek_sniper]
 
 class CursedWeapons:
     chainsaw: str = "/Game/LostColony/CoreBlueprints/Items/CursedWeapons/PrimalItem_ChainSaw_Cursed.PrimalItem_ChainSaw_Cursed_C"
@@ -482,6 +491,9 @@ class Tools:
     weap_stone_hatchet: str = "/Game/PrimalEarth/CoreBlueprints/Weapons/WeapStoneHatchet.WeapStoneHatchet_C"
     weap_stone_pick: str = "/Game/PrimalEarth/CoreBlueprints/Weapons/WeapStonePick.WeapStonePick_C"
 
+    # These have damage, durability and a quality, so they count as weapons too
+    weapons = [climb_pick, goo_gun, harpoon, prod]
+
     all_bps = [climb_pick, empty_cryopod, shovel, gene_scanner, goo_gun, stopwatch, radio, alarm_trap,
                flare_gun, handcuffs, harpoon, poison_trap, prod, spray_paint, tripwire_c4, fists,
                taxidermy_tool, paintbrush, scissors, shoulder_cannon, weapon_shoulder_dragon_autumn,
@@ -540,7 +552,7 @@ class Weapons:
     advanced: Advanced = Advanced()
     cursed: CursedWeapons = CursedWeapons()
 
-    all_bps = gathering.all_bps + primitive.all_bps + advanced.all_bps + cursed.all_bps
+    all_bps = gathering.all_bps + primitive.all_bps + advanced.all_bps + cursed.all_bps + Tools.weapons
 
 class Mek:
     shield: str = "/Game/Extinction/CoreBlueprints/Items/Saddle/PrimalItemArmor_MekBackpack_Shield.PrimalItemArmor_MekBackpack_Shield_C"
