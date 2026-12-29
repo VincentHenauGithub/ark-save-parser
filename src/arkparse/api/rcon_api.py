@@ -1,8 +1,8 @@
-from rcon import source
 from pathlib import Path
 import json
 from typing import List, Dict
 from datetime import datetime
+from arkparse.api.rcon_client import ArkRconClient
 from arkparse.logging import ArkSaveLogger
 import re
 import threading
@@ -162,6 +162,10 @@ class RconApi:
             config = json.load(config_file)
         return RconApi(config["host"], config["port"], config["password"])
 
+    # How many log lines to keep in memory; None: all of them, for `export_log`. A program that runs for days sets a
+    # limit: the oldest lines go, also those a subscriber that stopped reading hasn't had.
+    KEEP_LOG = None
+
     # Offline handling: after OFFLINE_AFTER failures in a row the server counts as offline.
     # Commands then fail at once (returning None, without a network call or a log line)
     # until the next retry, which backs off from RETRY_MIN to RETRY_MAX seconds. One line
@@ -205,7 +209,7 @@ class RconApi:
         if not self.retry_due():
             return None
         try:
-            with source.Client(self.host, self.port, passwd=self.password, timeout=2) as rcon:
+            with ArkRconClient(self.host, self.port, passwd=self.password, timeout=2) as rcon:
                 response = rcon.run(cmd)
         except Exception as e:
             self._on_failure(cmd, e)
@@ -275,10 +279,27 @@ class RconApi:
         entries = [e for e in entries if e.strip() != ""]
         # for e in entries:
         #     print(f"Processing log entry: {e}")
-        new_entries = [GameLogEntry(time=e.split(" ")[0].strip(':'), message=" ".join(e.split(" ")[1:])) for e in entries]
+        new_entries = []
+        for e in entries:
+            stamp, _, message = e.partition(" ")
+            try:
+                new_entries.append(GameLogEntry(time=stamp.strip(':'), message=message))
+            except ValueError:                     # no timestamp: the message before it had a line break in it
+                if new_entries:
+                    new_entries[-1].message += "\n" + e
         self.game_log.extend(new_entries)
         self.last_game_log_entry = new_entries[-1] if len(new_entries) else None
+        self.__trim_game_log(len(new_entries))
         return new_entries
+
+    def __trim_game_log(self, new: int) -> None:
+        """Back to KEEP_LOG lines once there are a quarter more; the `new` ones just fetched always stay."""
+        if self.KEEP_LOG is None or len(self.game_log) <= self.KEEP_LOG * 1.25:
+            return
+        cut = len(self.game_log) - max(self.KEEP_LOG, new)
+        if cut > 0:
+            del self.game_log[:cut]
+            self.subscribers = {handle: max(0, seen - cut) for handle, seen in self.subscribers.items()}
     
     def subscribe(self):
         """Subscribe a user to the game log."""
@@ -310,6 +331,11 @@ class RconApi:
 
         return new_entries
     
+    def has_new_entries(self, handle: str) -> bool:
+        """True when lines another subscriber fetched wait for this one. Asks the server nothing."""
+        with self.lock:
+            return self.subscribers.get(handle, 0) < len(self.game_log)
+
     def import_log(self, path: Path):
         with self.lock:
             try:
