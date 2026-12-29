@@ -33,6 +33,8 @@ include = [
     "src/arkparse/**",
     "src/arkparse/assets/**"
 ]
+# .gitignore has *.html; the API pages belong in the package
+artifacts = ["src/arkparse/**/asyncapi.html"]
 
 [tool.pytest.ini_options]
 minversion = "6.0"
