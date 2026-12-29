@@ -32,6 +32,7 @@
 - `PlayerApi.get_xp()` and `get_player_with(Stat.XP)` work without a player name. `get_player_inventory` and `get_player_location` work without passing the save.
 - Dino searches by class look in Dino Depot balls too, and `get_all(include_babies=False)` leaves out babies that were read before.
 - On maps with two parts (Genesis) a search by place without `sub_map_name` says what is missing instead of crashing.
+- `Classes.dinos.magmasaur` finds Magmasaurs: its path was cut off.
 - Objects that can't be read in one save are no longer skipped in the next one, and reading leaves the log settings alone.
 
 Older versions: see the [releases](https://github.com/VincentHenauGithub/ark-save-parser/releases) and [tags](https://github.com/VincentHenauGithub/ark-save-parser/tags).
