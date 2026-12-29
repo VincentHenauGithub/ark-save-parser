@@ -244,6 +244,7 @@ class BridgeClient:
         self._parts: Dict[str, List[wire.Reply]] = {}
         self._events: List[wire.Event] = []
         self._working: Dict[str, int] = {}       # request -> parts of all commands done by then, from `ev * working` (v0.28)
+        self._parts_all = 0                      # part lines of whatever request, also of answers nobody waits for: the mod writes them in one row
         self._unheard: Dict[str, None] = {}      # requests whose answer nobody waits for (any more), the last ones
         self._seen_events: Dict[str, None] = {}   # the last SEEN_EVENTS event lines, oldest first, to drop repeats
         self.bad_lines = 0                         # lines with the mod's tag that couldn't be read
@@ -283,6 +284,7 @@ class BridgeClient:
                 if len(self._events) > self.KEEP_EVENTS:           # nobody reads them here: the newest stay
                     del self._events[0]
         elif isinstance(item, wire.Reply):
+            self._parts_all += item.kind == "part"
             if item.req_id in self._unheard:
                 return
             if item.kind == "part":
@@ -328,6 +330,10 @@ class BridgeClient:
     #: before it ran a resent line again, so a lost answer could give an item twice.
     READS = frozenset({"hello", "query", "inv", "players", "history", "stats", "get", "deathcache", "events", "perf", "state", "made"})
 
+    #: Seconds at most that a command that only looks waits while the mod writes other long answers. Long answers go out one after the other,
+    #: a line a tick (v0.29): asked again, this one would stand in that row twice, and everybody behind it waits longer still (AP-296).
+    IN_ROW = 60.0
+
     @contextlib.contextmanager
     def waiting(self, patience: float) -> Iterator["BridgeClient"]:
         """Another `patience` for the calls within: ``with client.waiting(900): client.destroy_count(tag="old")``."""
@@ -357,11 +363,12 @@ class BridgeClient:
         again = verb in self.READS or bool(self.info and self.info.raw.get("once"))
         attempt, far = 0, None                       # far: how far the mod last said its queue was
         give_up = self._clock() + (self.patience if patience is None else patience)
+        in_row = self._clock() + self.IN_ROW if verb in self.READS else float("-inf")
         while attempt <= self.retries:
             direct = self.transport.send(line) if again or attempt == 0 else None
             if direct and getattr(self.transport, "replies", None) != "direct":
                 self._absorb(direct.splitlines())
-            end, heard = self._clock() + deadline_each, None
+            end, heard, row = self._clock() + deadline_each, None, self._parts_all
             while True:
                 if req_id in self._replies:
                     reply = self._replies[req_id]
@@ -378,6 +385,9 @@ class BridgeClient:
                     come = self._parts_heard(req_id)
                     if come and come != heard:               # a long answer is coming in, a line a tick (v0.29): each part is a word from the mod
                         end, heard = self._clock() + deadline_each, come
+                    elif not come and row != self._parts_all and self._clock() < in_row:      # others' parts: its turn is still to come
+                        end = self._clock() + deadline_each
+                    row = self._parts_all
                     self._sleep(self.poll)
             now = self._working.pop(req_id, None)
             if now is None or now == far:            # no word of it, or nothing moves

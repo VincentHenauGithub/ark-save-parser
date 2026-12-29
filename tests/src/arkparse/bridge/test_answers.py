@@ -86,6 +86,39 @@ def test_nothing_is_kept_of_an_answer_that_comes_twice():
     assert c._replies == {} and c._parts == {} and c._working == {}
 
 
+def _in_a_row(others, own):
+    """The mod is writing `others` part lines of another long answer, one a read, and gives this client's answer after them (or never)."""
+    server = Lines()
+    row = [f"[AB] other.1 part {i}/{others} {'x' * 700}" for i in range(1, others + 1)]
+    server.answers = lambda n, req_id: (row.extend(_parts(req_id, _players(24, x=n))) if own else None) or []
+    server.read = lambda: [row.pop(0)] if row else []
+    return server
+
+
+def test_a_read_waits_its_turn_behind_other_long_answers():
+    """AP-296: asked again, it stood in the mod's row twice and everybody behind it waited longer."""
+    server = _in_a_row(others=40, own=True)
+    c = _client(server, timeout=5, poll=1)
+    assert c.call("query", check=False) == _players(24, x=1) and len(server.sent) == 1 and c.t[0] > 40
+
+
+def test_a_read_that_got_lost_behind_other_answers_is_still_asked_again():
+    server = _in_a_row(others=500, own=False)
+    c = _client(server, timeout=5, poll=1)
+    with pytest.raises(BridgeTimeout):
+        c.call("query", check=False)
+    assert len(server.sent) == 2 and c.IN_ROW < c.t[0] < c.IN_ROW + 20
+
+
+def test_an_acting_command_doesnt_wait_for_others_answers():
+    """Its short answer passes the long ones: no answer means that something is wrong."""
+    server = _in_a_row(others=500, own=False)
+    c = _client(server, timeout=5, poll=1, retries=0)
+    with pytest.raises(BridgeTimeout):
+        c.call("tp", check=False)
+    assert c.t[0] < 10
+
+
 def test_a_late_answer_is_still_there_and_only_so_many_are_kept():
     server = Lines()
     c = _client(server, retries=0, timeout=1)
