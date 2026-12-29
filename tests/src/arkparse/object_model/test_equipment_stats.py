@@ -42,6 +42,23 @@ def test_tek_spear_scales_like_a_normal_weapon():
     assert int(item.durability) == 219
 
 
+def test_a_tek_railgun_scales_like_a_tek_rifle():
+    # Base and scale from the game's files; the raw values are of an item in the Valguero test save.
+    item = Weapon.from_object(_Item(Weapons.advanced.tek_sniper, _stats(DAMAGE=18289, DURABILITY=26271)))
+    assert item.damage == 154.9
+    assert int(item.durability) == 605
+
+
+@pytest.mark.parametrize("blueprint, armor, durability", [
+    (SaddleBps.mek_shield, 20, 5000),
+    (SaddleBps.mek_transformer, 25, 100),
+    (SaddleBps.doggo, 25, 100),
+])
+def test_plain_gear_saddles_show_the_defaults_of_their_class(blueprint, armor, durability):
+    item = Saddle.from_object(_Item(blueprint, {}))
+    assert (item.armor, item.durability) == (armor, durability)
+
+
 def test_tek_armor_shown_value_round_trips():
     # The armor is kept to one decimal, so the internal value only comes back
     # to within a few points; what the game shows comes back exactly.
