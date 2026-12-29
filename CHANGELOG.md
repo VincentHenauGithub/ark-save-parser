@@ -1,0 +1,37 @@
+# Changelog
+
+## Unreleased (since 0.7.1)
+
+### Changed: check your code
+- `arkparse.loot` is now `arkparse.config.loot`: write `from arkparse.config.loot.model import CrateLoot`.
+- Python 3.11 or newer is needed. That was already so, because of numpy; now the package says it.
+- Armor, durability and insulation of equipment without a saved value now come from the game's own data, so some numbers differ from 0.7.1.
+
+### New: live servers
+- An RCON client that keeps its connection open.
+
+### New: save files
+- Dinos: breeding state, mating, pregnancy, cuddles and gene traits. Mutation points, imprint, age and inventory can be set.
+- Fertilized eggs and embryos, with species, stats, mutations and parents (`EggApi`).
+- Structures: locks, power, skins and colors; more for turrets, generators, crop plots, signs, beds and death bags.
+- Tribes: admins, alliances, rank groups and a log you can search.
+- `StackableApi` counts what is in dedicated storage boxes.
+- Wild dinos in version 10 hibernation stores are read.
+- Saves are read faster: opening one, everything that asks for certain classes, `BaseApi.get_all_bases` and the players of a server with many tribes.
+
+### New: server settings and maps
+- `arkparse.config`: read and write Game.ini, GameUserSettings.ini and Engine.ini, with a catalogue of the settings and the game's loot tables.
+- FTP: a settings file is put up whole or not at all, and a save can be replaced.
+- Map pictures for Astraeos, Extinction, Genesis 2, Ragnarok, Scorched Earth, The Center and Valguero.
+
+### Fixed
+- Asking a dino in a cryopod for its location made the box it is in vanish from searches by place, and could crash `BaseApi.get_all_bases`.
+- `StructureApi.remove_at_location` with only a tribe name or only an id also removed structures that have none.
+- `StructureApi.filter_by_owner(invert=True)` gave everything instead of the others.
+- Heatmaps cover the whole map at any `resolution`, and pieces just off the map no longer count at the opposite edge.
+- `PlayerApi.get_xp()` and `get_player_with(Stat.XP)` work without a player name. `get_player_inventory` and `get_player_location` work without passing the save.
+- Dino searches by class look in Dino Depot balls too, and `get_all(include_babies=False)` leaves out babies that were read before.
+- On maps with two parts (Genesis) a search by place without `sub_map_name` says what is missing instead of crashing.
+- Objects that can't be read in one save are no longer skipped in the next one, and reading leaves the log settings alone.
+
+Older versions: see the [releases](https://github.com/VincentHenauGithub/ark-save-parser/releases) and [tags](https://github.com/VincentHenauGithub/ark-save-parser/tags).

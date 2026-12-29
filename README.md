@@ -39,6 +39,7 @@ I just hope it's usefull for someone!
 - **Structure API**: Analyze and filter structures by location, owner, and other criteria, create heatmaps and more...
 - **Equipment API**: Explore equipment, armor, and saddles. Retrieve blueprints or create and insert custom items.
 - **Dino API**: Analyze dino data, generate heatmaps, find specific dinos, or track stats like mutations and levels.
+- **Egg API**: Find fertilized eggs and embryos with their species, stats, mutations, sex, parents and place.
 - **Base API**: Export and import entire bases for custom scenarios.
 - **Stackable API**: Simple API for parsing basic resources, ammo, structure items and such...
 - **Json API**: Simple API for exporting data as JSON.
@@ -49,7 +50,7 @@ I just hope it's usefull for someone!
 
 ### Standard Installation
 
-Install via pip:
+Install via pip (Python 3.11 or newer):
 
 ```bash
 pip install arkparse
@@ -116,6 +117,18 @@ for player in player_api.players:
     print("\n")
 ```
 
+A tribe has its `admin_ids`, `alliances` and `rank_groups`, and a log you can search:
+
+```python
+from arkparse.tribe_log import TribeEvent
+
+for tribe in player_api.tribes:
+    for entry in tribe.search_log(TribeEvent.KILLED, since_day=100):
+        print(f"{tribe.name}, day {entry.day}: {entry.what}, by {entry.who}")
+```
+
+Only English lines get an event. Any other line keeps its text, so `search_log(text="...")` still finds it.
+
 ---
 
 #### b. **Structure API: Analyze Structures and Generate Heatmaps**
@@ -147,6 +160,20 @@ print(f"Vaults owned by tribe {owning_tribe}:")
 for v in vaults_owned_by:
     print(v)
 ```
+
+Structures also tell what they are doing. Every one has `is_locked`, `is_pin_locked`, `is_powered`, `is_activated`, `skin`, `colors` and `placed_at`; a `Turret`, `Generator`, `CropPlot`, `Sign`, `Bed` or `DeathBag` has more:
+
+```python
+from arkparse.object_model.structures import Generator, Turret
+
+for s in structure_api.get_all().values():
+    if isinstance(s, Turret) and s.bullets is not None and s.bullets < 100:
+        print(f"{s.get_short_name()} of {s.owner.tribe_name}: {s.bullets} bullets, {s.range}, {s.targets}")
+    if isinstance(s, Generator) and s.is_activated:
+        print(f"{s.get_short_name()} of {s.owner.tribe_name}: runs for {s.seconds_left()} more seconds")
+```
+
+A save leaves out what is at its default. Where that default is known you get it, where it isn't you get `None`. On a server with another `FuelConsumptionIntervalMultiplier`, give it to `seconds_left`.
 
 ---
 
@@ -251,7 +278,7 @@ objects = save.get_game_objects()  # releases `previous` once everything is pars
 print(save.reuse_stats)  # adopted / changed / new objects, reused properties
 ```
 
-On two autosaves of a 300 MB Astraeos save taken 2h20m apart, 88% of the objects were unchanged and a full parse went from 33.6 s to 7.0 s. Adopted objects share their parsed property values with the previous save, so treat those as read-only. See [ex_07_reparse_updated_save.py](examples/basic_parsing/ex_07_reparse_updated_save.py).
+On two autosaves of a 300 MB Astraeos save taken 2h20m apart, 88% of the objects were unchanged and a full parse went from 33.6 s to 7.0 s. Adopted objects share their parsed property values with the previous save, so treat those as read-only. See [ex_07_reparse_updated_save.py](https://github.com/VincentHenauGithub/ark-save-parser/blob/main/examples/basic_parsing/ex_07_reparse_updated_save.py).
 
 ## Contributing
 
@@ -264,7 +291,9 @@ Check out his Arkparse powered save visualizer, [ASI (Ark-Save-Inspector)](https
 
 ## License
 
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License. See the [LICENSE](https://github.com/VincentHenauGithub/ark-save-parser/blob/main/LICENSE) file for details.
+
+What changed per version is in the [changelog](https://github.com/VincentHenauGithub/ark-save-parser/blob/main/CHANGELOG.md).
 
 ---
 ## Feedback & Support
