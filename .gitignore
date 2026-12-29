@@ -178,6 +178,8 @@ out/*
 !src/arkparse/assets/basegen/*.json
 !src/arkparse/assets/config/*.json
 !src/arkparse/assets/loot/*.json
+!src/arkparse/terrain/manifest.json
+!src/arkparse/terrain/seas.json
 *.bin
 *.arkprofile
 *.ark
