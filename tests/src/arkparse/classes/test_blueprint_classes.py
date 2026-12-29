@@ -92,6 +92,19 @@ def test_dragontopia_equipment_is_classified():
     assert eq.utilities.incubator_backpack not in eq.armor.all_bps
 
 
+def test_tools_that_are_weapons_and_gear_that_is_a_saddle_are_classified():
+    eq = Classes.equipment
+    for bp in [eq.weapons.advanced.tek_sniper, *eq.misc.weapons]:
+        assert bp in eq.weapons.all_bps
+        assert EquipmentApi.bp_to_class(bp) is EquipmentApi.Classes.WEAPON
+    for bp in [*eq.mek.all_bps, *eq.mek.extras, *eq.arma_doggo_gear.all_bps]:
+        assert bp in eq.saddles.all_bps
+        assert EquipmentApi.bp_to_class(bp) is EquipmentApi.Classes.SADDLE
+    # Tools without a damage of their own stay tools, and an Armadoggo's gear is no saddle.
+    assert eq.misc.empty_cryopod not in eq.weapons.all_bps
+    assert not set(eq.arma_doggo_gear.gear) & set(eq.saddles.all_bps)
+
+
 def test_dragontopia_creatures_are_classified():
     dinos = Classes.dinos
     for bp in dinos.dragons.all_bps + [Alphas.alpha_qilin, Alphas.classic_dragon_fire_alpha]:

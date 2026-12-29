@@ -6,6 +6,7 @@ from .ark_binary_parser import ArkBinaryParser
 from arkparse.parsing.struct.ark_rotator import ArkRotator
 from arkparse.parsing.struct.ark_vector import ArkVector
 from arkparse.logging import ArkSaveLogger
+from arkparse.utils.class_names import short_class_name
 
 class ArkObject(ArkPropertyContainer):
     def __init__(
@@ -71,38 +72,4 @@ class ArkObject(ArkPropertyContainer):
         return f"ArkObject(class_name={self.class_name}, uuid={self.uuid}, properties_offset={self.properties_offset})" + "\n" + super().to_string()
 
     def get_short_name(self) -> str:
-        to_strip_end = [
-            "_C",
-            "_BP"
-        ]
-
-        to_strip_start = [
-            "PrimalItemResource_",
-            "PrimalItemAmmo_",
-            "BP_"
-        ]
-
-        to_replace = {
-            "_Character_BP": "",
-            "_ASA_C": "",
-            "StructureBP_": "",
-            "PrimalItemStructure_": "",
-            "PrimalItem_": "",
-            "PrimalItem": "",
-            "DinoCharacterStatus_BP": "Status",
-        }
-
-        short = self.class_name.split('/')[-1].split('.')[0]
-
-        for old, new in to_replace.items():
-            short = short.replace(old, new)
-
-        for strip in to_strip_end:
-            if short.endswith(strip):
-                short = short[:-len(strip)]
-
-        for strip in to_strip_start:
-            if short.startswith(strip):
-                short = short[len(strip):]
-
-        return short
+        return short_class_name(self.class_name)

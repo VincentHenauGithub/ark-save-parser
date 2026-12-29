@@ -125,6 +125,36 @@ def test_parse_equipment(map_save):
     map_name, save = map_save
     get_for_map(map_name, EquipmentApi(save))
 
+# Of the first save of each map: weapons that are also tools with the Tek railgun, saddles of the Mek and the Armadoggo.
+_TOOL_WEAPONS_AND_GEAR_SADDLES = {
+    ArkMap.RAGNAROK: (83, 7),
+    ArkMap.ABERRATION: (93, 0),
+    ArkMap.EXTINCTION: (246, 146),
+    ArkMap.SCORCHED_EARTH: (61, 4),
+    ArkMap.THE_CENTER: (313, 70),
+    ArkMap.THE_ISLAND: (313, 38),
+    ArkMap.ASTRAEOS: (322, 58),
+    ArkMap.LOST_COLONY: (126, 3),
+    ArkMap.VALGUERO: (49, 3),
+    ArkMap.GENESIS: (23, 0),
+    ArkMap.DEIMOS_MAP: (1, 2),
+}
+
+def test_tool_weapons_and_gear_saddles_are_given(map_save):
+    map_name, save = map_save
+    if map_name not in _TOOL_WEAPONS_AND_GEAR_SADDLES:
+        pytest.skip(f"No counts for {map_name}")
+    weapons = {Equipment.weapons.advanced.tek_sniper, *Equipment.misc.weapons}
+    saddles = {Equipment.mek.shield, Equipment.mek.cannon, *Equipment.mek.extras, Equipment.arma_doggo_gear.armor}
+    api = EquipmentApi(save)
+
+    found = ([w for w in api.get_all(EquipmentApi.Classes.WEAPON).values() if w.object.blueprint in weapons],
+             [s for s in api.get_all(EquipmentApi.Classes.SADDLE).values() if s.object.blueprint in saddles])
+
+    assert (len(found[0]), len(found[1])) == _TOOL_WEAPONS_AND_GEAR_SADDLES[map_name]
+    assert all(w.durability >= Weapon.get_default_dura(w.object.blueprint) and w.damage >= 100 for w in found[0])
+    assert all(s.durability >= Saddle.get_default_dura(s.object.blueprint) for s in found[1])
+
 def test_armor_generation_boundaries(eq_api: EquipmentApi):
     """
     Test the generation of armor items across different quality boundaries.
