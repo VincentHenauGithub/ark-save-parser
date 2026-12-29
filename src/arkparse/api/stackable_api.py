@@ -1,4 +1,4 @@
-from typing import Dict, List
+from typing import Dict, List, Optional
 from uuid import UUID
 
 from arkparse.object_model.stackables import Resource, Ammo, DedicatedStorageStack
@@ -25,19 +25,40 @@ class StackableApi(GeneralApi):
         config = StackableApi._DEFAULT_CONFIG
         super().__init__(save, config)
     
-    def get_all(self, cls: "StackableApi.Classes", config = None, max_workers: int = 4) -> Dict[UUID, InventoryItem]:
-        """All stacks, with the contents of each dedicated storage box as one stack
-        (a DedicatedStorageStack, whatever `cls` is)."""
+    @staticmethod
+    def _kind_of(blueprint: str) -> type:
+        return Ammo if "PrimalItemAmmo" in blueprint else Resource
+
+    def get_all(self, cls: Optional["StackableApi.Classes"] = None, config = None, max_workers: int = 4) -> Dict[UUID, InventoryItem]:
+        """The stacks of one kind: AMMO gives the ammunition, RESOURCE everything else
+        (resources and consumables). Without `cls` all stacks, each as its own kind.
+
+        The contents of each dedicated storage box come as one stack, a
+        DedicatedStorageStack, and go by the class of what is in the box.
+        """
+        return self._get_stacks(cls, config, max_workers, only_kind=cls if cls in (Ammo, Resource) else None)
+
+    def _get_stacks(self, cls, config, max_workers: int = 4, only_kind: Optional[type] = None) -> Dict[UUID, InventoryItem]:
+        types: Dict[UUID, type] = {}
+
         def is_valid(obj: ArkGameObject):
-            is_bp = obj.get_property_value("bIsBlueprint")
-            is_engram = obj.get_property_value("bIsEngram")
-            return not (is_bp or is_engram)
+            if obj.get_property_value("bIsBlueprint") or obj.get_property_value("bIsEngram"):
+                return False
+            kind = self._kind_of(obj.blueprint)
+            if only_kind is not None and kind is not only_kind:
+                return False
+            types[obj.uuid] = cls or kind
+            if type(self.parsed_objects.get(obj.uuid)) is not types[obj.uuid]:
+                self.parsed_objects.pop(obj.uuid, None)     # an earlier call asked for it as another type
+            return True
 
-        stacks = super().get_all(cls, valid_filter=is_valid, config=config, max_workers=max_workers)
-        return self._with_dedicated_storage(stacks, self.config if config is None else config)
+        stacks = super().get_all(lambda uuid, save: types[uuid](uuid, save), valid_filter=is_valid, config=config, max_workers=max_workers)
+        return self._with_dedicated_storage(stacks, self.config if config is None else config, only_kind)
 
-    def _with_dedicated_storage(self, stacks: Dict[UUID, InventoryItem], config: GameObjectReaderConfiguration) -> Dict[UUID, InventoryItem]:
-        boxes = self._get_dedicated_storage(config)
+    def _with_dedicated_storage(self, stacks: Dict[UUID, InventoryItem], config: GameObjectReaderConfiguration,
+                                only_kind: Optional[type] = None) -> Dict[UUID, InventoryItem]:
+        boxes = {key: box for key, box in self._get_dedicated_storage(config).items()
+                 if only_kind is None or self._kind_of(box.blueprint) is only_kind}
         if not boxes:
             return stacks
 
@@ -77,11 +98,12 @@ class StackableApi(GeneralApi):
         return result
     
     def get_by_class(self, cls: "StackableApi.Classes", classes: List[str]) -> Dict[UUID, InventoryItem]:
+        """The stacks of these classes, each as a `cls`, also when a class is of the other kind."""
         config = GameObjectReaderConfiguration(
             blueprint_name_filter=lambda name: name is not None and name in classes
         )
 
-        return self.get_all(cls, config)
+        return self._get_stacks(cls, config)
     
     def get_count(self, items: Dict[UUID, InventoryItem]) -> int:
         count = 0

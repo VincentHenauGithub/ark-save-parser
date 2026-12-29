@@ -9,7 +9,7 @@ import pytest
 from arkparse import AsaSave
 from arkparse.api import StackableApi, StructureApi
 from arkparse.object_model.ark_game_object import ArkGameObject
-from arkparse.object_model.stackables import DedicatedStorageStack
+from arkparse.object_model.stackables import Ammo, DedicatedStorageStack, Resource
 from arkparse.parsing import GameObjectReaderConfiguration
 from arkparse.parsing.ark_property import ArkProperty
 from arkparse.parsing.struct.object_reference import ObjectReference
@@ -17,10 +17,12 @@ from arkparse.parsing.struct.object_reference import ObjectReference
 LARGE_SAVE = Path(__file__).parents[3] / "test_data" / "set_1" / "Ragnarok_WP" / "Ragnarok_WP.ark"
 
 RESOURCE = StackableApi.Classes.RESOURCE
+AMMO = StackableApi.Classes.AMMO
 RESOURCES = "/Game/PrimalEarth/CoreBlueprints/Resources/"
 HIDE = RESOURCES + "PrimalItemResource_Hide.PrimalItemResource_Hide_C"
 WOOD = RESOURCES + "PrimalItemResource_Wood.PrimalItemResource_Wood_C"
 TRAP = "/Game/ScorchedEarth/WeaponPlantSpeciesY/PrimalItemStructure_PlantSpeciesYTrap.PrimalItemStructure_PlantSpeciesYTrap_C"
+ARROW = "/Game/PrimalEarth/CoreBlueprints/Weapons/PrimalItemAmmo_ArrowStone.PrimalItemAmmo_ArrowStone_C"
 BOX = "/Game/PrimalEarth/StructuresPlus/Misc/DedicatedStorage/BP_DedicatedStorage.BP_DedicatedStorage_C"
 
 
@@ -147,6 +149,43 @@ def test_a_box_stack_can_be_read_but_not_edited():
     assert stack.quantity == 5000
 
 
+def _kinds(stacks) -> dict:
+    return {stack.blueprint: type(stack) for stack in stacks.values()}
+
+
+@pytest.mark.parametrize("first", [RESOURCE, AMMO, None])
+def test_each_kind_gives_only_its_own_whatever_was_asked_first(first):
+    save = MadeUpSave()
+    save.add_item(HIDE, 200, uuid4())
+    save.add_item(ARROW, 50, uuid4())
+    api = StackableApi(save)
+    api.get_all(first)
+    assert _kinds(api.get_all(RESOURCE)) == {HIDE: Resource}
+    assert _kinds(api.get_all(AMMO)) == {ARROW: Ammo}
+    assert _kinds(api.get_all()) == {HIDE: Resource, ARROW: Ammo}
+
+
+def test_a_box_goes_by_the_kind_of_what_it_holds():
+    save = MadeUpSave()
+    save.add_box(HIDE, 5000)
+    save.add_box(ARROW, 300)
+    api = StackableApi(save)
+    assert _kinds(api.get_all(RESOURCE)) == {HIDE: DedicatedStorageStack}
+    assert _kinds(api.get_all(AMMO)) == {ARROW: DedicatedStorageStack}
+    assert api.get_count(api.get_all()) == 5300
+
+
+def test_by_class_gives_what_was_named_also_of_the_other_kind():
+    save = MadeUpSave()
+    save.add_item(ARROW, 50, uuid4())
+    save.add_box(ARROW, 300)
+    api = StackableApi(save)
+    named = api.get_by_class(RESOURCE, [ARROW])
+    assert api.get_count(named) == 350
+    assert {type(s) for s in named.values()} == {Resource, DedicatedStorageStack}
+    assert {type(s) for s in api.get_all(AMMO).values()} == {Ammo, DedicatedStorageStack}
+
+
 @pytest.fixture(scope="module")
 def save(temp_file_folder: Path):
     path = temp_file_folder / "stackables" / LARGE_SAVE.name
@@ -165,11 +204,20 @@ def test_a_real_save_counts_its_boxes(save: AsaSave):
     assert api.get_count(hide) == 838_499
 
 
+def test_the_kinds_of_a_real_save_add_up(save: AsaSave):
+    api = StackableApi(save)
+    ammo, rest, everything = api.get_all(AMMO), api.get_all(RESOURCE), api.get_all()
+    assert ammo and rest
+    assert not ammo.keys() & rest.keys()
+    assert ammo.keys() | rest.keys() == everything.keys()
+    assert all("PrimalItemAmmo" in s.blueprint for s in ammo.values())
+
+
 def test_boxes_are_found_by_owner(save: AsaSave):
     """The way to a total per tribe or player: from the stack to its container."""
     structures = StructureApi(save).get_all_with_inventory()
     containers = {s.inventory_uuid: s for s in structures.values()}
-    boxes = {key: s for key, s in StackableApi(save).get_all(RESOURCE).items() if isinstance(s, DedicatedStorageStack)}
+    boxes = {key: s for key, s in StackableApi(save).get_all().items() if isinstance(s, DedicatedStorageStack)}
     assert len(boxes) == 143
 
     per_tribe, expected = {}, {}

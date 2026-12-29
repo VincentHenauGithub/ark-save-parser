@@ -4,6 +4,7 @@
 
 ### Changed: check your code
 - `arkparse.loot` is now `arkparse.config.loot`: write `from arkparse.config.loot.model import CrateLoot`.
+- `StackableApi.get_all(AMMO)` gives only ammunition and `get_all(RESOURCE)` no longer does; `get_all()` gives all stacks. `get_by_class` is unchanged.
 - Python 3.11 or newer is needed. That was already so, because of numpy; now the package says it.
 - Armor, durability and insulation of equipment without a saved value now come from the game's own data, so some numbers differ from 0.7.1.
 
@@ -17,6 +18,7 @@
 - Structures: locks, power, skins and colors; more for turrets, generators, crop plots, signs, beds and death bags.
 - Tribes: admins, alliances, rank groups and a log you can search.
 - `StackableApi` counts what is in dedicated storage boxes.
+- `ObjectOwner.matches_or_unknown` says by name what `==` does: a missing tribe or player fits everybody.
 - `PlayerApi.left_out_players` and `left_out_tribes` list the records that couldn't be read, with the reason.
 - Wild dinos in version 10 hibernation stores are read.
 - Bases can be turned when they are moved or imported (`yaw=`).
