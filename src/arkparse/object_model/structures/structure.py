@@ -1,9 +1,11 @@
 from dataclasses import dataclass
-from typing import List, Optional
+from datetime import datetime
+from typing import Dict, List, Optional
 from uuid import UUID
 import json
 from pathlib import Path
 import random
+import re
 
 from arkparse.object_model.ark_game_object import ArkGameObject
 from arkparse.object_model.misc.__parsed_object_base import ParsedObjectBase
@@ -13,6 +15,16 @@ from arkparse.parsing.struct.object_reference import ObjectReference
 from arkparse.parsing.struct import ActorTransform, MapCoords
 from arkparse import AsaSave
 from arkparse.utils.json_utils import DefaultJsonEncoder
+
+_CLASS_PREFIX = "BlueprintGeneratedClass "
+_DOOR = re.compile(r"(door|gate)(?!way|frame)", re.IGNORECASE)     # not doorways and frames, they have no lock
+
+
+def class_path(reference: Optional[ObjectReference]) -> Optional[str]:
+    """The class a property refers to, None without one."""
+    value = getattr(reference, "value", None)
+    return value.removeprefix(_CLASS_PREFIX) if isinstance(value, str) else None
+
 
 @dataclass
 class Structure(ParsedObjectBase):
@@ -77,6 +89,52 @@ class Structure(ParsedObjectBase):
 
         self.was_placement_snapped = properties.get_property_value("bWasPlacementSnapped", False)
         self.last_in_ally_range_time_serialized = properties.get_property_value("LastInAllyRangeTimeSerialized")
+
+    # What a structure is doing. These are read from the object when asked for, so they
+    # cost a full parse nothing and follow an edit. The save leaves a property out while
+    # it is at the default of its class: where that default is known it is returned,
+    # where it isn't, None.
+
+    @property
+    def is_locked(self) -> Optional[bool]:
+        """Doors and gates start locked, containers unlocked. None: nothing in the save
+        says so, as for walls and other pieces without a lock."""
+        locked = self.object.get_property_value("bIsLocked")
+        if locked is not None:
+            return locked
+        if _DOOR.search(self.object.blueprint.rsplit(".", 1)[-1]):
+            return True
+        return False if self.object.has_property("MyInventoryComponent") else None
+
+    @property
+    def is_pin_locked(self) -> bool:
+        return self.object.get_property_value("bIsPinLocked", False)
+
+    @property
+    def is_powered(self) -> bool:
+        """It gets power. Also False for what doesn't use any, generators included."""
+        return self.object.get_property_value("bIsPowered", False)
+
+    @property
+    def is_activated(self) -> bool:
+        """It is switched on. Also False for what has no switch."""
+        return self.object.get_property_value("bContainerActivated", False)
+
+    @property
+    def skin(self) -> Optional[str]:
+        """The class of the skin on it, None without one."""
+        return class_path(self.object.get_property_value("StructureSkinClass"))
+
+    @property
+    def colors(self) -> Dict[int, int]:
+        """The color id per painted region (0 to 5)."""
+        return {p.position: p.value for p in self.object.properties if p.name == "StructureColors"}
+
+    @property
+    def placed_at(self) -> Optional[datetime]:
+        """When it was placed, by the clock of the server: the save doesn't hold the time zone."""
+        stamp = self.object.get_property_value("OriginalPlacedTimeStamp")
+        return datetime.strptime(stamp, "%Y.%m.%d-%H.%M.%S") if stamp else None
 
     def set_actor_transform(self, actor_transform: ActorTransform):
         self.location = actor_transform

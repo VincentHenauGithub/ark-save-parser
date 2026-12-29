@@ -8,7 +8,7 @@ from arkparse.saves.asa_save import AsaSave
 from arkparse.parsing import GameObjectReaderConfiguration
 from arkparse.object_model.ark_game_object import ArkGameObject
 from arkparse.object_model.misc.object_owner import ObjectOwner
-from arkparse.object_model.structures import Structure, StructureWithInventory
+from arkparse.object_model.structures import Structure, StructureWithInventory, structure_class
 from arkparse.parsing.struct.actor_transform import MapCoords
 from arkparse.enums.ark_map import ArkMap
 from arkparse.logging import ArkSaveLogger
@@ -92,10 +92,7 @@ class StructureApi:
 
             # Filter engrams out
             ArkSaveLogger.api_log("Filtering engrams out of structure list")
-            for key in list(objects.keys()):
-                obj: ArkGameObject = objects[key]
-                if obj.get_property_value("bIsEngram") is not None:
-                    del objects[key]
+            objects = {key: obj for key, obj in objects.items() if obj.get_property_value("bIsEngram") is None}
 
             ArkSaveLogger.api_log(f"After filtering engrams, {len(objects)} structure objects remain")
         else:
@@ -103,8 +100,8 @@ class StructureApi:
             objects = self.save.get_game_objects(reader_config)
 
         ArkSaveLogger.api_log(f"Total objects retrieved for structure parsing: {len(objects)}")
-        to_remove = []
-        for obj in objects.values():
+        structures = {}  # a new one: `objects` can be the cache of the save
+        for key, obj in objects.items():
             if obj.get_property_value("StructureID") is None:
                 if obj.blueprint not in SKIPPED_STRUCTURE_BPS:
                     SKIPPED_STRUCTURE_BPS.append(obj.blueprint)
@@ -114,24 +111,26 @@ class StructureApi:
                     # from pathlib import Path
                     # _skip_path = Path(__file__).parent / "skipped_structure_bps.json"
                     # _skip_path.write_text(json.dumps(sorted(SKIPPED_STRUCTURE_BPS), indent=4))
-                to_remove.append(obj.uuid)
+            else:
+                structures[key] = obj
 
-        for uuid in to_remove:
-            del objects[uuid]
-            
-        ArkSaveLogger.api_log(f"Total structure objects after filtering non-structures: {len(objects)}")
+        ArkSaveLogger.api_log(f"Total structure objects after filtering non-structures: {len(structures)}")
 
-        return objects
+        return structures
+
+    def _build(self, obj: ArkGameObject, bypass_inventory: bool) -> Union[Structure, StructureWithInventory]:
+        cls = structure_class(obj)
+        if issubclass(cls, StructureWithInventory):
+            return cls(obj.uuid, self.save, bypass_inventory=bypass_inventory)
+        return cls(obj.uuid, self.save)
 
     def _parse_single_structure(self, obj: ArkGameObject, bypass_inventory: bool = True) -> Union[Structure, StructureWithInventory]:
         if obj.uuid in self.parsed_structures.keys():
             return self.parsed_structures[obj.uuid]
         
+        structure = None
         try:
-            if obj.get_property_value("MyInventoryComponent") is not None:
-                structure = StructureWithInventory(obj.uuid, self.save, bypass_inventory=bypass_inventory)
-            else:
-                structure = Structure(obj.uuid, self.save)
+            structure = self._build(obj, bypass_inventory)
 
             if structure is None:
                 return None
@@ -151,7 +150,6 @@ class StructureApi:
     def _parse_structures_batch(self, to_parse: List[Tuple[UUID, ArkGameObject]], structures: Dict, bypass_inventory: bool, max_workers: int):
         if _PARALLEL_ENABLED and max_workers > 1 and len(to_parse) > 0:
             ArkSaveLogger.api_log(f"Parsing {len(to_parse)} structures with {max_workers} workers...")
-            save = self.save
             actor_transforms = self.save.save_context.actor_transforms
             _worker_initialized = threading.local()
             error_count = [0]
@@ -162,10 +160,7 @@ class StructureApi:
                     _worker_initialized.done = True
                 key, obj = item
                 try:
-                    if obj.get_property_value("MyInventoryComponent") is not None:
-                        s = StructureWithInventory(obj.uuid, save, bypass_inventory=bypass_inventory)
-                    else:
-                        s = Structure(obj.uuid, save)
+                    s = self._build(obj, bypass_inventory)
                     if s is not None and obj.uuid in actor_transforms:
                         s.set_actor_transform(actor_transforms[obj.uuid])
                     return (key, obj.uuid, s, None)
@@ -224,11 +219,6 @@ class StructureApi:
 
         return structures
 
-        if config is None:
-            self.retrieved_all = True
-
-        return structures    
-
     def get_by_id(self, id: UUID) -> Union[Structure, StructureWithInventory]:
         obj = self.save.get_game_object_by_id(id)
         if obj is None:
@@ -258,13 +248,19 @@ class StructureApi:
 
         return result
     
+    @staticmethod
+    def _is_of_tribe(structure: Structure, tribe_id: int | None, tribe_name: str | None) -> bool:
+        """By id or by name. What isn't given matches nothing, also not a structure without it."""
+        return ((tribe_id is not None and structure.owner.tribe_id == tribe_id)
+                or (tribe_name is not None and structure.owner.tribe_name == tribe_name))
+
     def remove_at_location(self, map: ArkMap, coords: MapCoords, radius: float = 0.3, owner_tribe_id: int | None = None, owner_tribe_name: str | None = None):
         structures = self.get_at_location(map, coords, radius)
         
         removed = []
         hibernated = 0
         for uuid, obj in structures.items():
-            if (owner_tribe_id is None and owner_tribe_name is None) or obj.owner.tribe_id == owner_tribe_id or obj.owner.tribe_name == owner_tribe_name:
+            if (owner_tribe_id is None and owner_tribe_name is None) or self._is_of_tribe(obj, owner_tribe_id, owner_tribe_name):
                 if obj.is_hibernated:
                     # Not in the game table: the hibernation store is read only.
                     hibernated += 1
@@ -324,11 +320,9 @@ class StructureApi:
             raise ValueError("Either owner or owner_tribe_id must be provided")
 
         for key, obj in structures.items():
-            if owner is not None and obj.is_owned_by(owner) and not invert:
-                result[key] = obj
-            elif owner_tribe_id is not None and obj.owner.tribe_id == owner_tribe_id and not invert:
-                result[key] = obj
-            elif invert:
+            owned = ((owner is not None and obj.is_owned_by(owner))
+                     or (owner_tribe_id is not None and obj.owner.tribe_id == owner_tribe_id))
+            if owned != invert:
                 result[key] = obj
 
         return result
@@ -337,7 +331,7 @@ class StructureApi:
         result = {}
 
         for key, obj in structures.items():
-            if obj.location.is_at_map_coordinate(map, coords, tolerance=radius):
+            if obj.location is not None and obj.location.is_at_map_coordinate(map, coords, tolerance=radius):
                 result[key] = obj
 
         return result
@@ -412,8 +406,12 @@ class StructureApi:
                 continue
 
             coords: MapCoords = obj.location.as_map_coords(map)
-            y = math.floor(coords.long)
-            x = math.floor(coords.lat)
+            y = math.floor(coords.long * resolution / 100)
+            x = math.floor(coords.lat * resolution / 100)
+
+            if x < 0 or x >= resolution or y < 0 or y >= resolution:
+                continue
+
             heatmap[x][y] += 1
 
         for i in range(resolution):
