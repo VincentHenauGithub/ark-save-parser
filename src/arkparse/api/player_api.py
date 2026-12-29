@@ -69,12 +69,17 @@ class _TribeAndPlayerData:
             # print(f"Tribe data found at offset: {pos}")
             self.data.set_position(pos - 20)
             uuid_bytes = self.data.read_bytes(16)
-            uuid_pos = self.data.find_byte_sequence(uuid_bytes)
             tribe_uuid = SaveConnection.byte_array_to_uuid(uuid_bytes)
 
-            ArkSaveLogger.api_log(f"Found tribe UUID at position: {uuid_pos[0]}, second UUID position: {uuid_pos[1]}")
+            # The record ends with its UUID once more: the next one from here on. Looking
+            # through the whole store for each tribe takes most of the time on a big server.
+            end = self.data.byte_buffer.find(uuid_bytes, self.data.position)
+            if end == -1:
+                raise ValueError(f"The data of tribe {tribe_uuid} has no end")
+            end -= 1  # as find_byte_sequence counts
+            ArkSaveLogger.api_log(f"Found tribe {tribe_uuid} at position: {pos}, its end at: {end}")
             offset = pos - 36
-            size = uuid_pos[1] - offset
+            size = end - offset
             self.tribe_data_pointers[tribe_uuid] = [uuid_bytes, offset+1, size]
 
     def _get_player_offsets(self) -> None:
@@ -300,6 +305,7 @@ class PlayerApi:
                     ArkSaveLogger.api_log(f"Skipping player data {player_uuid} due to unsupported archive version: {e}")
                     continue
                 if self.ignore_error:
+                    ArkSaveLogger.error_log(f"Left out player data {player_uuid}, it can't be read: {e}")
                     continue
                 raise e
             # The store is append-only: re-saving a player appends a new copy and
@@ -310,20 +316,23 @@ class PlayerApi:
             new_players[parsed_player.id_] = parsed_player
 
         if not self.pawns is None:
+            pawn_of: Dict[int, ArkGameObject] = {}
+            for pawn in self.pawns.values():
+                pawn_of.setdefault(pawn.get_property_value("LinkedPlayerDataID"), pawn)
             for player in new_players.values():
-                for pawn in self.pawns.values():
-                    if player.id_ == pawn.get_property_value("LinkedPlayerDataID"):
-                        player.get_location_and_inventory(self.save, pawn, bypass_inventory)
-                        break
+                pawn = pawn_of.get(player.id_)
+                if pawn is not None:
+                    player.get_location_and_inventory(self.save, pawn, bypass_inventory)
 
         for tribe_uuid, tribe_data in self.data.tribes_data.items():
             try:
                 parsed_tribe: ArkTribe = ArkTribe(tribe_data, self.from_store)
             except Exception as e:
                 if "Unsupported archive version" in str(e):
-                    ArkSaveLogger.api_log(f"Skipping player data {tribe_uuid} due to unsupported archive version: {e}")
+                    ArkSaveLogger.api_log(f"Skipping tribe data {tribe_uuid} due to unsupported archive version: {e}")
                     continue
                 if self.ignore_error:
+                    ArkSaveLogger.error_log(f"Left out tribe data {tribe_uuid}, it can't be read: {e}")
                     continue
                 raise e
 
@@ -391,7 +400,7 @@ class PlayerApi:
         dict = {}
 
         for p in self.players:
-            if p.name == player:
+            if p.name == player or player is None:
                 xp.append(p.stats.experience)
                 dict[p.id_] = p.stats.experience
 
@@ -423,6 +432,9 @@ class PlayerApi:
         player: Optional[ArkPlayer] = None
         value: int = 0
         player_id: int = -1
+
+        if not istat:
+            return player, value
         
         if stat_type == self.StatType.LOWEST:
             player_id = min(istat, key=istat.get)
@@ -527,7 +539,7 @@ class PlayerApi:
         if pawn is None:
             return None
         
-        player.get_location_and_inventory(save, pawn)
+        player.get_location_and_inventory(self.save, pawn)
 
         return player.inventory
     
@@ -538,7 +550,7 @@ class PlayerApi:
         self.__check_pawns(save)
         pawn = self.get_player_pawn(player, self.save)
         if pawn is not None:
-            player.get_location_and_inventory(save, pawn)
+            player.get_location_and_inventory(self.save, pawn)
 
         return player.location
     
