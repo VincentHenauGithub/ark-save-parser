@@ -17,6 +17,8 @@
 - Tribes: admins, alliances, rank groups and a log you can search.
 - `StackableApi` counts what is in dedicated storage boxes.
 - Wild dinos in version 10 hibernation stores are read.
+- Bases can be turned when they are moved or imported (`yaw=`).
+- `arkparse.basegen` generates raid bases and floating hubs.
 - Saves are read faster: opening one, everything that asks for certain classes, `BaseApi.get_all_bases` and the players of a server with many tribes.
 
 ### New: server settings and maps
