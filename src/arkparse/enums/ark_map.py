@@ -18,6 +18,7 @@ class ArkMap(Enum):
     GENESIS1 = 14
     DEIMOS_MAP = 15
     DRAGONTOPIA = 16
+    GENESIS2 = 17
 
     def to_file_name(self) -> str:
         """
@@ -40,6 +41,7 @@ _FILE_NAMES = {
     "GENESIS1": "Genesis",
     "ISLAND": "TheIsland",
     "CLUB_ARK": "BobsMissions",
+    "GENESIS2": "Gen2",
 }
     
 class SubMap(Enum):

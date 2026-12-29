@@ -3,6 +3,7 @@ from typing import TYPE_CHECKING, Optional, List, Tuple
 
 import struct
 import re
+from functools import lru_cache
 from pathlib import Path
 import json
 import numpy as np
@@ -145,6 +146,16 @@ class MapCoordinateParameters:
                     sub_map_name=None
                 )
             ]
+        elif map == ArkMap.GENESIS2:
+            # Measured (2026-12-21), not read from the game: the in-game map's lat/lon grid against the ship's hull in a
+            # collision scan of Gen2_WP gave a square frame centred on the origin, 1,402,600 +- 1 % wide.
+            self.map_data = [
+                MapData(
+                    origin=Bounds(-700000.0, -700000.0, -200000.0, 700000.0, 700000.0, 233342.0),
+                    playable=Bounds(-700000.0, -700000.0, -200000.0, 700000.0, 700000.0, 233342.0),
+                    sub_map_name=None
+                )
+            ]
         elif map in (ArkMap.GENESIS1, ArkMap.GENESIS):
             self.map_data = [
                 MapData(
@@ -246,6 +257,12 @@ class MapCoordinateParameters:
 
         return latitude_scale, latitude_shift, longitude_scale, longitude_shift
 
+@lru_cache(maxsize=None)
+def _parameters_of(map: ArkMap) -> MapCoordinateParameters:
+    """Shared, to read from only: building them for every location takes most of the time of a search by place."""
+    return MapCoordinateParameters(map)
+
+
 class MapCoords:
     lat : float
     long : float
@@ -287,7 +304,7 @@ class MapCoords:
         self.long = round(self.long, digits)
 
     def as_actor_transform(self, map) -> "ActorTransform":
-        return ActorTransform(vector=MapCoordinateParameters(map).transform_from(self.lat, self.long, self.sub_map_name))
+        return ActorTransform(vector=_parameters_of(map).transform_from(self.lat, self.long, self.sub_map_name))
 
 @dataclass
 class ActorTransform:
@@ -371,7 +388,7 @@ class ActorTransform:
         return f"({self.x:.2f}, {self.y:.2f}, {self.z:.2f}) ({self.pitch:.2f}, {self.yaw:.2f}, {self.roll:.2f})"
 
     def as_map_coords(self, map) -> MapCoords:
-        lat, long, sub_map_name = MapCoordinateParameters(map).transform_to(self.x, self.y, self.z)
+        lat, long, sub_map_name = _parameters_of(map).transform_to(self.x, self.y, self.z)
         return MapCoords(lat, long, self.in_cryopod, sub_map_name)
     
     def is_within_distance(self, location: "ActorTransform", distance: float = None, foundations: int = None, tolerance: int = 10) -> bool:
@@ -403,7 +420,10 @@ class ActorTransform:
 
         same_sub_map = True
         if check_if_same_sub_map:
-            same_sub_map = (own_coords.sub_map_name is None and coordinates.sub_map_name is None) or (own_coords.sub_map_name.casefold() == coordinates.sub_map_name.casefold())
+            if own_coords.sub_map_name is not None and coordinates.sub_map_name is None:
+                raise ValueError(f"{map.name} has more than one map with the same coordinates: give `coordinates` "
+                                 f"a sub_map_name, e.g. '{own_coords.sub_map_name}', or pass check_if_same_sub_map=False")
+            same_sub_map = own_coords.sub_map_name is None or own_coords.sub_map_name.casefold() == coordinates.sub_map_name.casefold()
 
         return same_coords and same_sub_map
     
