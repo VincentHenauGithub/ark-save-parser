@@ -5,13 +5,13 @@ from typing import Dict, Any
 from uuid import UUID
 
 from arkparse.logging import ArkSaveLogger
-from arkparse.object_model.dinos import Dino
+from arkparse.object_model.dinos import Dino, TamedDino
 from arkparse.object_model.equipment import Weapon, Shield, Armor, Saddle
 from arkparse.object_model.equipment.__equipment_with_armor import EquipmentWithArmor
 from arkparse.object_model.equipment.__equipment_with_durability import EquipmentWithDurability
 from arkparse.object_model.structures import Structure, StructureWithInventory
 from arkparse.object_model.ark_game_object import ArkGameObject
-from arkparse.api import EquipmentApi, PlayerApi, StructureApi, DinoApi
+from arkparse.api import EquipmentApi, PlayerApi, StructureApi, DinoApi, EggApi
 from arkparse.parsing import ArkBinaryParser
 from arkparse.parsing.struct.ark_item_net_id import ArkItemNetId
 from arkparse.parsing.struct import ActorTransform
@@ -46,13 +46,9 @@ class JsonApi:
         elif stat == ArkEquipmentStat.DAMAGE:
             return round(100.0 + internal_value * Weapon.damage_multiplier(obj.blueprint), 1)
         elif stat == ArkEquipmentStat.HYPOTHERMAL_RESISTANCE:
-            if internal_value == 0:
-                return 0
             d = _get_default_hypoT(obj.blueprint)
             return round(d * (0.0002 * internal_value + 1), 1)
         elif stat == ArkEquipmentStat.HYPERTHERMAL_RESISTANCE:
-            if internal_value == 0:
-                return 0
             d = _get_default_hyperT(obj.blueprint)
             return round(d * (0.0002 * internal_value + 1), 1)
         else:
@@ -402,9 +398,8 @@ class JsonApi:
         dinos: Dict[UUID, Dino] = dino_api.get_all()
 
         # Format dinos into JSON.
-        all_dinos = []
-        for dino in dinos.values():
-            all_dinos.append(dino.to_json_obj())
+        utc_now = dino_api.get_save_time_utc(dinos)
+        all_dinos = [dino.to_json_obj(utc_now) if isinstance(dino, TamedDino) else dino.to_json_obj() for dino in dinos.values()]
 
         # Create json exports folder if it does not exist.
         path_obj = Path(export_folder_path)
@@ -416,6 +411,27 @@ class JsonApi:
             text_file.write(json.dumps(all_dinos, default=lambda o: o.to_json_obj() if hasattr(o, 'to_json_obj') else None, indent=4, cls=DefaultJsonEncoder))
 
         ArkSaveLogger.api_log("Dinos successfully exported.")
+
+    def export_eggs(self, egg_api: EggApi = None, export_folder_path: str = Path.cwd() / "json_exports"):
+        ArkSaveLogger.api_log("Exporting eggs...")
+
+        # Get egg API if not provided.
+        if egg_api is None:
+            egg_api = EggApi(self.save)
+
+        # Format eggs into JSON.
+        all_eggs = [egg.to_json_obj() for egg in egg_api.get_all().values()]
+
+        # Create json exports folder if it does not exist.
+        path_obj = Path(export_folder_path)
+        if not (path_obj.exists() and path_obj.is_dir()):
+            path_obj.mkdir(parents=True, exist_ok=True)
+
+        # Write JSON.
+        with open(path_obj / "eggs.json", "w") as text_file:
+            text_file.write(json.dumps(all_eggs, default=lambda o: o.to_json_obj() if hasattr(o, 'to_json_obj') else None, indent=4, cls=DefaultJsonEncoder))
+
+        ArkSaveLogger.api_log("Eggs successfully exported.")
 
     def export_structures(self, structure_api: StructureApi = None, export_folder_path: str = Path.cwd() / "json_exports"):
         ArkSaveLogger.api_log("Exporting structures...")
@@ -481,7 +497,7 @@ class JsonApi:
                         all_items.append(JsonApi.primal_item_to_json_obj(obj))
                 except Exception as e:
                     if ArkSaveLogger._allow_invalid_objects:
-                        ArkSaveLogger.error_log(f"Failed to parse item {UUID(row[0])}: {e}")
+                        ArkSaveLogger.error_log(f"Failed to parse item {UUID(bytes=row[0])}: {e}")
                     else:
                         raise e
 
@@ -535,6 +551,7 @@ class JsonApi:
         self.export_items(export_folder_path=export_folder_path)
         self.export_structures(structure_api=structure_api, export_folder_path=export_folder_path)
         self.export_dinos(dino_api=dino_api, export_folder_path=export_folder_path)
+        self.export_eggs(export_folder_path=export_folder_path)
         self.export_player_pawns(player_api=player_api, export_folder_path=export_folder_path)
         self.export_players(player_api=player_api, export_folder_path=export_folder_path)
         self.export_tribes(player_api=player_api, export_folder_path=export_folder_path)

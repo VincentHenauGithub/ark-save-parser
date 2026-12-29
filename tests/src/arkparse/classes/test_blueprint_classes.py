@@ -14,6 +14,7 @@ from arkparse.api.dino_api import DinoApi
 from arkparse.api.equipment_api import EquipmentApi
 from arkparse.classes import Classes
 from arkparse.classes.dinos import Alphas
+from arkparse.classes.egg_species import EGG_SPECIES
 
 ROOT = Path(__file__).resolve().parents[4]
 CLASSES_DIR = ROOT / "src" / "arkparse" / "classes"
@@ -53,8 +54,10 @@ def test_no_class_or_attribute_is_declared_twice(module: Path):
 
 def test_every_blueprint_is_in_classes_all_bps():
     """Whatever a module writes down is reachable from Classes.all_bps, which the
-    class dumps and the APIs' filters go by."""
+    class dumps and the APIs' filters go by. egg_species.py isn't a list of classes but
+    tells which dino an egg holds: those of mods are in it, and stay out of the lists."""
     written = set().union(*(_blueprints(p.read_text(encoding="utf-8")) for p in MODULES))
+    written -= {bp for bp in EGG_SPECIES.values() if not bp.startswith("/Game/")}
     missing = sorted(written - set(Classes.all_bps))
     assert not missing, f"{len(missing)} blueprint(s) not in Classes.all_bps, e.g. {missing[:5]}"
 
