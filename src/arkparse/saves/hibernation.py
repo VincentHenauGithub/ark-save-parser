@@ -8,11 +8,12 @@ hold most of that base only there.
 
 Layout (all integers little endian):
 
-    int32   version                     (15 in the saves seen so far)
+    int32   version                     (10 and 15 in the saves seen so far)
     uint32  magic                       0xCCAA1122
     int32   N, N x FString              class paths of the hibernated objects
     int32   N, N x int32                class ids (1-based, used by the summaries)
-    int32   N, N x uint8                per-class flag (always 1 so far)
+    int32   N, N x uint8                per-class flag (always 1 so far; not in
+                                        version 10)
     int32   A, A x (uint32 name id, uint32 number, int32 index)
                                         object names the records refer to (the
                                         "imports"): name id is a key of the save
@@ -24,27 +25,44 @@ Layout (all integers little endian):
 
     record:
         double x, y, z                  location
-        float  unknown                  (1.2 so far)
-        int32  header size              (16 + 4 * import count)
-        int32  5, int32 522, int32 1018 (archive versions)
+        float  unknown                  (1.2, 1.0, 0.4, 0.2 or 0 so far)
+        int32  header size, header
+        int32  object size, object
+        tail                            version 15: summary (class id, team, last
+                                        ally range time, decay period, yaw,
+                                        StructureID, linked StructureIDs, ...,
+                                        redundant with the object, see
+                                        HibernationSummary); version 10: only the
+                                        class id (int32)
+
+    header (object size > 0):
+        int32  5, int32 522, int32 1018 (archive versions; 1013 in version 10)
         int32  import count, import count x int32 (indices into the A names)
-        int32  object size, object      object serialized as in a cryopod, then
-                                        compressed with the "wildcard" scheme
-                                        (no zlib); names are uint16 indices into
-                                        the L names + uint32 number, object
-                                        references are int32 (-1 = first import);
-                                        after the object's closing (1, UUID),
-                                        components serialized with it may follow
-                                        (painted signs: the painting component,
-                                        as properties then 1, UUID, 0)
-        summary                         class id, team, last ally range time,
-                                        decay period, yaw, StructureID, linked
-                                        StructureIDs, ... (redundant with the
-                                        object, see HibernationSummary)
+
+    object: serialized as in a cryopod, then compressed with the "wildcard" scheme
+        (no zlib); names are uint16 indices into the L names + uint32 number.
+
+        uint32 object count (1 for most building pieces; 2 for a painted sign:
+               the sign and its painting component; 2 or more for a dino: the dino,
+               its status component, ...), then for each object a header (UUID,
+               class, 0, names, section, has-transform + location and rotation as
+               floats, offset of its properties, 0). Each object's properties start
+               with a control byte and end with (1, UUID); an int32 may follow
+               between two objects (1, in version 10), and an int32 0 follows the
+               last one when there are several. Object references are int32: a
+               negative value is an import (-1 = first import), a positive value an
+               object of the same record (1 = first). The objects after the first
+               are its components (HibernationStore.components).
+
+    A record with an empty object (version 10: about two thirds of the wild
+    dinos) is compact: its header is a block of 51 or 76 bytes holding unknown
+    flags and values, then the location again and the yaw (doubles). It has no
+    UUID and no properties; it is kept as a CompactRecord (class, location, raw
+    block).
 
 The objects are turned into regular ArkGameObject instances (read only: they
 have no binary in the game table), so the object model classes (Structure,
-...) work on them unchanged.
+Dino, ...) work on them unchanged.
 """
 
 from __future__ import annotations
@@ -124,15 +142,29 @@ class HibernatedObject:
     object: ArkGameObject
     imports: List[str]  # objects and classes the object refers to
     unresolved_references: List[str] = field(default_factory=list)
-    summary: Optional[HibernationSummary] = None
+    summary: Optional[HibernationSummary] = None  # None in version 10 stores
     subobjects: List[HibernatedSubobject] = field(default_factory=list)
+    # Objects serialized with this one, with a header of their own (the status
+    # component of a dino, the painting of a sign): entries of HibernationStore.components.
+    components: List[UUID] = field(default_factory=list)
+    owner: Optional[UUID] = None  # for a component: the object it belongs to
+
+
+@dataclass
+class CompactRecord:
+    """A record without object (see the module documentation): a wild dino the
+    game keeps as its class and transform only."""
+    blueprint: str
+    location: ActorTransform
+    raw: bytes  # the record header block (flags and values not decoded)
 
 
 class _Reader:
-    __slots__ = ("b", "p", "names", "imports", "unresolved", "resolve", "errors")
+    __slots__ = ("b", "p", "names", "imports", "unresolved", "resolve", "errors", "locals")
 
     def __init__(self, data: bytes, names: List[str], imports: List[Tuple[str, str, bool]],
                  resolve: Callable[[str], Optional[UUID]]):
+        self.locals: List[UUID] = []  # the objects of the record, for positive references
         self.b = data
         self.p = 0
         self.names = names
@@ -209,6 +241,10 @@ class _Reader:
                 ref.type = ObjectReference.TYPE_PATH
                 ref.value = name
                 self.unresolved.append(name)
+        elif 0 < index <= len(self.locals):
+            # Another object of the same record (a dino's status component, itself).
+            ref.type = ObjectReference.TYPE_UUID
+            ref.value = str(self.locals[index - 1])
         else:
             ref.type = ObjectReference.TYPE_UNKNOWN
             ref.value = index
@@ -237,7 +273,14 @@ def _read_value(r: _Reader, type_node: Tuple[str, list], size: int, tag_flags: i
     if t == "DoubleProperty": return r.f64()
     if t == "StrProperty": return r.fstring()
     if t == "NameProperty": return r.fname()
-    if t == "ObjectProperty": return r.object_reference()
+    if t == "ObjectProperty":
+        if size == 0:
+            # Written without a value (HardLimitWildDinoToVolume of some wild dinos): null.
+            ref = ObjectReference()
+            ref.type = ObjectReference.TYPE_UNKNOWN
+            ref.value = None
+            return ref
+        return r.object_reference()
     if t in ("ByteProperty", "EnumProperty"):
         # With an enum, the value is the enumerator name.
         if size == 6 or t == "EnumProperty":
@@ -334,6 +377,10 @@ class HibernationStore:
         self.object_paths: List[str] = []
         self.local_names: List[str] = []
         self.objects: Dict[UUID, HibernatedObject] = {}
+        self.compact: List[CompactRecord] = []  # records without object (see CompactRecord)
+        # Objects serialized with a hibernated object (a dino's status component, the
+        # painting of a sign), by UUID; their owner is HibernatedObject.owner.
+        self.components: Dict[UUID, HibernatedObject] = {}
         self._external_resolve = resolve_name
         self._links_to: Optional[Dict[UUID, List[UUID]]] = None
 
@@ -434,8 +481,11 @@ class HibernationStore:
             p += length
         count = count_of("class id", 4)
         self.class_ids = list(struct.unpack_from(f"<{count}i", data, p)); p += 4 * count
-        count = count_of("class flag", 1)
-        self.class_flags = list(data[p:p + count]); p += count
+        # The per-class flags (not in version 10): as many as classes, each 0 or 1.
+        flag_count = struct.unpack_from("<i", data, p)[0] if p + 4 <= len(data) else -1
+        if flag_count == len(self.classes) and set(data[p + 4:p + 4 + flag_count]) <= {0, 1}:
+            count = count_of("class flag", 1)
+            self.class_flags = list(data[p:p + count]); p += count
 
         count = count_of("object name", 12)
         for i in range(count):
@@ -454,7 +504,7 @@ class HibernationStore:
             p += 8
             self.local_names.append(_fname_str(name_of(name_id), number))
 
-        record_count = count_of("record", 60)
+        record_count = count_of("record", 40)
         self.expected_count = record_count
 
         # Records are read one after the other: one that cannot be read stops the
@@ -467,7 +517,10 @@ class HibernationStore:
             except Exception as e:
                 self.read_error = f"record {index} of {record_count} (offset {start}) could not be read: {e}"
                 break
-            raw_records.append((index,) + record)
+            if isinstance(record, CompactRecord):
+                self.compact.append(record)
+            else:
+                raw_records.append((index,) + record)
         if self.read_error is None and p != len(data):
             self.read_error = f"{len(data) - p} unexpected byte(s) after the last record (offset {p})"
 
@@ -475,7 +528,7 @@ class HibernationStore:
         # objects can be resolved to UUIDs in the second pass.
         decompressed = []
         own_names: Dict[str, UUID] = {}
-        for index, location, imports, blob, summary in raw_records:
+        for index, location, imports, blob, class_id, summary in raw_records:
             try:
                 inflated = ArkBinaryParser._wildcard_decompress(bytes(blob))
                 r = _Reader(inflated, self.local_names, imports, lambda _n: None)
@@ -487,7 +540,7 @@ class HibernationStore:
             except Exception as e:
                 self.object_errors[index] = f"{type(e).__name__}: {e}"
                 continue
-            decompressed.append((index, inflated, location, imports, summary))
+            decompressed.append((index, inflated, location, imports, class_id, summary))
             if names:
                 own_names[names[0]] = obj_uuid
 
@@ -498,21 +551,25 @@ class HibernationStore:
                 return self._external_resolve(name)
             return None
 
-        for index, inflated, location, imports, summary in decompressed:
+        for index, inflated, location, imports, class_id, summary in decompressed:
             try:
-                obj, property_errors = self._read_object(inflated, location, imports, summary, resolve)
+                objects, property_errors = self._read_object(inflated, location, imports, class_id, summary, resolve)
             except Exception as e:
                 self.object_errors[index] = f"{type(e).__name__}: {e}"
                 continue
-            if obj.uuid in self.objects:
-                self.object_errors[index] = f"duplicate object {obj.uuid}"
+            duplicate = next((o.uuid for o in objects if o.uuid in self.objects or o.uuid in self.components), None)
+            if duplicate is not None:
+                self.object_errors[index] = f"duplicate object {duplicate}"
                 continue
-            self.objects[obj.uuid] = obj
+            self.objects[objects[0].uuid] = objects[0]
+            for component in objects[1:]:
+                self.components[component.uuid] = component
             if property_errors:
                 self.property_errors[index] = property_errors
 
     def _read_record(self, data: bytes, p: int):
-        """Reads the record at p; returns ((location, imports, object bytes, summary), next position)."""
+        """Reads the record at p; returns ((location, imports, object bytes, class id, summary)
+        or a CompactRecord, next position)."""
         def check(condition: bool, message: str):
             if not condition:
                 raise HibernationFormatError(message)
@@ -521,26 +578,46 @@ class HibernationStore:
         x, y, z, _unknown, header_size = struct.unpack_from("<dddfi", data, p)
         p += 32
         check(all(math.isfinite(v) and abs(v) < 1e8 for v in (x, y, z)), f"invalid location ({x}, {y}, {z})")
-        check(16 <= header_size <= 16 + 4 * len(self.object_names) and header_size % 4 == 0
-              and p + header_size <= len(data), f"invalid header size {header_size}")
-        header = struct.unpack_from(f"<{header_size // 4}i", data, p)
+        check(0 < header_size <= 16 + 4 * max(len(self.object_names), 64)
+              and p + header_size + 4 <= len(data), f"invalid header size {header_size}")
+        header_bytes = data[p:p + header_size]
         p += header_size
-        check(header[:3] == (5, 522, 1018), f"unknown record versions {header[:3]}")
+        object_size = struct.unpack_from("<i", data, p)[0]
+        p += 4
+        check(0 <= object_size and p + object_size <= len(data), f"invalid object size {object_size}")
+        blob = data[p:p + object_size]
+        p += object_size
+
+        if self.version is not None and self.version < 15:
+            check(p + 4 <= len(data), "truncated record")
+            class_id = struct.unpack_from("<i", data, p)[0]
+            p += 4
+            summary = None
+        else:
+            summary, p = self._read_summary(data, p)
+            class_id = summary.class_id
+        check(1 <= class_id <= len(self.classes), f"invalid class id {class_id}")
+
+        if object_size == 0:
+            # Compact record: the location again and the yaw follow the first 19 bytes.
+            yaw = 0.0
+            if header_size >= 51:
+                hx, hy, hz, hyaw = struct.unpack_from("<dddd", header_bytes, 19)
+                if abs(hx - x) < 1 and abs(hy - y) < 1 and abs(hz - z) < 1 and math.isfinite(hyaw):
+                    yaw = hyaw
+            transform = ActorTransform(vector=ArkVector(x=x, y=y, z=z), rotator=ArkRotator(pitch=0, yaw=yaw, roll=0))
+            return CompactRecord(self.classes[class_id - 1], transform, bytes(header_bytes)), p
+
+        check(header_size >= 16 and header_size % 4 == 0, f"invalid header size {header_size}")
+        header = struct.unpack_from(f"<{header_size // 4}i", header_bytes)
+        check(header[:2] == (5, 522) and 1000 <= header[2] < 1100, f"unknown record versions {header[:3]}")
         import_count = header[3]
         check(import_count == header_size // 4 - 4, f"invalid import count {import_count}")
         indices = header[4:4 + import_count]
         check(all(0 <= i < len(self.object_names) for i in indices), "import index out of range")
         imports = [(self.object_names[i], self.object_paths[i], self.object_names[i] == self.object_paths[i].split(".")[-1])
                    for i in indices]
-        check(p + 4 <= len(data), "truncated record")
-        object_size = struct.unpack_from("<i", data, p)[0]
-        p += 4
-        check(0 < object_size and p + object_size <= len(data), f"invalid object size {object_size}")
-        blob = data[p:p + object_size]
-        p += object_size
-        summary, p = self._read_summary(data, p)
-        check(1 <= summary.class_id <= len(self.classes), f"invalid class id {summary.class_id}")
-        return ((x, y, z), imports, blob, summary), p
+        return ((x, y, z), imports, blob, class_id, summary), p
 
     def _read_summary(self, data: bytes, p: int) -> Tuple[HibernationSummary, int]:
         start = p
@@ -562,76 +639,99 @@ class HibernationStore:
         return HibernationSummary(class_id, team, last_ally, decay, yaw, (flag1, flag2), structure_id,
                                   linked, on_floor, bytes(data[start:p])), p
 
-    def _read_object(self, inflated: bytes, location, imports: List[Tuple[str, str, bool]], summary: HibernationSummary,
-                     resolve: Callable[[str], Optional[UUID]]) -> Tuple[HibernatedObject, List[str]]:
+    def _read_object(self, inflated: bytes, location, imports: List[Tuple[str, str, bool]], class_id: int,
+                     summary: Optional[HibernationSummary],
+                     resolve: Callable[[str], Optional[UUID]]) -> Tuple[List[HibernatedObject], List[str]]:
+        """Reads the objects of a record: the hibernated object first, then its
+        components (each a HibernatedObject of its own)."""
         def check(condition: bool, message: str):
             if not condition:
                 raise HibernationFormatError(message)
 
         r = _Reader(inflated, self.local_names, imports, resolve)
-        r.u32()  # 1
-        obj_uuid = r.guid()
-        blueprint = r.fname()
-        check(blueprint == self.classes[summary.class_id - 1],
-              f"class {blueprint} does not match the record summary ({self.classes[summary.class_id - 1]})")
-        r.u32()  # 0
-        name_count = r.i32()
-        check(0 <= name_count <= 64, f"invalid name count {name_count}")
-        names = [r.fname() for _ in range(name_count)]
-        r.i32(); r.u16(); r.u16()  # section, unknown, 0
-        rotation = ArkRotator()
-        if r.u32() == 1:
-            fx, fy, fz = r.f32(), r.f32(), r.f32()  # location as floats (the record header has it as doubles)
-            check(abs(fx - location[0]) < 1 and abs(fy - location[1]) < 1 and abs(fz - location[2]) < 1,
-                  "location does not match the record header")
-            pitch, yaw, roll = r.f32(), r.f32(), r.f32()
-            rotation = ArkRotator(pitch=pitch, yaw=yaw, roll=roll)
-        properties_offset = r.u32()
-        r.u32()  # 0
-        check(r.p <= properties_offset < len(r.b), f"invalid properties offset {properties_offset}")
-        r.p = properties_offset
-        r.u8()  # serialization control byte
-        properties = _read_properties(r)
-        # The object ends with 1 and its UUID again.
-        end = b"\x01\x00\x00\x00" + obj_uuid.bytes
-        check(bytes(r.b[r.p:r.p + 20]) == end, "object end does not match its UUID")
-        r.p += 20
-        # Components serialized with the actor follow (the painting of a painted
-        # sign): control byte, properties, then 1, the component UUID and 0.
-        subobjects = []
-        while r.p < len(r.b):
-            check(len(subobjects) < 16, "too many subobjects")
+        object_count = r.u32()
+        check(1 <= object_count <= 16, f"invalid object count {object_count}")
+
+        headers = []
+        for i in range(object_count):
+            obj_uuid = r.guid()
+            blueprint = r.fname()
+            r.u32()  # 0
+            name_count = r.i32()
+            check(0 <= name_count <= 64, f"invalid name count {name_count}")
+            names = [r.fname() for _ in range(name_count)]
+            r.i32(); r.u16(); r.u16()  # section, unknown, 0
+            rotation = ArkRotator()
+            has_transform = r.u32() == 1
+            if has_transform:
+                fx, fy, fz = r.f32(), r.f32(), r.f32()  # location as floats (the record header has it as doubles)
+                check(i > 0 or (abs(fx - location[0]) < 1 and abs(fy - location[1]) < 1 and abs(fz - location[2]) < 1),
+                      "location does not match the record header")
+                pitch, yaw, roll = r.f32(), r.f32(), r.f32()
+                rotation = ArkRotator(pitch=pitch, yaw=yaw, roll=roll)
+            properties_offset = r.u32()
+            r.u32()  # 0
+            headers.append((obj_uuid, blueprint, names, has_transform, rotation, properties_offset))
+        r.locals = [h[0] for h in headers]
+
+        check(headers[0][1] == self.classes[class_id - 1],
+              f"class {headers[0][1]} does not match the record ({self.classes[class_id - 1]})")
+
+        read = []
+        for obj_uuid, blueprint, names, has_transform, rotation, properties_offset in headers:
+            # Between two objects there may be an int32 (1 in version 10, none in version 15).
+            check(r.p <= properties_offset <= r.p + 4 and properties_offset < len(r.b),
+                  f"invalid properties offset {properties_offset}")
+            r.p = properties_offset
             r.u8()  # serialization control byte
-            sub_properties = _read_properties(r)
-            check(r.u32() == 1, "subobject end marker missing")
-            sub_uuid = r.guid()
-            check(r.u32() == 0, "subobject does not end with 0")
-            subobjects.append(HibernatedSubobject(sub_uuid, sub_properties))
+            properties = _read_properties(r)
+            # Each object ends with 1 and its UUID again.
+            end = b"\x01\x00\x00\x00" + obj_uuid.bytes
+            check(bytes(r.b[r.p:r.p + 20]) == end, f"object end does not match its UUID ({blueprint})")
+            r.p += 20
+            read.append(properties)
+        if object_count > 1:
+            check(r.b[r.p:] == b"\x00\x00\x00\x00", "unexpected bytes after the last object")
+            r.p += 4
+        check(r.p == len(r.b), f"{len(r.b) - r.p} unexpected byte(s) after the object")
 
-        # The summary repeats some values of the object: a difference means one of
-        # the two copies is damaged (the object is kept, and reported).
-        values = {prop.name: prop.value for prop in properties}
-        if values.get("StructureID", summary.structure_id) != summary.structure_id:
-            r.errors.append(f"StructureID {values['StructureID']} differs from the summary ({summary.structure_id})")
-        if values.get("TargetingTeam", summary.targeting_team) != summary.targeting_team:
-            r.errors.append(f"TargetingTeam {values['TargetingTeam']} differs from the summary ({summary.targeting_team})")
-        last_ally = values.get("LastInAllyRangeTimeSerialized")
-        if isinstance(last_ally, float) and last_ally != summary.last_in_ally_range_time:
-            r.errors.append(f"LastInAllyRangeTimeSerialized {last_ally} differs from the summary ({summary.last_in_ally_range_time})")
-        if abs(rotation.yaw - summary.yaw) > 0.01:
-            r.errors.append(f"yaw {rotation.yaw} differs from the summary ({summary.yaw})")
+        # The components, also as subobjects (uuid and properties).
+        subobjects = [HibernatedSubobject(h[0], props) for h, props in zip(headers[1:], read[1:])]
 
-        transform = ActorTransform(vector=ArkVector(x=location[0], y=location[1], z=location[2]), rotator=rotation)
+        properties = read[0]
+        rotation = headers[0][4]
+        if summary is not None:
+            # The summary repeats some values of the object: a difference means one of
+            # the two copies is damaged (the object is kept, and reported).
+            values = {prop.name: prop.value for prop in properties}
+            if values.get("StructureID", summary.structure_id) != summary.structure_id:
+                r.errors.append(f"StructureID {values['StructureID']} differs from the summary ({summary.structure_id})")
+            if values.get("TargetingTeam", summary.targeting_team) != summary.targeting_team:
+                r.errors.append(f"TargetingTeam {values['TargetingTeam']} differs from the summary ({summary.targeting_team})")
+            last_ally = values.get("LastInAllyRangeTimeSerialized")
+            if isinstance(last_ally, float) and last_ally != summary.last_in_ally_range_time:
+                r.errors.append(f"LastInAllyRangeTimeSerialized {last_ally} differs from the summary ({summary.last_in_ally_range_time})")
+            if abs(rotation.yaw - summary.yaw) > 0.01:
+                r.errors.append(f"yaw {rotation.yaw} differs from the summary ({summary.yaw})")
 
-        obj = ArkGameObject(uuid=obj_uuid, blueprint=blueprint)
-        obj.names = names
-        obj.properties = properties
-        obj._build_index()
-        obj.location = transform
-        obj.is_hibernated = True
-        return HibernatedObject(obj_uuid, blueprint, names[0] if names else "", transform, obj,
-                                [path if is_class else name for name, path, is_class in imports],
-                                sorted(set(r.unresolved)), summary, subobjects), r.errors
+        import_names = [path if is_class else name for name, path, is_class in imports]
+        unresolved = sorted(set(r.unresolved))
+        result: List[HibernatedObject] = []
+        for i, ((obj_uuid, blueprint, names, has_transform, rot, _o), props) in enumerate(zip(headers, read)):
+            transform = ActorTransform(vector=ArkVector(x=location[0], y=location[1], z=location[2]), rotator=rot)
+            obj = ArkGameObject(uuid=obj_uuid, blueprint=blueprint)
+            obj.names = names
+            obj.properties = props
+            obj._build_index()
+            obj.location = transform if (i == 0 or has_transform) else None
+            obj.is_hibernated = True
+            result.append(HibernatedObject(obj_uuid, blueprint, names[0] if names else "", transform, obj,
+                                           import_names, unresolved,
+                                           summary if i == 0 else None,
+                                           subobjects if i == 0 else [],
+                                           owner=None if i == 0 else headers[0][0]))
+        result[0].components = [h.uuid for h in result[1:]]
+        return result, r.errors
 
     def links_to(self, obj_uuid: UUID) -> List[UUID]:
         """Hibernated pieces whose LinkedStructures include the given object.
@@ -645,6 +745,14 @@ class HibernationStore:
                     if ref is not None and ref.type == ObjectReference.TYPE_UUID and ref.value:
                         self._links_to.setdefault(UUID(ref.value), []).append(hibernated.uuid)
         return list(self._links_to.get(obj_uuid, []))
+
+    def get(self, obj_uuid: UUID) -> Optional[HibernatedObject]:
+        """A hibernated object or component by UUID."""
+        return self.objects.get(obj_uuid) or self.components.get(obj_uuid)
+
+    def all_objects(self) -> Dict[UUID, HibernatedObject]:
+        """The hibernated objects and their components."""
+        return {**self.objects, **self.components}
 
     def __len__(self) -> int:
         return len(self.objects)

@@ -1,5 +1,5 @@
-"""Hibernation store: building pieces the game took out of the world, read from
-GameModeCustomBytes. Snapshot what was read, and check the pieces join the
+"""Hibernation store: building pieces (and, in older stores, wild dinos) the game
+took out of the world, read from GameModeCustomBytes. Snapshot what was read, and check the pieces join the
 structures without clashing with the game table.
 
 A save without store passes with zero counts."""
@@ -17,7 +17,8 @@ def store(save: AsaSave):
 
 
 def test_store_read(store, snapshot: Snapshot):
-    print(f"Hibernation store: found={store.found}, {len(store)} of {store.expected_count} objects")
+    print(f"Hibernation store: found={store.found}, {len(store)} objects and {len(store.compact)} compact "
+          f"records of {store.expected_count}, {len(store.components)} components")
     if store.error_summary():
         print(f"  {store.error_summary()}")
     snapshot.check("hibernation_found", store.found)
@@ -27,7 +28,7 @@ def test_store_read(store, snapshot: Snapshot):
     assert store.read_error is None, store.read_error
     assert not store.object_errors, store.error_summary()
     if store.found:
-        assert len(store) == store.expected_count
+        assert len(store) + len(store.compact) == store.expected_count
 
 
 def test_store_is_not_in_the_game_table(store, save: AsaSave):
@@ -40,7 +41,9 @@ def test_hibernated_structures(store, save: AsaSave, snapshot: Snapshot):
     hibernated = {u for u, s in structures.items() if s.is_hibernated}
     print(f"Hibernated structures: {len(hibernated)} of {len(structures)}")
     snapshot.check("hibernation_structures", len(hibernated))
-    missing = set(store.objects) - hibernated
+    # Hibernated dinos (version 10 stores) are no structures.
+    pieces = {u for u, h in store.objects.items() if not h.object.has_property("MyCharacterStatusComponent")}
+    missing = pieces - hibernated
     assert not missing, f"{len(missing)} hibernated objects not parsed as structures"
     no_location = [u for u in hibernated if structures[u].location is None]
     assert not no_location, f"{len(no_location)} hibernated structures without location"

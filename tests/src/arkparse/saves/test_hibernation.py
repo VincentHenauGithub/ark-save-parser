@@ -4,7 +4,8 @@ APIs next to the game table objects, and are refused by everything that edits.
 
 Runs on the two Dragontopia saves: set_6 (2026-12-13) holds a large store with
 painted signs, set_1 (2026-12-11) a small one with pieces whose tribe changed
-while they were hibernated."""
+while they were hibernated. The Ragnarok save of set_2 (2025-07) holds a version
+10 store of wild dinos."""
 import struct
 from pathlib import Path
 from uuid import UUID
@@ -25,6 +26,7 @@ TEST_DATA = Path(__file__).resolve().parents[4] / "tests" / "test_data"
 LATEST = TEST_DATA / "set_6" / "Dragontopia_WP" / "Dragontopia_WP.ark"
 EARLIER = TEST_DATA / "set_1" / "Dragontopia_WP" / "Dragontopia_WP.ark"
 NO_STORE = TEST_DATA / "set_1" / "Ragnarok_WP" / "Ragnarok_WP.ark"
+VERSION_10 = TEST_DATA / "set_2" / "Ragnarok_WP" / "Ragnarok_WP.ark"
 
 
 def _open(path: Path) -> AsaSave:
@@ -75,6 +77,58 @@ def test_painted_signs_keep_their_painting(latest):
         assert painting.uuid != hibernated.uuid
         assert {p.name for p in painting.properties} == {"PaintingRevisionMap", "UniquePaintingIdMap"}
         assert hibernated.object.has_property("PaintingComponent")
+
+
+def test_painting_components_are_objects_of_their_own(latest):
+    store = latest.get_hibernation_store()
+    painted = [h for h in store.objects.values() if h.subobjects]
+    for hibernated in painted:
+        assert hibernated.components == [hibernated.subobjects[0].uuid]
+        component = store.components[hibernated.components[0]]
+        assert component.owner == hibernated.uuid
+        assert latest.get_game_object_by_id(component.uuid) is component.object
+        assert hibernated.object.get_property_value("PaintingComponent").value == str(component.uuid)
+
+
+# --------------------------------------------------------------------------- #
+# A version 10 store (wild dinos)                                              #
+# --------------------------------------------------------------------------- #
+@pytest.fixture(scope="module")
+def version_10() -> AsaSave:
+    return _open(VERSION_10)
+
+
+def test_version_10_store_is_read_entirely(version_10):
+    store = version_10.get_hibernation_store(strict=True)
+    assert store.version == 10 and store.is_complete, store.error_summary()
+    assert store.class_flags == []  # version 10 has no per-class flags
+    assert len(store) == 6150 and len(store.compact) == 10457
+    assert len(store) + len(store.compact) == store.expected_count == 16607
+    assert all(h.summary is None for h in store.objects.values())
+
+
+def test_version_10_dinos_have_their_status_component(version_10):
+    store = version_10.get_hibernation_store()
+    for hibernated in store.objects.values():
+        assert "/Dinos/" in hibernated.blueprint
+        status = hibernated.object.get_property_value("MyCharacterStatusComponent")
+        assert status.value in {str(u) for u in hibernated.components}
+        assert store.components[UUID(status.value)].owner == hibernated.uuid
+
+
+def test_version_10_compact_records_are_dinos_with_a_location(version_10):
+    store = version_10.get_hibernation_store()
+    for record in store.compact:
+        assert "/Dinos/" in record.blueprint
+        assert record.location.x != 0 and record.location.y != 0
+        assert len(record.raw) in (51, 76)
+
+
+def test_version_10_dinos_through_the_dino_api(version_10):
+    from arkparse.api.dino_api import DinoApi
+    dinos = [d for d in DinoApi(version_10).get_all_wild().values() if d.is_hibernated]
+    assert len(dinos) == 6150
+    assert all(d.stats.current_level >= 1 for d in dinos)
 
 
 def test_hibernated_objects_are_not_in_the_game_table(latest):

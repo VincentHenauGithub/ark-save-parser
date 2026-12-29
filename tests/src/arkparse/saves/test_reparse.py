@@ -73,6 +73,16 @@ class Edits:
         return [self.same_length[0], self.grown_string[0], self.last_property, self.trailer]
 
 
+def _in_table(objects) -> int:
+    """How many of the objects come from the game table (hibernated objects are
+    read from the hibernation store again, never adopted)."""
+    return sum(1 for o in objects.values() if not o.is_hibernated)
+
+
+def _hibernated_transforms(save: AsaSave) -> int:
+    return len(save.get_hibernation_store().all_objects())
+
+
 def _candidates(objects: Dict[UUID, ArkGameObject], exclude: set) -> List[ArkGameObject]:
     return [objects[k] for k in sorted(objects, key=lambda u: u.int) if k not in exclude]
 
@@ -90,7 +100,8 @@ def _patch_numeric(save: AsaSave, obj: ArkGameObject, prop: ArkProperty) -> Tupl
 @pytest.fixture(scope="module")
 def edits(temp_file_folder: Path) -> Edits:
     editor = AsaSave(BASE_SAVE)
-    objects = dict(editor.get_game_objects())
+    # Objects of the game table only: the hibernation store is read only.
+    objects = {k: v for k, v in editor.get_game_objects().items() if not v.is_hibernated}
     result = Edits()
     used = set()
 
@@ -189,9 +200,12 @@ def test_identical_save_adopts_every_object(previous: AsaSave):
     objects = save.get_game_objects()
 
     stats = save.reuse_stats
-    assert stats.adopted_objects == len(objects) == len(previous_objects)
+    # Hibernated objects are read from the store again, not adopted.
+    in_table = [o for o in objects.values() if not o.is_hibernated]
+    assert stats.adopted_objects == len(in_table) == len([o for o in previous_objects.values() if not o.is_hibernated])
+    assert len(objects) == len(previous_objects)
     assert stats.changed_objects == stats.fresh_objects == stats.parsed_actor_transforms == 0
-    assert stats.reused_actor_transforms == len(previous.save_context.actor_transforms)
+    assert stats.reused_actor_transforms == len(previous.save_context.actor_transforms) - _hibernated_transforms(previous)
     _assert_same(digests(previous_objects), digests(objects))
     # Adopted objects are copies that share the parsed properties.
     key = next(iter(objects))
@@ -211,10 +225,10 @@ def test_edited_save_reuse_stats(edits: Edits, edited_reparse):
     stats = save.reuse_stats
     assert stats.changed_objects == len(edits.changed)
     assert stats.fresh_objects == 1  # the added object
-    assert stats.adopted_objects == len(objects) - len(edits.changed) - 1
+    assert stats.adopted_objects == _in_table(objects) - len(edits.changed) - 1
     assert stats.reused_properties > 0
     assert stats.parsed_actor_transforms == 1  # the moved actor
-    assert stats.reused_actor_transforms == len(save.save_context.actor_transforms) - 1
+    assert stats.reused_actor_transforms == len(save.save_context.actor_transforms) - _hibernated_transforms(save) - 1
 
 
 def _reused_names(old: ArkGameObject, new: ArkGameObject) -> List[str]:
@@ -275,7 +289,7 @@ def test_property_reuse_can_be_disabled(previous: AsaSave, edits: Edits, edited_
     save = AsaSave(edits.path, previous_save=previous, reuse_properties=False)
     objects = save.get_game_objects()
     assert save.reuse_stats.reused_properties == 0
-    assert save.reuse_stats.adopted_objects == len(objects) - len(edits.changed) - 1
+    assert save.reuse_stats.adopted_objects == _in_table(objects) - len(edits.changed) - 1
     _assert_same(edited_fresh, digests(objects))
     save.close()
 
@@ -368,7 +382,7 @@ def test_name_conflict_forces_reparse(previous: AsaSave, temp_file_folder: Path)
     objects = save.get_game_objects()
     with_renamed = [o for o in objects.values() if o.has_property("bIsFemalX")]
     assert with_renamed and not any(o.has_property("bIsFemale") for o in objects.values())
-    assert save.reuse_stats.adopted_objects <= len(objects) - len(with_renamed)
+    assert save.reuse_stats.adopted_objects <= _in_table(objects) - len([o for o in with_renamed if not o.is_hibernated])
     _assert_same(_fresh_digests(path), digests(objects))
     save.close()
 
@@ -394,7 +408,7 @@ def test_closed_previous_save_is_still_used(edits: Edits, edited_fresh):
     closed.close()
     save = AsaSave(edits.path, previous_save=closed)
     objects = save.get_game_objects()
-    assert save.reuse_stats.adopted_objects == len(objects) - len(edits.changed) - 1
+    assert save.reuse_stats.adopted_objects == _in_table(objects) - len(edits.changed) - 1
     _assert_same(edited_fresh, digests(objects))
     save.close()
 
@@ -427,7 +441,8 @@ def test_reparse_is_faster_than_fresh_parse(previous: AsaSave, edits: Edits):
     def timed(**kwargs) -> float:
         start = time.perf_counter()
         save = AsaSave(edits.path, **kwargs)
-        save.get_game_objects()
+        # The game table only: the hibernation store is read again either way.
+        save.get_game_objects(GameObjectReaderConfiguration(include_hibernated=False))
         elapsed = time.perf_counter() - start
         save.close()
         return elapsed

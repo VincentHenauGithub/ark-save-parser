@@ -52,7 +52,7 @@ def _reopen(save: AsaSave, folder: Path, name: str) -> AsaSave:
 def test_get_obj_uuids_lists_every_object():
     save = AsaSave(SMALL_SAVE)
     uuids = save.get_obj_uuids()
-    assert set(uuids) == set(save.get_game_objects().keys())
+    assert set(uuids) == {k for k, v in save.get_game_objects().items() if not v.is_hibernated}
     save.close()
 
 

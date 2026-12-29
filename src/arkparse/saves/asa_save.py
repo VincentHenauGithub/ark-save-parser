@@ -54,6 +54,7 @@ class AsaSave:
         if map is None and previous_save is not None:
             map = previous_save._map
         self._map = map
+        self._failed_parses: Dict[str, int] = {}
         self._reuse: Optional[SaveReuse] = None
         self._reuse_stats: Optional[ReuseStats] = None
         # Bytes the actor transforms were parsed from, so a later save can reuse them.
@@ -233,6 +234,7 @@ class AsaSave:
             self.save_context.actor_transforms = at
             self.save_context.actor_transform_positions = atp
             self._actor_transforms_source = actor_transforms.byte_buffer
+            self._place_hibernated_objects()
         # print(f"Length of actor transforms: {len(self.save_context.actor_transforms)}")
 
     def get_actor_transform(self, uuid: uuid.UUID):
@@ -374,6 +376,9 @@ class AsaSave:
 
     def reset_caching(self):
         self.parsed_objects.clear()
+        # Parsed objects too: made again when they are asked for.
+        self.containers = None
+        self._containers_by_inventory = None
         if self.save_connection is not None:
             self.save_connection.reset_caching()
 
@@ -431,12 +436,13 @@ class AsaSave:
                 reader.read_name(),
                 reader,
                 selected_property_names=requested_selected,
+                failed_parses=self._failed_parses,
             )
             if obj:
                 self.parsed_objects[obj_uuid] = obj
             return obj
 
-        hibernated = self.get_hibernation_store().objects.get(obj_uuid)
+        hibernated = self.get_hibernation_store().get(obj_uuid)
         if hibernated is not None:
             return hibernated.object
 
@@ -505,20 +511,26 @@ class AsaSave:
 
                 # Read errors are kept by the store itself (see HibernationStore.is_complete).
                 self._hibernation_store = HibernationStore(data, self.save_context.get_name, resolve, offset)
-            if self._hibernation_store.objects and self.save_context.actor_transforms is None:
-                self.save_context.actor_transforms = {}
-            for obj_uuid, hibernated in self._hibernation_store.objects.items():
-                self.save_context.actor_transforms.setdefault(obj_uuid, hibernated.location)
+            self._place_hibernated_objects()
             ArkSaveLogger.save_log(f"Hibernation store: {len(self._hibernation_store)} objects")
         if strict:
             self._hibernation_store.raise_on_error()
         return self._hibernation_store
 
+    def _place_hibernated_objects(self) -> None:
+        """Give the hibernated objects (once read) an entry in the actor transforms."""
+        if self._hibernation_store is None or not self._hibernation_store.objects:
+            return
+        if self.save_context.actor_transforms is None:
+            self.save_context.actor_transforms = {}
+        for obj_uuid, hibernated in self._hibernation_store.all_objects().items():
+            self.save_context.actor_transforms.setdefault(obj_uuid, hibernated.location)
+
     def get_hibernated_objects(self) -> Dict[uuid.UUID, ArkGameObject]:
-        return {obj_uuid: h.object for obj_uuid, h in self.get_hibernation_store().objects.items()}
+        return {obj_uuid: h.object for obj_uuid, h in self.get_hibernation_store().all_objects().items()}
 
     def is_hibernated(self, obj_uuid: uuid.UUID) -> bool:
-        return obj_uuid in self.get_hibernation_store().objects
+        return self.get_hibernation_store().get(obj_uuid) is not None
 
     def register_hibernated_objects(self) -> int:
         """Adds the hibernated objects to `parsed_objects` (for callers that fill
