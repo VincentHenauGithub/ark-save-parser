@@ -1,6 +1,7 @@
 from typing import List, Tuple
 import pytest
 import gc
+import sys
 from pathlib import Path
 import shutil
 from uuid import uuid4
@@ -8,6 +9,12 @@ from uuid import uuid4
 from arkparse import AsaSave
 from arkparse.enums import ArkMap
 from arkparse.logging import ArkSaveLogger
+
+_SCRIPTS = Path(__file__).resolve().parents[2] / "scripts"
+if (_SCRIPTS / "testflow" / "plugin.py").is_file():     # only next to the workbench: it keeps the results
+    if str(_SCRIPTS) not in sys.path:
+        sys.path.append(str(_SCRIPTS))
+    pytest_plugins = ["testflow.plugin"]
 
 ArkSaveLogger.disable_all_logs()
 # ArkSaveLogger.set_log_level(ArkSaveLogger.LogTypes.WARNING, True)
