@@ -1,0 +1,1511 @@
+asyncapi: 3.0.0
+info:
+  title: ArkparseShop
+  version: 0.12.0
+  license:
+    name: MIT
+  description: |
+    ArkparseShop is a server mod for ARK: Survival Ascended with a points shop in the game: tabs with goods, a player market,
+    leaderboards, last deaths and more. **The mod only shows and passes on.** Points, prices and orders live in your own
+    program, the *service*. This page says what that program sends and what comes back.
+
+    The MIT licence is that of this description, not of the mod.
+
+    # How it works
+
+    1. The service sends the catalogue and each player's points with `state`. The mod keeps them in memory.
+    2. A player types `/shop` and clicks. Each click becomes a line `ev * order` in the game log.
+    3. The service reads that line, takes the points in its own books, delivers the goods by its own means (our workbench uses
+       the mod ArkparseBridge) and tells the player how it ended with a new `state` that has a `msg`. `done` and `reject` note the end with the order.
+    4. All the while the service sends `alive`. Without it the shop closes.
+
+    The mod gives no goods and takes no points.
+
+    # Lines
+
+    A command is one RCON command, and every answer is a line in the game log, which you read with the RCON command `GetGameLog`:
+
+    ```
+    ScriptCommand SH <id> <command> name=value name=value
+    [SH] <id> ok {json}
+    [SH] <id> err <code> <text>
+    [SH] <id> part 1/3 <text>
+    [SH] ev * <event> {json}
+    ```
+
+    - `<id>` is yours to choose, without spaces, and new for every command. The answer has the same one. `panel` is taken: the mod uses it for clicks.
+    - `GetGameLog` gives every line once, to whoever asks first. Let one program read the log.
+    - The log puts its own time before a line. A tag further on in a line is chat that a player typed: only trust `[SH]` at the start or right behind the time.
+    - The names of commands and arguments are in small letters.
+
+    # Values
+
+    - A space separates arguments, so percent-encode (UTF-8) in values: space, `=`, `%`, `"`, `'`, `|`, control characters and everything outside ASCII.
+    - The mod decodes space, `=`, `%`, quotes, `|`, tabs (to a space), line breaks, accented Latin, Greek and Cyrillic letters, and `€ ‘ ’ “ ” – — … •`.
+      Other characters (emoji, Chinese) show as their code or as `?`: replace them yourself.
+    - Everything is text. The mod keeps and returns numbers as text too: `points=1250` comes back as `"1250"`.
+    - An argument without `=` counts as `name=1`. The same name twice: the last one counts.
+
+    # Limits
+
+    | What | Limit |
+    |---|---|
+    | Length of a command | 480 characters with `ScriptCommand ` in front. At about 496 a Nitrado server drops the RCON connection without an answer |
+    | Rows in one `state` | our workbench stays below 300 characters, and 380 as encoded |
+    | Answer in one line | 800 characters. A longer one comes in parts of 700 (message `part`) |
+    | Sign of life | 75 seconds without `alive` close the shop |
+    | Clicks of one player | 12 at once, then one a second. The rest is dropped without a line |
+    | Ends of orders kept | the last 300 |
+
+    `hello` says `"line":466`: a command without `ScriptCommand ` in front. Until mod 0.12.0 it said 900, which was wrong.
+
+    # After a server restart
+
+    The mod saves nothing. When the line `boot` comes, or `cache player=cat` has no `ver` or another one than you sent, send everything again: catalogue, points, statements.
+    Until the first `alive` the shop is closed.
+defaultContentType: application/json
+x-error-codes:
+  unknown_verb: The mod doesn't know this command. The text is the command.
+  bad_args: An argument is missing, or the player of `open` or `order` is no number. The text says which.
+
+channels:
+  commands:
+    address: ScriptCommand SH
+    title: Commands
+    messages:
+      hello: {$ref: '#/components/messages/hello'}
+      alive: {$ref: '#/components/messages/alive'}
+      statePlayer: {$ref: '#/components/messages/statePlayer'}
+      stateIndex: {$ref: '#/components/messages/stateIndex'}
+      stateRows: {$ref: '#/components/messages/stateRows'}
+      statePictures: {$ref: '#/components/messages/statePictures'}
+      stateStatement: {$ref: '#/components/messages/stateStatement'}
+      stateBook: {$ref: '#/components/messages/stateBook'}
+      cache: {$ref: '#/components/messages/cache'}
+      open: {$ref: '#/components/messages/open'}
+      done: {$ref: '#/components/messages/done'}
+      reject: {$ref: '#/components/messages/reject'}
+      order: {$ref: '#/components/messages/order'}
+      log: {$ref: '#/components/messages/log'}
+  gameLog:
+    address: GetGameLog
+    title: Game log
+    messages:
+      helloOk: {$ref: '#/components/messages/helloOk'}
+      stateOk: {$ref: '#/components/messages/stateOk'}
+      cacheOk: {$ref: '#/components/messages/cacheOk'}
+      openOk: {$ref: '#/components/messages/openOk'}
+      shownOk: {$ref: '#/components/messages/shownOk'}
+      orderOk: {$ref: '#/components/messages/orderOk'}
+      logOk: {$ref: '#/components/messages/logOk'}
+      error: {$ref: '#/components/messages/error'}
+      part: {$ref: '#/components/messages/part'}
+      boot: {$ref: '#/components/messages/bootEvent'}
+      opened: {$ref: '#/components/messages/openedEvent'}
+      order: {$ref: '#/components/messages/orderEvent'}
+      order_result: {$ref: '#/components/messages/orderResultEvent'}
+      mirrored: {$ref: '#/components/messages/mirroredEvent'}
+      unknownCommand: {$ref: '#/components/messages/unknownCommand'}
+
+operations:
+  hello:
+    action: receive
+    title: Which mod is there
+    summary: Version, map and commands of the mod.
+    tags: [{name: Connection}]
+    channel: {$ref: '#/channels/commands'}
+    messages: [{$ref: '#/channels/commands/messages/hello'}]
+    reply:
+      channel: {$ref: '#/channels/gameLog'}
+      messages: [{$ref: '#/channels/gameLog/messages/helloOk'}]
+  alive:
+    action: receive
+    title: Sign of life
+    summary: Keeps the shop open. The mod doesn't answer.
+    description: |
+      Send it every 15 seconds. After 75 seconds without one the panel says "The shop is closed right now", Buy is gone and clicks are dropped.
+      With the next `alive` it opens again by itself. Send it between other commands too when those take long.
+    tags: [{name: Connection}]
+    channel: {$ref: '#/channels/commands'}
+    messages: [{$ref: '#/channels/commands/messages/alive'}]
+  state:
+    action: receive
+    title: What the panel shows
+    x-since: '0.3'
+    summary: The catalogue, a player's points and the pages of the windows.
+    description: |
+      The mod keeps a text for each `player`. That is a player's number, or the name of a page (`cat_kit_1`). **A new one replaces the whole old one**, so always send all fields.
+      The panels look once a second, and only when something changed.
+
+      Order counts:
+
+      - Catalogue: all pages first, the index `cat` last. The panel takes the pages when the index changes, so give it a new `ver` each time.
+      - Window: page 1 last, with a new `ver`. The panel reads the pages again when page 1 has another `ver`.
+
+      The mod reads no value but `rows`, `ver` and `of` itself. A field nobody knows is kept and shown nowhere.
+    tags: [{name: What the panel shows}]
+    x-errors: [bad_args]
+    channel: {$ref: '#/channels/commands'}
+    messages:
+      - {$ref: '#/channels/commands/messages/statePlayer'}
+      - {$ref: '#/channels/commands/messages/stateIndex'}
+      - {$ref: '#/channels/commands/messages/stateRows'}
+      - {$ref: '#/channels/commands/messages/statePictures'}
+      - {$ref: '#/channels/commands/messages/stateStatement'}
+      - {$ref: '#/channels/commands/messages/stateBook'}
+    reply:
+      channel: {$ref: '#/channels/gameLog'}
+      messages:
+        - {$ref: '#/channels/gameLog/messages/stateOk'}
+        - {$ref: '#/channels/gameLog/messages/error'}
+  cache:
+    action: receive
+    title: What the mod keeps
+    summary: Reads back what `state`, `done` and `reject` sent.
+    description: |
+      With `order`: how that order ended. Without it: the text of `player`. Nothing there gives `{"state":{}}` or `{"outcome":null}`, not an error.
+      Ask for `player=cat` and compare `ver` to know whether the mod still has your catalogue.
+    tags: [{name: What the panel shows}]
+    channel: {$ref: '#/channels/commands'}
+    messages: [{$ref: '#/channels/commands/messages/cache'}]
+    reply:
+      channel: {$ref: '#/channels/gameLog'}
+      messages: [{$ref: '#/channels/gameLog/messages/cacheOk'}]
+  open:
+    action: receive
+    title: Open the panel
+    summary: Opens the shop on a player's screen, within about a second.
+    description: |
+      `/shop` in the chat does the same without your help. The mod doesn't check that the player is online: it answers with a count, and nothing opens when nobody is there.
+    tags: [{name: What the panel shows}]
+    x-errors: [bad_args]
+    channel: {$ref: '#/channels/commands'}
+    messages: [{$ref: '#/channels/commands/messages/open'}]
+    reply:
+      channel: {$ref: '#/channels/gameLog'}
+      messages:
+        - {$ref: '#/channels/gameLog/messages/openOk'}
+        - {$ref: '#/channels/gameLog/messages/error'}
+  done:
+    action: receive
+    title: Order done
+    summary: Notes that an order was delivered.
+    description: |
+      The mod keeps it with the order (`cache order=`) and writes the event `order_result`. **The player doesn't see it in the panel**: for that, send a `state` with `msg` and `mseq`.
+      The mod doesn't check that the order exists.
+    tags: [{name: Orders}]
+    x-errors: [bad_args]
+    channel: {$ref: '#/channels/commands'}
+    messages: [{$ref: '#/channels/commands/messages/done'}]
+    reply:
+      channel: {$ref: '#/channels/gameLog'}
+      messages:
+        - {$ref: '#/channels/gameLog/messages/shownOk'}
+        - {$ref: '#/channels/gameLog/messages/error'}
+  reject:
+    action: receive
+    title: Order refused
+    summary: Notes that an order was refused or paid back.
+    description: The same as `done`, with `"done":false` and a reason.
+    tags: [{name: Orders}]
+    x-errors: [bad_args]
+    channel: {$ref: '#/channels/commands'}
+    messages: [{$ref: '#/channels/commands/messages/reject'}]
+    reply:
+      channel: {$ref: '#/channels/gameLog'}
+      messages:
+        - {$ref: '#/channels/gameLog/messages/shownOk'}
+        - {$ref: '#/channels/gameLog/messages/error'}
+  order:
+    action: receive
+    title: Place an order
+    summary: Does what a click in the panel does. For tests and admin tools.
+    description: |
+      The mod gives the order a number and writes the event `order` with all the arguments. It checks only that `player` and `what` are there: what an order means is up to the service.
+      An `order` argument of your own is ignored. **Not safe to send twice**: each time is a new order.
+      The limit on clicks and the closed shop don't count here.
+    tags: [{name: Orders}]
+    x-errors: [bad_args]
+    channel: {$ref: '#/channels/commands'}
+    messages: [{$ref: '#/channels/commands/messages/order'}]
+    reply:
+      channel: {$ref: '#/channels/gameLog'}
+      messages:
+        - {$ref: '#/channels/gameLog/messages/orderOk'}
+        - {$ref: '#/channels/gameLog/messages/error'}
+  log:
+    action: receive
+    title: Write a line in the game log
+    summary: Writes `ev * <name> <json>`, so that other programs that read the log hear it too.
+    description: The text goes into the log as it is. The mod doesn't check that it is JSON, and adds no time (`ts`).
+    tags: [{name: Log}]
+    channel: {$ref: '#/channels/commands'}
+    messages: [{$ref: '#/channels/commands/messages/log'}]
+    reply:
+      channel: {$ref: '#/channels/gameLog'}
+      messages: [{$ref: '#/channels/gameLog/messages/logOk'}]
+
+  onBoot:
+    action: send
+    title: The mod started
+    summary: The server started and the mod remembers nothing.
+    tags: [{name: Events}]
+    channel: {$ref: '#/channels/gameLog'}
+    messages: [{$ref: '#/channels/gameLog/messages/boot'}]
+  onOpened:
+    action: send
+    title: A player opened the shop
+    summary: Send this player's points first when they aren't sent yet.
+    description: At most one line in 5 seconds for a player, and none while the shop is closed.
+    tags: [{name: Events}]
+    channel: {$ref: '#/channels/gameLog'}
+    messages: [{$ref: '#/channels/gameLog/messages/opened'}]
+  onOrder:
+    action: send
+    title: A player clicked
+    summary: An order, or a window that wants its pages.
+    description: |
+      Every click is this event; `what` says which kind. The player's number comes from the server, so nobody can order for somebody else.
+      All other fields come from the player's game, and a changed game can send anything: **check every one**, also prices.
+
+      - Note `order` before you do anything, and handle each number once: you may read a line twice.
+      - The number is `o<time>-<count>`. The mod makes it.
+      - `what=look` is no order. The player looks at a window and wants its pages; it comes again every 60 seconds while the window is open, and with `view=none` when it closes.
+    tags: [{name: Events}]
+    channel: {$ref: '#/channels/gameLog'}
+    messages: [{$ref: '#/channels/gameLog/messages/order'}]
+  onOrderResult:
+    action: send
+    title: An order ended
+    summary: Written after every `done` and `reject`.
+    tags: [{name: Events}]
+    channel: {$ref: '#/channels/gameLog'}
+    messages: [{$ref: '#/channels/gameLog/messages/order_result'}]
+  onMirrored:
+    action: send
+    title: A line of the service
+    summary: What the service wrote with `log`.
+    tags: [{name: Events}]
+    channel: {$ref: '#/channels/gameLog'}
+    messages: [{$ref: '#/channels/gameLog/messages/mirrored'}]
+  onUnknownCommand:
+    action: send
+    title: The panel sent something unknown
+    summary: The panel of a player and the mod on the server don't fit together, or the game was changed.
+    tags: [{name: Events}]
+    channel: {$ref: '#/channels/gameLog'}
+    messages: [{$ref: '#/channels/gameLog/messages/unknownCommand'}]
+
+components:
+  messages:
+    hello:
+      title: hello
+      payload:
+        type: object
+        properties:
+          proto: {type: integer, description: The version of the line format you speak. The mod ignores it; our client sends 1.}
+      examples:
+        - {payload: {proto: 1}}
+      x-lines: ['ScriptCommand SH a1b2.1 hello proto=1']
+    helloOk:
+      title: Answer to hello
+      payload:
+        type: object
+        required: [proto, mod, map, verbs, reply, limits]
+        properties:
+          proto: {type: integer, const: 1, description: Version of the line format}
+          mod: {type: string, description: Version of the mod}
+          map: {type: string, description: 'Name of the map''s level'}
+          verbs: {type: array, items: {type: string}, description: The commands this version has}
+          reply: {type: string, const: log, description: Answers come in the game log}
+          limits:
+            type: object
+            properties:
+              line: {type: integer, description: Longest command without `ScriptCommand ` in front}
+              chunk: {type: integer, description: Characters in one part of a long answer}
+      examples:
+        - payload: {proto: 1, mod: 0.12.0, map: TheIsland_WP, verbs: [hello, order, state, done, reject, cache, log, open, alive], reply: log, limits: {line: 466, chunk: 700}}
+      x-lines:
+        - '[SH] a1b2.1 ok {"proto":1,"mod":"0.12.0","map":"TheIsland_WP","verbs":["hello","order","state","done","reject","cache","log","open","alive"],"reply":"log","limits":{"line":466,"chunk":700}}'
+    alive:
+      title: alive
+      x-since: '0.6'
+      payload: {type: object, description: No arguments}
+      examples: [{payload: {}}]
+      x-lines: ['ScriptCommand SH a1b2.2 alive']
+    statePlayer:
+      title: 'state: a player'
+      summary: Points, status line and numbers on the tabs of one player.
+      payload:
+        type: object
+        required: [player, points]
+        properties:
+          player: {$ref: '#/components/schemas/player'}
+          points: {type: integer, description: What the player has}
+          msg: {type: string, maxLength: 120, description: 'The status line at the bottom of the panel, such as "Waiting for 750 x Metal Ingot..." or "Received 750 x Metal Ingot"'}
+          mseq: {type: integer, description: 'Number of `msg`. The panel shows `msg` only when this number is another one than at the last click, so count up with every new text, also over a restart of your program'}
+          admin: {type: integer, const: 1, description: 'Shows the tab Admin. Leave it out for everybody else. It only shows the tab: check each order yourself'}
+          offers: {type: integer, minimum: 1, x-since: '0.9', description: The player's offers on the market that stand or wait. Leave it out for none}
+          bodies: {type: integer, minimum: 1, x-since: '0.9', description: 'Deaths with something left to fetch: the number on the tabs Me and Last deaths. Leave it out for none'}
+      examples:
+        - payload: {player: 123456789, points: 1250}
+        - payload: {player: 123456789, points: 990, msg: Received 750 x Metal Ingot, mseq: 1798000012, bodies: 1}
+      x-lines:
+        - 'ScriptCommand SH a1b2.3 state player=123456789 points=1250'
+        - 'ScriptCommand SH a1b2.4 state player=123456789 points=990 msg=Received%20750%20x%20Metal%20Ingot mseq=1798000012 bodies=1'
+    stateIndex:
+      title: 'state: the index of the catalogue'
+      summary: 'Which tabs there are, their names and the numbers the panel counts with. `player=cat`. Send it last.'
+      payload:
+        type: object
+        required: [player, secs, qmul, bpmul, labs, ver]
+        properties:
+          player: {const: cat}
+          secs: {type: string, description: '`<tab>:<pages>` with commas between. The windows and `me` have 1', pattern: '^([a-z]+:\d+(,[a-z]+:\d+)*)?$'}
+          labs:
+            type: string
+            description: |
+              The names on the tabs, `|` between, **in this order**; empty: the tab is hidden. When the whole field is missing, the panel shows every tab with its own name.
+
+              `resource` `weapon` `armor` `saddle` `kit` `dino` `wild` `locate` `service` `bounty` `me` `admin` `scanner` `market` `board` `bag` `trait` `repair` `extras`
+
+              A mod before 0.10 knows the first 16, one before 0.9 the first 13.
+          qmul: {type: string, description: 'What the price of gear is multiplied by for each of the six qualities, commas between', pattern: '^[\d.]+(,[\d.]+){5}$'}
+          bpmul: {type: string, description: What the price of gear is multiplied by for a blueprint, pattern: '^[\d.]+$'}
+          ver: {type: string, description: 'Your mark for this catalogue. Another one makes the panels read all pages again'}
+          presets: {type: string, description: 'Names of the choices "Extra stats" of a tamed dino, commas between. Default: `No extra stats,Fighter (HP + melee),Carrier (weight + stamina),Runner (stamina + speed)`'}
+          psplit: {type: string, description: 'The stats of each of those, `|` between, as they come back in an order; `N` becomes the points. The first is empty. Default: `|HEALTH:N,MELEE_DAMAGE:N|WEIGHT:N,STAMINA:N|STAMINA:N,MOVEMENT_SPEED:N`'}
+          pcurve: {type: string, pattern: '^[\d.]+:[\d.]+$', description: '`<a>:<b>`: n extra points in one stat cost a × n^b. Default 25:1.6'}
+          pstep: {type: string, pattern: '^\d+$', description: Step of the extra points. Default 10}
+          pmax: {type: string, pattern: '^\d+$', description: Most extra points in one stat. Default 60}
+          maxq: {type: string, pattern: '^\d+$', description: Most stacks in one order. Default 50}
+          want: {const: '1', x-since: '0.11', description: The market has its page Wanted}
+          dinos: {const: '1', x-since: '0.11', description: The market has its pages for dinos}
+      examples:
+        - payload: {player: cat, secs: 'resource:1,kit:1,me:1,market:1', labs: 'Resources||||Kits||||||Points|||Market|||||', qmul: '1,1.5,2.5,4,7,12', bpmul: '2.5', ver: 3fa1b20c9d}
+      x-lines:
+        - 'ScriptCommand SH a1b2.5 state player=cat secs=resource:1,kit:1,me:1,market:1 labs=Resources%7C%7C%7C%7CKits%7C%7C%7C%7C%7C%7CPoints%7C%7C%7CMarket%7C%7C%7C%7C%7C qmul=1,1.5,2.5,4,7,12 bpmul=2.5 ver=3fa1b20c9d'
+    stateRows:
+      title: 'state: a page of the catalogue'
+      summary: The goods of one tab. `player=cat_<tab>_<page>`, pages from 1.
+      payload:
+        type: object
+        required: [player, rows]
+        properties:
+          player: {type: string, pattern: '^cat_(resource|weapon|armor|saddle|kit|dino|wild|locate|service|bounty|admin|scanner)_[1-9]\d*$'}
+          rows: {$ref: '#/components/schemas/catalogueRows'}
+      examples:
+        - payload: {player: cat_resource_1, rows: '0~Metal Ingot~260~750~medium;1~Polymer~900~100~advanced'}
+        - payload: {player: cat_service_1, rows: '41~Rename~50~On the dino you ride - or your nearest one~-~New name for your dino'}
+      x-lines:
+        - 'ScriptCommand SH a1b2.6 state player=cat_resource_1 rows=0~Metal%20Ingot~260~750~medium;1~Polymer~900~100~advanced'
+        - 'ScriptCommand SH a1b2.7 state player=cat_service_1 rows=41~Rename~50~On%20the%20dino%20you%20ride%20-%20or%20your%20nearest%20one~-~New%20name%20for%20your%20dino'
+    statePictures:
+      title: 'state: pictures of the catalogue'
+      summary: Which picture belongs to which row. `player=cat_pic_<page>`. They aren't in the index.
+      x-since: '0.5'
+      payload:
+        type: object
+        required: [player, rows]
+        properties:
+          player: {type: string, pattern: '^cat_pic_[1-9]\d*$'}
+          rows: {$ref: '#/components/schemas/pictureRows'}
+      examples:
+        - payload: {player: cat_pic_1, rows: ';p0~@P/Resources/PrimalItemResource_MetalIngot;p41~!@U/Inventory/Textures/IconRename;p42~=41;'}
+      x-lines:
+        - 'ScriptCommand SH a1b2.8 state player=cat_pic_1 rows=;p0~@P/Resources/PrimalItemResource_MetalIngot;p41~!@U/Inventory/Textures/IconRename;p42~%3D41;'
+    stateStatement:
+      title: 'state: a page of My points'
+      summary: A player's statement. `player=cat_me_<page>_<player>`, pages 1 to 4.
+      x-since: '0.7'
+      description: The panel reads four pages and no more. Send `;` for a page that became empty.
+      payload:
+        type: object
+        required: [player, rows]
+        properties:
+          player: {type: string, pattern: '^cat_me_[1-4]_\d+$'}
+          rows: {$ref: '#/components/schemas/statementRows'}
+      examples:
+        - payload: {player: cat_me_1_123456789, rows: '#~Tue 29 Dec~~-260~+500~;0~Metal Ingot~750 x~-260~14:05~990;*kill~Killed Bo~~+500~13:58~1250'}
+      x-lines:
+        - 'ScriptCommand SH a1b2.9 state player=cat_me_1_123456789 rows=#~Tue%2029%20Dec~~-260~+500~;0~Metal%20Ingot~750%20x~-260~14:05~990;*kill~Killed%20Bo~~+500~13:58~1250'
+    stateBook:
+      title: 'state: a page of a window'
+      summary: What a window shows. Send it only to who looks.
+      x-since: '0.9'
+      description: |
+        A window has two books, and the panel shows both together:
+
+        - for everybody: `player=g_<view>_<page>`
+        - the player's own: `player=<view>_<player>_<page>`
+
+        | Tab | view | for everybody | own |
+        |---|---|---|---|
+        | Market, Buy | `buy` | yes | |
+        | Market, Sell | `sell` | | yes |
+        | Market, Wanted | `wanted` | yes | yes |
+        | Market, asking for something | `ask` | yes | yes |
+        | Market, dinos: Buy | `dbuy` | yes | |
+        | Market, dinos: Sell | `dsell` | | yes |
+        | Leaderboards | `week`, `wipe` | yes | yes |
+        | Last deaths | `deaths` | | yes |
+        | Traits | `traits` | yes | |
+        | Repair | `repair` | | yes |
+        | Extras | `extras` | | yes |
+
+        Page 1 has `of` and `ver` and goes last. An empty page is `;`. The mod gives a player only their own book, whatever the panel asks for.
+        Times left are in seconds: the panel counts down itself.
+      payload:
+        type: object
+        required: [player, rows]
+        properties:
+          player: {type: string, pattern: '^(g_(buy|week|wipe|traits|wanted|ask|dbuy)|(sell|deaths|week|wipe|repair|extras|wanted|ask|dsell)_\d+)_[1-9]\d*$'}
+          rows:
+            description: Depends on the view
+            anyOf:
+              - {$ref: '#/components/schemas/bookBuy'}
+              - {$ref: '#/components/schemas/bookSell'}
+              - {$ref: '#/components/schemas/bookWanted'}
+              - {$ref: '#/components/schemas/bookAsk'}
+              - {$ref: '#/components/schemas/bookDinosBuy'}
+              - {$ref: '#/components/schemas/bookDinosSell'}
+              - {$ref: '#/components/schemas/bookBoard'}
+              - {$ref: '#/components/schemas/bookDeaths'}
+              - {$ref: '#/components/schemas/bookTraits'}
+              - {$ref: '#/components/schemas/bookRepair'}
+              - {$ref: '#/components/schemas/bookExtras'}
+          of: {type: integer, minimum: 1, description: 'Page 1 only: how many pages there are now'}
+          ver: {type: integer, description: 'Page 1 only: a new number every time'}
+        dependencies: {of: [ver], ver: [of]}
+      examples:
+        - payload: {player: g_buy_1, rows: 'b~m12~0~Metal Ingot x80~~Resource~~+8%~30~28~7 days~~0;', of: 1, ver: 1798000100}
+      x-lines:
+        - 'ScriptCommand SH a1b2.10 state player=g_buy_1 rows=b~m12~0~Metal%20Ingot%20x80~~Resource~~+8%25~30~28~7%20days~~0; of=1 ver=1798000100'
+    stateOk:
+      title: Answer to state
+      payload:
+        type: object
+        required: [player, cached]
+        properties:
+          player: {type: string, description: 'The `player` you sent, as text'}
+          cached: {type: object, additionalProperties: {type: string}, description: 'All other fields, as text'}
+      examples:
+        - payload: {player: '123456789', cached: {points: '1250'}}
+      x-lines: ['[SH] a1b2.3 ok {"player":"123456789","cached":{"points":"1250"}}']
+    cache:
+      title: cache
+      payload:
+        type: object
+        properties:
+          player: {type: [string, integer], description: 'A player''s number or the name of a page'}
+          order: {type: string, description: 'The number of an order. When it is there, `player` doesn''t count'}
+      examples:
+        - payload: {player: cat}
+        - payload: {order: o1798000010-4}
+      x-lines:
+        - 'ScriptCommand SH a1b2.11 cache player=cat'
+        - 'ScriptCommand SH a1b2.12 cache order=o1798000010-4'
+    cacheOk:
+      title: Answer to cache
+      payload:
+        oneOf:
+          - type: object
+            required: [state]
+            properties:
+              state: {type: object, additionalProperties: {type: string}, description: 'What `state` sent, as text; `{}`: nothing'}
+          - type: object
+            required: [outcome]
+            properties:
+              outcome:
+                oneOf:
+                  - {type: 'null'}
+                  - {$ref: '#/components/schemas/outcome'}
+      examples:
+        - payload: {state: {points: '1250'}}
+        - payload: {outcome: {order: o1798000010-4, done: true, reason: '', msg: Received 750 x Metal Ingot}}
+        - payload: {outcome: null}
+      x-lines:
+        - '[SH] a1b2.11 ok {"state":{"points":"1250"}}'
+        - '[SH] a1b2.12 ok {"outcome":{"order":"o1798000010-4","done":true,"reason":"","msg":"Received 750 x Metal Ingot"}}'
+        - '[SH] a1b2.13 ok {"outcome":null}'
+    open:
+      title: open
+      x-since: '0.4'
+      payload:
+        type: object
+        required: [player]
+        properties:
+          player: {$ref: '#/components/schemas/player'}
+      examples: [{payload: {player: 123456789}}]
+      x-lines: ['ScriptCommand SH a1b2.14 open player=123456789']
+    openOk:
+      title: Answer to open
+      payload:
+        type: object
+        required: [player, open]
+        properties:
+          player: {$ref: '#/components/schemas/player'}
+          open: {type: integer, minimum: 1, description: How often it was opened this way since the server started}
+      examples: [{payload: {player: 123456789, open: 1}}]
+      x-lines: ['[SH] a1b2.14 ok {"player":123456789,"open":1}']
+    done:
+      title: done
+      payload:
+        type: object
+        required: [order]
+        properties:
+          order: {$ref: '#/components/schemas/orderNumber'}
+          msg: {type: string, description: What to say about it}
+      examples: [{payload: {order: o1798000010-4, msg: Received 750 x Metal Ingot}}]
+      x-lines: ['ScriptCommand SH a1b2.15 done order=o1798000010-4 msg=Received%20750%20x%20Metal%20Ingot']
+    reject:
+      title: reject
+      payload:
+        type: object
+        required: [order]
+        properties:
+          order: {$ref: '#/components/schemas/orderNumber'}
+          reason:
+            type: string
+            description: |
+              A short code. The mod only keeps it, so you can use your own. Those of our workbench:
+
+              | Code | Meaning |
+              |---|---|
+              | `insufficient`, `points` | not enough points |
+              | `not_for_sale`, `section_closed`, `off` | it isn't sold, or not now |
+              | `bad_order`, `unknown_order`, `bad_price`, `bad_choice`, `impossible`, `unknown` | the order makes no sense |
+              | `price_changed` | dearer than what the panel showed |
+              | `confirm` | not refused: "Press Buy again to go ahead" |
+              | `combat`, `combat_locked` | the player is in a fight |
+              | `delivery_failed`, `refunded` | paid, not delivered, points back |
+              | `delivery_unknown` | paid, and the server didn't say whether it arrived |
+              | `rejected` | refused earlier; the player hears it now |
+              | `error`, `no_answer`, `not_now`, `wait`, `too_soon`, `once` | try again later |
+              | `not_admin` | for admins only |
+              | `not_found`, `no_dino`, `not_yours`, `carries`, `unsupported` | the player or dino isn't there, or it can't be done to it |
+              | `kit_refused`, `bounty_refused` | the text says why |
+              | `nothing_worn`, `no_points` | nothing to repair, no level points to move |
+              | `none_marked`, `with_you`, `full`, `taken`, `no_item`, `too_many`, `refused` | from the server: chibis and level points |
+              | `gone`, `own`, `pair`, `no_fit`, `too_few`, `too_new`, `copy`, `empty`, `low_charge`, `other_dino`, `unreadable`, `worn` | from the market |
+              | `no_bag`, `nothing`, `enemies` | from last deaths |
+          msg: {type: string, description: What to say about it}
+      examples: [{payload: {order: o1798000010-5, reason: insufficient, msg: 'costs 900, you have 120'}}]
+      x-lines: ['ScriptCommand SH a1b2.16 reject order=o1798000010-5 reason=insufficient msg=costs%20900,%20you%20have%20120']
+    shownOk:
+      title: Answer to done and reject
+      payload:
+        type: object
+        required: [order, shown]
+        properties:
+          order: {type: string}
+          shown: {const: true, description: It was kept. It doesn't say that the player saw it}
+      examples: [{payload: {order: o1798000010-4, shown: true}}]
+      x-lines: ['[SH] a1b2.15 ok {"order":"o1798000010-4","shown":true}']
+    order:
+      title: order
+      description: The kinds of orders are the same as in the event `order`.
+      payload:
+        oneOf: &orderKinds
+          - {$ref: '#/components/schemas/orderPanel'}
+          - {$ref: '#/components/schemas/orderLook'}
+          - {$ref: '#/components/schemas/orderMarket'}
+          - {$ref: '#/components/schemas/orderBag'}
+          - {$ref: '#/components/schemas/orderTrait'}
+          - {$ref: '#/components/schemas/orderRepair'}
+          - {$ref: '#/components/schemas/orderExtras'}
+          - {$ref: '#/components/schemas/orderItem'}
+          - {$ref: '#/components/schemas/orderKit'}
+          - {$ref: '#/components/schemas/orderDino'}
+          - {$ref: '#/components/schemas/orderService'}
+          - {$ref: '#/components/schemas/orderLocate'}
+          - {$ref: '#/components/schemas/orderLocateTame'}
+          - {$ref: '#/components/schemas/orderBounty'}
+      examples:
+        - payload: {player: 123456789, what: panel, id: '0', stacks: '2'}
+      x-lines: ['ScriptCommand SH a1b2.17 order player=123456789 what=panel id=0 stacks=2']
+    orderOk:
+      title: Answer to order
+      description: |
+        A click in the panel writes this line too, with `panel` in the place of your id, right behind its event. Ignore it.
+      payload:
+        type: object
+        required: [order]
+        properties:
+          order: {$ref: '#/components/schemas/orderNumber'}
+      examples:
+        - payload: {order: o1798000010-4}
+        - payload: {order: o1798000011-5}
+      x-lines:
+        - '[SH] a1b2.17 ok {"order":"o1798000010-4"}'
+        - '[SH] panel ok {"order":"o1798000011-5"}'
+    log:
+      title: log
+      payload:
+        type: object
+        required: [name, json]
+        properties:
+          name: {type: string, pattern: '^\S+$', description: 'Name of the event, without spaces'}
+          json: {type: string, description: 'The JSON object, as text'}
+      examples: [{payload: {name: bounty, json: '{"id":3,"placer":123456789,"target":987654321,"amount":500}'}}]
+      x-lines: ['ScriptCommand SH a1b2.18 log name=bounty json={%22id%22:3,%22placer%22:123456789,%22target%22:987654321,%22amount%22:500}']
+    logOk:
+      title: Answer to log
+      payload:
+        type: object
+        required: [logged]
+        properties:
+          logged: {const: true}
+      examples: [{payload: {logged: true}}]
+      x-lines: ['[SH] a1b2.18 ok {"logged":true}']
+    error:
+      title: Error
+      x-common: true
+      description: Not JSON but `err <code> <text>`. The two parts are named here.
+      contentType: text/plain
+      payload:
+        type: object
+        required: [code, message]
+        properties:
+          code: {type: string, enum: [unknown_verb, bad_args]}
+          message: {type: string}
+      examples:
+        - payload: {code: bad_args, message: need player}
+        - payload: {code: unknown_verb, message: balance}
+      x-lines:
+        - '[SH] a1b2.19 err bad_args need player'
+        - '[SH] a1b2.20 err unknown_verb balance'
+    part:
+      title: Part of a long answer
+      x-common: true
+      description: |
+        An answer of more than 800 characters (with `ok ` in front) comes in lines of 700. Put the texts together in their order: that gives `ok {json}`.
+        Events never come in parts.
+      contentType: text/plain
+      payload:
+        type: object
+        required: [part, parts, text]
+        properties:
+          part: {type: integer, minimum: 1}
+          parts: {type: integer, minimum: 2}
+          text: {type: string, maxLength: 700}
+      examples:
+        - payload: {part: 1, parts: 2, text: 'ok {"state":{"rows":"0~Metal'}
+      x-lines: ['[SH] a1b2.21 part 1/2 ok {"state":{"rows":"0~Metal']
+    bootEvent:
+      name: boot
+      title: boot
+      payload:
+        type: object
+        required: [proto, mod]
+        properties:
+          proto: {const: 1}
+          mod: {type: string, description: Version of the mod}
+      examples: [{payload: {proto: 1, mod: 0.12.0}}]
+      x-lines: ['[SH] ev * boot {"proto":1,"mod":"0.12.0"}']
+    openedEvent:
+      name: opened
+      title: opened
+      x-since: '0.11'
+      payload:
+        type: object
+        required: [ts, player]
+        properties:
+          ts: {$ref: '#/components/schemas/ts'}
+          player: {$ref: '#/components/schemas/player'}
+      examples: [{payload: {ts: 1798000009, player: 123456789}}]
+      x-lines: ['[SH] ev * opened {"ts":1798000009,"player":123456789}']
+    orderEvent:
+      name: order
+      title: order
+      payload:
+        type: object
+        required: [ts, order, player, what]
+        properties:
+          ts: {$ref: '#/components/schemas/ts'}
+          order: {$ref: '#/components/schemas/orderNumber'}
+        oneOf: *orderKinds
+      examples:
+        - payload: {ts: 1798000010, order: o1798000010-4, player: 123456789, what: panel, id: '0', stacks: '1', quality: '0', bp: '0'}
+        - payload: {ts: 1798000020, order: o1798000020-5, player: 123456789, what: market, do: sell, id: k3f9x2, n: '80', price: '300'}
+        - payload: {ts: 1798000030, order: o1798000030-6, player: 123456789, what: look, view: deaths}
+      x-lines:
+        - '[SH] ev * order {"ts":1798000010,"order":"o1798000010-4","player":123456789,"what":"panel","id":"0","stacks":"1","quality":"0","bp":"0"}'
+        - '[SH] ev * order {"ts":1798000020,"order":"o1798000020-5","player":123456789,"what":"market","do":"sell","id":"k3f9x2","n":"80","price":"300"}'
+        - '[SH] ev * order {"ts":1798000030,"order":"o1798000030-6","player":123456789,"what":"look","view":"deaths"}'
+    orderResultEvent:
+      name: order_result
+      title: order_result
+      payload:
+        allOf:
+          - {$ref: '#/components/schemas/outcome'}
+          - type: object
+            required: [ts]
+            properties:
+              ts: {$ref: '#/components/schemas/ts'}
+      examples: [{payload: {ts: 1798000012, order: o1798000010-5, done: false, reason: insufficient, msg: 'costs 900, you have 120'}}]
+      x-lines: ['[SH] ev * order_result {"ts":1798000012,"order":"o1798000010-5","done":false,"reason":"insufficient","msg":"costs 900, you have 120"}']
+    mirroredEvent:
+      name: <name>
+      title: What our workbench writes with log
+      description: |
+        `ev * <name> {json}`, with the name and JSON of the command `log`. These are the names our workbench uses; your program can have others. They have no `ts`.
+
+        | Name | When |
+        |---|---|
+        | `ledger` | a player's points changed |
+        | `admin` | an admin did something in the tab Admin |
+        | `bounty` | a player put a bounty on somebody |
+        | `bounty_claimed` | somebody got a bounty |
+        | `points_denied` | a kill or hit that paid nothing, and why |
+        | `suspect` | players who may be trading kills |
+        | `regender` | a dino was replaced by a copy of the other sex |
+      payload:
+        anyOf:
+          - {$ref: '#/components/schemas/logLedger'}
+          - {$ref: '#/components/schemas/logAdmin'}
+          - {$ref: '#/components/schemas/logBounty'}
+          - {$ref: '#/components/schemas/logBountyClaimed'}
+          - {$ref: '#/components/schemas/logPointsDenied'}
+          - {$ref: '#/components/schemas/logSuspect'}
+          - {$ref: '#/components/schemas/logRegender'}
+      examples:
+        - payload: {seq: 41, player: 123456789, delta: -260, balance: 990, source: buy, ref: o1798000010-4, note: 750 x Metal Ingot, hash: 0f3c9a7be1d24458}
+      x-lines:
+        - '[SH] ev * ledger {"seq":41,"player":123456789,"delta":-260,"balance":990,"source":"buy","ref":"o1798000010-4","note":"750 x Metal Ingot","hash":"0f3c9a7be1d24458"}'
+    unknownCommand:
+      name: panel unknown command
+      title: panel unknown command
+      description: A plain line, no event and no JSON.
+      contentType: text/plain
+      payload: {type: string, description: The name of what was sent}
+      examples: [{payload: SomethingElse}]
+      x-lines: ['[SH] panel unknown command SomethingElse']
+
+  schemas:
+    player: {type: integer, minimum: 0, description: 'The survivor''s number on the server (LinkedPlayerID), not the platform account'}
+    ts: {type: integer, description: 'The server''s time, in seconds since 1970 (UTC)'}
+    orderNumber: {type: string, pattern: '^o\d+-\d+$', description: 'Number of the order: `o<time>-<count>`. The count starts again with the server'}
+    outcome:
+      type: object
+      required: [order, done, reason, msg]
+      properties:
+        order: {type: string}
+        done: {type: boolean}
+        reason: {type: string, description: 'Empty with `done`'}
+        msg: {type: string}
+
+    # -- rows --------------------------------------------------------------------------------------------------------------
+    catalogueRows:
+      type: string
+      title: Rows of the catalogue
+      description: |
+        Rows with `;` between them, cells with `~` between them. A cell never holds `;` or `~`; leave out commas too, and keep to ASCII. Cells at the end may be left out.
+        The panel searches in the name, the detail and the last cell.
+
+        Which kind of goods a tab has is up to the service: an order only brings back the number of the row. The tabs differ in what the panel lets the player choose:
+
+        | Tabs | The player chooses |
+        |---|---|
+        | `weapon` `armor` `saddle` | stacks, quality, blueprint. Price × `qmul` × `bpmul` × stacks |
+        | `resource` `bounty` `admin` | stacks |
+        | `dino` | sex, extra stats |
+        | `service` `bounty` `admin` | the text field goes along as `name` |
+      x-rows:
+        - means: One thing for sale
+          cells:
+            - {name: number, means: 'Your number for this row: it comes back in the order. Empty: only to read, no Buy', pattern: '\d*'}
+            - {name: name, means: What it is called, pattern: '.+'}
+            - {name: price, means: Points for one, pattern: '\d+'}
+            - {name: amount, means: 'A number: "750 per stack" (nothing for 1). Any other text is shown as it is, `-` for nothing', pattern: '.*'}
+            - {name: detail, means: 'A tier (`starter_only` `starter` `medium` `raider` `explorer` `advanced` `endgame` `alpha` `untameable`): shown as its name and one to five stars. Any other text is shown as it is, `-` for nothing', pattern: '.*'}
+            - {name: prompt, means: 'The label of the text field. Only rows with one have the field', pattern: '.*', optional: true}
+            - {name: variants, means: 'From 0.10, for dinos: up to six to choose from, `|` between: `<label>:<number>:<price>:<level>`. The number ordered is that of the chosen one', pattern: '([^:|]+:\d+:\d+:[^:|]*(\|[^:|]+:\d+:\d+:[^:|]*)*)?', optional: true}
+            - {name: words, means: More words for the search, pattern: '.*', optional: true}
+          example: 0~Metal Ingot~260~750~medium
+    pictureRows:
+      type: string
+      title: Rows of pictures
+      pattern: '^;.*;$'
+      description: 'Rows with `;` between them **and one before the first and behind the last**: the panel looks for `;p<number>~`.'
+      x-rows:
+        - means: The picture of a row
+          cells:
+            - {name: row, means: '`p` and the number of the row', pattern: 'p\d+'}
+            - name: picture
+              means: |
+                A class of an item: its own picture. `!` + a texture. `!!` + a dark line drawing: it gets a light disc. `=` + another row's number: the same picture as that row.
+                `@P/` stands for `/Game/PrimalEarth/CoreBlueprints/`, `@U/` for `/Game/PrimalEarth/UI/`, `@G/` for `/Game/`. Without a dot in it, the panel adds `.<name>_C` to a class and `.<name>` to a texture
+              pattern: '(=\d+|!{0,2}(@[PUG]/|/)[^,"\s]+)'
+          example: p0~@P/Resources/PrimalItemResource_MetalIngot
+    statementRows:
+      type: string
+      title: Rows of My points
+      description: 'Newest first, `;` between. Under a line for each day come its entries.'
+      x-rows:
+        - kind: '#'
+          means: A day
+          cells:
+            - {name: kind, means: '`#`', pattern: '#'}
+            - {name: day, means: Its name, pattern: '.+'}
+            - {name: '', means: Empty, pattern: ''}
+            - {name: spent, means: 'Points spent that day, with `-`; empty for none', pattern: '(-\d+)?'}
+            - {name: added, means: 'Points added that day, with `+`; empty for none', pattern: '(\+\d+)?'}
+            - {name: '', means: Empty, pattern: ''}
+          example: '#~Tue 29 Dec~~-260~+500~'
+        - means: An entry
+          cells:
+            - {name: icon, means: 'The number of a row of the catalogue (its picture), or `*` + an icon', pattern: '(\*[a-z]+|\d+)'}
+            - {name: title, means: What it was, pattern: '.+'}
+            - {name: detail, means: More about it, pattern: '.*'}
+            - {name: change, means: 'Points, always with `+` or `-`', pattern: '[+-]\d+'}
+            - {name: time, means: Time of day, pattern: '\d\d:\d\d'}
+            - {name: balance, means: Points afterwards, pattern: '-?\d+'}
+          example: '*kill~Killed Bo~~+500~13:58~1250'
+    icons:
+      type: string
+      title: Icons
+      description: 'The mod has these pictures of its own; write `*` in front where a cell asks for a picture or icon.'
+      enum: [kill, hurt, died, tame, boss, win, bounty, time, login, gift, back, aim, find, buy, fire, ratio, earned, drop, hammer, bolt, shield, wind, heart, cold, heat, food, weight, egg, dna]
+    bookBuy:
+      type: string
+      title: 'buy: the market'
+      description: |
+        In all windows every row **ends** in `;`, cells have `~` between them, and the first cell is the kind of row.
+        A *picture* is the number of a row of the catalogue, a class as in the pictures of the catalogue, `*` + an icon, or empty. A *quality* is 0 (Primitive) to 5 (Ascendant), or empty for what has none.
+
+        For everybody. The oldest offer first.
+      x-rows:
+        - &closed
+          kind: x
+          means: Nothing here. Alone in the book
+          cells:
+            - {name: kind, means: '`x`', pattern: x}
+            - {name: why, means: What the window says, pattern: '.+'}
+          example: x~The market is closed right now.
+        - kind: b
+          means: An offer
+          cells:
+            - {name: kind, means: '`b`', pattern: b}
+            - {name: offer, means: Its number, pattern: '\S+'}
+            - &picture {name: picture, means: A picture, pattern: '[^\s,"]*'}
+            - {name: name, means: 'What it is, with the amount: "Metal Ingot x80"', pattern: '.+'}
+            - &quality {name: quality, means: 0 to 5 or empty, pattern: '[0-5]?'}
+            - {name: stat, means: '"Damage 168%", "Armour 98.4"', pattern: '.*'}
+            - {name: durability, means: '"84 of 120"', pattern: '.*'}
+            - &percent {name: against, means: 'Against the shop''s price: "+8%", "-20%"', pattern: '([+-]?\d+%)?'}
+            - {name: price, means: Points for all of it, pattern: '\d+'}
+            - {name: shop price, means: What the shop asks for as many, pattern: '\d*'}
+            - {name: ends, means: '"7 days"', pattern: '.*'}
+            - {name: blueprint, means: 1 or empty, pattern: '1?'}
+            - {name: best, means: 'A number to sort by "Best"', pattern: '-?\d+'}
+          example: b~m12~0~Metal Ingot x80~~Resource~~+8%~30~28~7 days~~0
+    bookSell:
+      type: string
+      title: 'sell: what a player can sell, and their offers'
+      description: 'Own. A long list may come in turns: each time page 1 says how many pages are there by now.'
+      x-rows:
+        - kind: h
+          means: Head, always first
+          cells:
+            - {name: kind, means: '`h`', pattern: h}
+            - {name: days, means: How long an offer stands, pattern: '[\d.]+'}
+            - {name: why not, means: Why nothing can be sold; empty when it can, pattern: '.*'}
+            - {name: used, means: Offers they have, pattern: '\d+'}
+            - {name: most, means: Offers they may have; empty for no limit, pattern: '\d*'}
+          example: h~7~~2~10
+        - kind: c
+          means: Something they carry
+          cells:
+            - {name: kind, means: '`c`', pattern: c}
+            - {name: item, means: Your number for it; it comes back in the order, pattern: '\S+'}
+            - *picture
+            - {name: name, means: What it is, pattern: '.+'}
+            - *quality
+            - {name: stat, means: As with an offer, pattern: '.*', optional: true}
+            - {name: durability, means: As with an offer, pattern: '.*', optional: true}
+            - {name: amount, means: How many, pattern: '\d+', optional: true}
+            - {name: shop price, means: The shop's price of one; empty when it isn't sold there, pattern: '[\d.e+-]*', optional: true}
+            - {name: sold as, means: The quality that price is for, pattern: '[A-Za-z]*', optional: true}
+            - {name: like it, means: How many like it are on the market, pattern: '\d*', optional: true}
+            - {name: from, means: The cheapest of those for each piece, pattern: '[\d.e+-]*', optional: true}
+            - {name: to, means: The dearest, pattern: '[\d.e+-]*', optional: true}
+            - {name: blueprint, means: 1 or empty, pattern: '1?', optional: true}
+          example: c~k3f9x2~0~Metal Ingot~~Resource~~80~0.346667~~2~0.3~0.5
+        - &offer
+          kind: o
+          means: An offer of theirs, or something bought that waits for room
+          cells:
+            - {name: kind, means: '`o`', pattern: o}
+            - {name: offer, means: Its number, pattern: '\S+'}
+            - *picture
+            - {name: name, means: What it is, pattern: '.+'}
+            - *quality
+            - {name: about, means: '"5 days left"', pattern: '.*'}
+            - {name: state, means: '`s` For sale, `w` On its way, `p` Paid, `c` To collect, `n` Waiting for you, `m` One moment', pattern: '[swpcnm]'}
+            - {name: price, means: Points, pattern: '\d*'}
+            - {name: button, means: '`b` Take back, `c` Collect, or none', pattern: '[bc]?'}
+          example: o~m12~0~Metal Ingot x80~~5 days left~s~30~b
+    bookWanted:
+      type: string
+      title: 'wanted: what players ask for'
+      x-since: '0.11'
+      description: '`x` and `w` for everybody; `h`, `b` and `m` own.'
+      x-rows:
+        - *closed
+        - kind: w
+          means: Something wanted
+          cells:
+            - {name: kind, means: '`w`', pattern: w}
+            - &w1 {name: wanted, means: Its number, pattern: '\S+'}
+            - *picture
+            - &w3 {name: name, means: What is wanted, pattern: '.+'}
+            - &w4 {name: quality, means: At least this quality, pattern: '[0-5]?'}
+            - {name: what else, means: 'What it must have, `|` between: "Female|Level 200"', pattern: '.*'}
+            - &w6 {name: open, means: How many are still wanted, pattern: '\d+'}
+            - &w7 {name: of, means: Of how many, pattern: '\d+'}
+            - &w8 {name: points, means: For all that are still wanted, pattern: '\d+'}
+            - &w9 {name: ends, means: '"6 days"', pattern: '.*'}
+            - &w10 {name: blueprint, means: 1 or empty, pattern: '1?'}
+            - &w11 {name: dino, means: 1 or empty, pattern: '1?'}
+            - *percent
+          example: w~w7~0~Metal Ingot~~~500~500~1000~6 days~~~+45%
+        - &wantedHead
+          kind: h
+          means: Head of their own
+          cells:
+            - {name: kind, means: '`h`', pattern: h}
+            - {name: used, means: How many they ask for now, pattern: '\d+'}
+            - {name: most, means: How many they may ask for; empty for no limit, pattern: '\d*'}
+            - {name: days, means: How long that stands, pattern: '[\d.]*'}
+            - {name: dinos, means: 1 when dinos can be asked for, pattern: '1?'}
+            - {name: together, means: The points for everything they can bring now, pattern: '\d*'}
+          example: h~0~5~7~~360
+        - kind: b
+          means: 'Something wanted that they carry: the cells of `w`, and three more'
+          cells:
+            - {name: kind, means: '`b`', pattern: b}
+            - *w1
+            - *picture
+            - *w3
+            - *w4
+            - {name: what else, means: 'As with `w`. For a dino: what the one in this cryopod is, "Level 41|Female"', pattern: '.*'}
+            - *w6
+            - *w7
+            - *w8
+            - *w9
+            - *w10
+            - *w11
+            - *percent
+            - {name: have, means: How many they can bring, pattern: '\d+'}
+            - {name: points for all, means: The points for all of what was asked, pattern: '\d+'}
+            - {name: cryopod, means: 'Only for a dino: your number of the cryopod, for the order', pattern: '\S+', optional: true}
+          example: b~w7~0~Metal Ingot~~~500~500~1000~6 days~~~+45%~180~1000
+        - &asked
+          kind: m
+          means: What they asked for themselves
+          cells:
+            - {name: kind, means: '`m`', pattern: m}
+            - {name: wanted, means: Its number, pattern: '\S+'}
+            - *picture
+            - {name: name, means: What is wanted, pattern: '.+'}
+            - *quality
+            - {name: what else, means: As with `w`, pattern: '.*'}
+            - {name: came, means: How many came, pattern: '\d+'}
+            - {name: way, means: How many are on their way, pattern: '\d+'}
+            - {name: of, means: Of how many, pattern: '\d+'}
+            - {name: points, means: Points still set aside, pattern: '\d+'}
+            - {name: left, means: '"6 days"', pattern: '.*'}
+            - {name: state, means: '`o` stands, `e` ended', pattern: '[oe]'}
+          example: m~w7~0~Metal Ingot~~~180~0~500~640~6 days~o
+    bookAsk:
+      type: string
+      title: 'ask: what can be asked for'
+      x-since: '0.11'
+      description: '`x` and `i` for everybody, sorted by name, items first. Own: the rows `h` and `m` of `wanted`.'
+      x-rows:
+        - *closed
+        - kind: i
+          means: Something that can be asked for
+          cells:
+            - {name: kind, means: '`i`', pattern: i}
+            - {name: id, means: What comes back in the order, pattern: '\S+'}
+            - *picture
+            - {name: name, means: What it is called, pattern: '.+'}
+            - {name: '', means: Empty, pattern: ''}
+            - {name: '', means: Empty, pattern: ''}
+            - {name: price, means: The shop's price of one, pattern: '[\d.e+-]*'}
+            - {name: sort, means: '`g` has a quality, `d` a dino, or empty', pattern: '[gd]?'}
+            - {name: price in short, means: 'The same price to show, when it is below 10 and not whole', pattern: '[\d.]*', optional: true}
+          example: i~0~0~Metal Ingot~~~0.3467~~0.35
+        - *wantedHead
+        - *asked
+    bookDinosBuy:
+      type: string
+      title: 'dbuy: dinos on the market'
+      x-since: '0.11'
+      description: 'For everybody. `h`, then a row `s` for each species, the cheapest first, then the offers. Nobody sees who sells a dino or what it is called.'
+      x-rows:
+        - *closed
+        - kind: h
+          means: Head
+          cells:
+            - {name: kind, means: '`h`', pattern: h}
+            - {name: dinos, means: How many, pattern: '\d+'}
+            - {name: species, means: How many, pattern: '\d+'}
+          example: h~2~1
+        - kind: s
+          means: A species
+          cells:
+            - {name: kind, means: '`s`', pattern: s}
+            - {name: species, means: Its key, pattern: '\S+'}
+            - *picture
+            - {name: name, means: What it is called, pattern: '.+'}
+            - {name: '', means: Empty, pattern: ''}
+            - {name: offers, means: How many, pattern: '\d+'}
+            - {name: from, means: The lowest price, pattern: '\d+'}
+            - {name: shop price, means: Empty when the shop doesn't sell it, pattern: '\d*'}
+          example: s~Raptor_Character_BP~31~Raptor~~2~250~800
+        - kind: e
+          means: An offer
+          cells:
+            - {name: kind, means: '`e`', pattern: e}
+            - {name: species, means: Key of its species, pattern: '\S+'}
+            - {name: offer, means: Its number, pattern: '\S+'}
+            - {name: level, means: Its level, pattern: '\d+'}
+            - {name: '', means: Empty, pattern: ''}
+            - {name: sex, means: '"Female", "Male|Baby 40%"', pattern: '(Female|Male)(\|Baby \d+%)?'}
+            - {name: stats, means: 'Health, stamina, oxygen, food, weight, melee, `|` between: `<points>:<of these from mutations>:<length of the bar, 0-1>:<part of it that it was born with, 0-1>`', pattern: '(\d+:\d+:[\d.e-]+:[\d.e-]+)(\|\d+:\d+:[\d.e-]+:[\d.e-]+){5}'}
+            - {name: about, means: 'Mutations (mother + father), imprint, traits, mating, saddle, ends, `|` between; `-` for nothing', pattern: '[^|]+(\|[^|]+){5}'}
+            - {name: price, means: Points, pattern: '\d+'}
+            - *percent
+            - {name: health, means: 'Points in health, to sort by', pattern: '\d+'}
+            - {name: melee, means: Points in melee, pattern: '\d+'}
+            - {name: weight, means: Points in weight, pattern: '\d+'}
+            - {name: colours, means: 'Up to six, `|` between: `<red>:<green>:<blue>`, 0 to 1, linear', pattern: '([\d.]+:[\d.]+:[\d.]+(\|[\d.]+:[\d.]+:[\d.]+)*)?'}
+          example: 'e~Raptor_Character_BP~m31~17~~Female~16:6:0.267:0.625|0:0:0:0|0:0:0:0|0:0:0:0|0:0:0:0|0:0:0:0~0|0%|Vampiric 3|Ready|-|in 5 days~250~-69%~16~0~0~1:0.2:0.2'
+    bookDinosSell:
+      type: string
+      title: 'dsell: the dinos a player can sell'
+      x-since: '0.11'
+      description: 'Own: the dinos in cryopods they carry, and their offers.'
+      x-rows:
+        - kind: h
+          means: Head
+          cells:
+            - {name: kind, means: '`h`', pattern: h}
+            - {name: days, means: How long an offer stands, pattern: '[\d.]+'}
+            - {name: why not, means: Why nothing can be sold, pattern: '.*'}
+            - {name: used, means: Offers they have, pattern: '\d+'}
+            - {name: most, means: Offers they may have, pattern: '\d*'}
+            - {name: reading, means: '1 while more cryopods are still being read', pattern: '1?'}
+          example: h~5~~0~5~
+        - kind: c
+          means: A dino in a cryopod
+          cells:
+            - {name: kind, means: '`c`', pattern: c}
+            - {name: item, means: Your number of the cryopod, pattern: '\S+'}
+            - *picture
+            - {name: species, means: What it is, pattern: '.+'}
+            - {name: '', means: Empty, pattern: ''}
+            - {name: line, means: '"Lvl 41|Female|2 mutations"', pattern: '.+'}
+            - {name: '', means: Empty, pattern: ''}
+            - {name: amount, means: Always 1, pattern: '1'}
+            - {name: shop price, means: Empty when the shop doesn't sell it, pattern: '\d*'}
+            - {name: '', means: Empty, pattern: ''}
+            - {name: like it, means: How many of its species are on the market, pattern: '\d*'}
+            - {name: from, means: The cheapest of those, pattern: '\d*'}
+            - {name: to, means: The dearest, pattern: '\d*'}
+            - {name: '', means: Empty, pattern: ''}
+            - {name: its name, means: The name its owner gave it. Buyers don't see it, pattern: '.*'}
+            - {name: stats, means: '"HP 40|Stam 0|..."', pattern: '.+'}
+            - {name: extra, means: 'Imprint, traits, saddle, `|` between', pattern: '.*'}
+            - {name: colours, means: As in `dbuy`, pattern: '.*'}
+          example: 'c~a81kq0~31~Raptor~~Lvl 41|Female~~1~800~~1~250~250~~Rosie~HP 40|Stam 0|Oxy 0|Food 0|Weight 0|Melee 0~Imprint 0%~1:0.2:0.2'
+        - *offer
+    bookBoard:
+      type: string
+      title: 'week, wipe: leaderboards'
+      description: 'This week, and since the wipe. `p`, `t` and `l` for everybody; `m` own.'
+      x-rows:
+        - kind: p
+          means: The prize of a board
+          cells:
+            - {name: kind, means: '`p`', pattern: p}
+            - {name: board, means: Key of the board, pattern: '\w+'}
+            - {name: prize, means: What the window says, pattern: '.+'}
+          example: 'p~kills~First three on Monday: 1000 - 500 - 250 points'
+        - kind: t
+          means: A board
+          cells:
+            - {name: kind, means: '`t`', pattern: t}
+            - {name: board, means: Its key, pattern: '\w+'}
+            - {name: name, means: What it is called, pattern: '.+'}
+            - {name: counts, means: What counts, pattern: '.*'}
+            - {name: icon, means: '`*` + an icon', pattern: '\*[a-z]+'}
+            - {name: title, means: Its whole title, pattern: '.*'}
+          example: 't~kills~Kills~kills of players~*died~Kills this week'
+        - kind: l
+          means: A line of a board, ten at most
+          cells:
+            - {name: kind, means: '`l`', pattern: l}
+            - {name: board, means: Key of the board, pattern: '\w+'}
+            - {name: rank, means: Place, pattern: '\d+'}
+            - {name: name, means: The player, pattern: '.*'}
+            - {name: value, means: As shown, pattern: '.+'}
+            - {name: share, means: 'Part of the first one''s value, 0 to 1: the length of the bar', pattern: '-?[\d.]+'}
+          example: l~kills~1~Ann~12~1.00
+        - kind: m
+          means: The player's own place
+          cells:
+            - {name: kind, means: '`m`', pattern: m}
+            - {name: board, means: Key of the board, pattern: '\w+'}
+            - {name: place, means: Their rank, pattern: '\d+'}
+            - {name: value, means: As shown, pattern: '.+'}
+            - {name: hint, means: '"3 more for place 2"', pattern: '.*'}
+            - {name: line, means: 'Which line of the board is theirs, from 1; empty when they aren''t among those shown', pattern: '\d*'}
+          example: m~kills~3~9~3 more for place 2~3
+    bookDeaths:
+      type: string
+      title: 'deaths: last deaths'
+      description: 'Own. What still has something comes first.'
+      x-rows:
+        - kind: h
+          means: Head
+          cells:
+            - {name: kind, means: '`h`', pattern: h}
+            - {name: stay, means: Minutes things stay, pattern: '\d+'}
+            - {name: wait, means: Minutes to wait after a kill by a player, pattern: '\d+'}
+            - {name: where price, means: 'Points for "Where"', pattern: '\d+'}
+          example: h~30~5~10
+        - kind: d
+          means: A death. Before 0.10 all of them, from 0.10 those with something left
+          cells:
+            - {name: kind, means: '`d`', pattern: d}
+            - {name: icon, means: '`*` + an icon', pattern: '\*[a-z]+'}
+            - {name: who, means: Who or what did it, pattern: '.*'}
+            - {name: how, means: How and when, pattern: '.*'}
+            - {name: items, means: How many things are left; empty for a death with nothing left, pattern: '\d*'}
+            - {name: left, means: Seconds until they are gone, pattern: '\d*'}
+            - {name: bag, means: 'Your number of the body, for the order', pattern: '\S*'}
+            - {name: wait, means: Seconds until it can be brought, pattern: '\d*'}
+            - {name: price, means: Points for bringing it, pattern: '\d*'}
+            - {name: why not, means: Why it can't be brought, pattern: '.*'}
+            - {name: place, means: 'Where it is, once they paid to know', pattern: '.*'}
+            - {name: fit, means: How many of the things they can carry now; empty for all, pattern: '\d*'}
+          example: d~*tame~A Raptor~wild level 40 - 5 min ago~12~1500~8841~~100~~~
+        - kind: e
+          means: A death with nothing left, from 0.10
+          cells:
+            - {name: kind, means: '`e`', pattern: e}
+            - {name: icon, means: '`*` + an icon', pattern: '\*[a-z]+'}
+            - {name: who, means: Who or what did it, pattern: '.*'}
+            - {name: how, means: How, pattern: '.*'}
+            - {name: when, means: '"3 h ago"', pattern: '.*'}
+          example: e~*died~You fell~~yesterday
+    bookTraits:
+      type: string
+      title: 'traits: gene scanners with a trait of your choice'
+      x-since: '0.10'
+      description: |
+        For everybody. The panel works the price out itself: *base* × *times*, half a point goes up, at least 1; then × 2 for level 2 and × 4 for level 3.
+      x-rows:
+        - *closed
+        - kind: d
+          means: A dino
+          cells:
+            - {name: kind, means: '`d`', pattern: d}
+            - {name: class, means: Comes back in the order, pattern: '\S+'}
+            - *picture
+            - {name: name, means: What it is called, pattern: '.+'}
+            - {name: '', means: Empty, pattern: ''}
+            - {name: '', means: Empty, pattern: ''}
+            - {name: base, means: Points before the kind of trait counts, pattern: '\d+'}
+          example: d~Rex_Character_BP_C~52~Rex~~~600
+        - kind: t
+          means: A trait
+          cells:
+            - {name: kind, means: '`t`', pattern: t}
+            - {name: trait, means: Comes back in the order, pattern: '\w+'}
+            - {name: icon, means: '`*` + an icon', pattern: '\*[a-z]+'}
+            - {name: name, means: What it is called, pattern: '.+'}
+            - {name: '', means: Empty, pattern: ''}
+            - {name: does, means: What it does, pattern: '.+'}
+            - {name: times, means: What the base is multiplied by, pattern: '[\d.]+'}
+            - {name: level 1, means: What level 1 gives, pattern: '.+'}
+            - {name: level 2, means: What level 2 gives, pattern: '.+'}
+            - {name: level 3, means: What level 3 gives, pattern: '.+'}
+            - {name: group, means: The kind of trait, pattern: '[a-z]+'}
+          example: t~Vampiric~*drop~Vampiric~~Damage dealt comes back as health~1~up to 5%~up to 7.5%~up to 10%~fighting
+    bookRepair:
+      type: string
+      title: 'repair: worn gear'
+      x-since: '0.10'
+      description: Own. The worst first.
+      x-rows:
+        - kind: h
+          means: Head
+          cells:
+            - {name: kind, means: '`h`', pattern: h}
+            - {name: wait, means: Seconds until a repair is possible, pattern: '\d+'}
+            - {name: worn price, means: Points for what is worn or on the hotbar, pattern: '\d+'}
+            - {name: all price, means: Points for everything, pattern: '\d+'}
+            - {name: worn, means: Pieces worn or on the hotbar, pattern: '\d+'}
+            - {name: all, means: Pieces, pattern: '\d+'}
+          example: h~0~12~20~2~3
+        - kind: r
+          means: A piece
+          cells:
+            - {name: kind, means: '`r`', pattern: r}
+            - {name: worn, means: '1: worn or on the hotbar, 0: not', pattern: '[01]'}
+            - *picture
+            - {name: name, means: What it is, pattern: '.+'}
+            - *quality
+            - {name: has, means: Durability, pattern: '\d+'}
+            - {name: of, means: Durability when whole, pattern: '\d+'}
+          example: r~1~14~Flak Chestpiece~0~0~100
+    bookExtras:
+      type: string
+      title: 'extras: crafting switch and chibi'
+      x-since: '0.10'
+      description: Own.
+      x-rows:
+        - kind: s
+          means: Head, always first
+          cells:
+            - {name: kind, means: '`s`', pattern: s}
+            - {name: 'on', means: '1: all level points are in crafting, 0: not, empty: there is no switch', pattern: '[01]?'}
+            - {name: skill, means: Crafting skill in %, pattern: '\d*'}
+            - {name: skill then, means: The same after the switch; empty when it is on, pattern: '\d*'}
+            - {name: weight, means: Most weight, pattern: '\d*'}
+            - {name: weight then, means: After the switch, pattern: '-?\d*'}
+            - {name: health, means: Most health, pattern: '\d*'}
+            - {name: health then, means: After the switch, pattern: '-?\d*'}
+            - {name: chibis, means: '1: there is the part for chibis', pattern: '[01]'}
+          example: s~0~120~270~150~100~200~100~1
+        - kind: m
+          means: Their own chibi
+          cells:
+            - {name: kind, means: '`m`', pattern: m}
+            - *picture
+            - {name: name, means: What it is, pattern: '.+'}
+            - {name: level, means: Its level, pattern: '\d+'}
+            - {name: with you, means: '1: they carry it, 0: not', pattern: '[01]'}
+            - {name: seen, means: When it was last seen, pattern: '.*'}
+          example: m~@P/Items/Armor/Skin/ChibiDinos/PrimalItemSkin_ChibiDino_Rex~Chibi-Rex~3~0~12 min ago
+        - kind: c
+          means: A chibi they carry
+          cells:
+            - {name: kind, means: '`c`', pattern: c}
+            - {name: id, means: 'Your number for it, for the order', pattern: '\S+'}
+            - *picture
+            - {name: name, means: What it is, pattern: '.+'}
+            - {name: level, means: Its level, pattern: '\d+'}
+            - {name: xp, means: Its experience, pattern: '\d+'}
+            - {name: theirs, means: '1: their own chibi, 0: not', pattern: '[01]'}
+          example: c~771~@P/Items/Armor/Skin/ChibiDinos/PrimalItemSkin_ChibiDino_Rex~Chibi-Rex~3~600000~1
+
+    # -- orders ------------------------------------------------------------------------------------------------------------
+    orderPanel:
+      type: object
+      title: 'what=panel: Buy on a tab of the catalogue'
+      description: The panel always sends `stacks`, `quality` and `bp`, also where they mean nothing.
+      required: [player, what, id]
+      properties:
+        player: &who {$ref: '#/components/schemas/player'}
+        what: {const: panel}
+        id: {type: string, description: 'The number of the row, or of the chosen variant'}
+        stacks: &whole {type: string, pattern: '^\d+$', description: How many stacks}
+        quality: {type: string, pattern: '^\d+$', description: '0 (Primitive) to 5 (Ascendant)'}
+        bp: {type: string, enum: ['0', '1'], description: A blueprint}
+        name: {type: string, description: 'What the player typed in the text field. Tabs `service`, `bounty` and `admin`'}
+        female: {type: string, enum: ['0', '1'], description: 'Tab `dino`: the sex; missing for any'}
+        stats: {type: string, description: 'Tab `dino`: extra stats from `psplit`, such as `HEALTH:10,MELEE_DAMAGE:10`'}
+    orderLook:
+      type: object
+      title: 'what=look: a window is open'
+      x-since: '0.9'
+      required: [player, what, view]
+      properties:
+        player: *who
+        what: {const: look}
+        view: {type: string, enum: [buy, sell, deaths, week, wipe, traits, repair, extras, wanted, ask, dbuy, dsell, none], description: 'The view, or `none` when the player stops looking'}
+    orderMarket:
+      type: object
+      title: 'what=market: the player market'
+      x-since: '0.9'
+      description: |
+        | do | Fields | What |
+        |---|---|---|
+        | `buy` | id | buy this offer |
+        | `sell` | id, n, price | put up something they carry (`item` of a row `c`) |
+        | `back` | id | take an offer back, or collect it |
+        | `ask` | id, n, price, and q, bp, stat for gear, or dino, sex, lvl, pts, whole, grown for a dino | ask for something (`id` of a row `i`), from 0.11 |
+        | `unask` | id | end what they asked for, from 0.11 |
+        | `bring` | id, n, item | bring something wanted, from 0.11 |
+      required: [player, what, do, id]
+      properties:
+        player: *who
+        what: {const: market}
+        do: {type: string, enum: [buy, sell, back, ask, unask, bring]}
+        id: {type: string, description: 'The offer, item or wanted'}
+        n: {type: string, description: How many}
+        price: {type: string, description: 'Points for all of it, as typed'}
+        item: {type: string, description: '`bring`: which cryopod'}
+        q: {type: string, pattern: '^[0-5]$', description: '`ask`: at least this quality'}
+        bp: {const: '1', description: '`ask`: a blueprint'}
+        stat: {type: string, description: '`ask`: at least so much damage in % or armour'}
+        dino: {const: '1', description: '`ask`: a dino'}
+        sex: {type: string, enum: [f, m]}
+        lvl: {type: string, description: At least this level}
+        pts: {type: string, description: 'At least so many points in these stats: `HEALTH:40,MELEE_DAMAGE:50,`. The panel leaves a comma at the end, and sends it empty for none'}
+        whole: {const: '1', description: Not neutered}
+        grown: {const: '1', description: Grown up}
+    orderBag:
+      type: object
+      title: 'what=bag: last deaths'
+      x-since: '0.9'
+      required: [player, what, do, id]
+      properties:
+        player: *who
+        what: {const: bag}
+        do: {type: string, enum: [where, bring], description: 'Say where it is, or bring the things'}
+        id: {type: string, description: '`bag` of a row `d`'}
+    orderTrait:
+      type: object
+      title: 'what=trait: a gene scanner with one trait'
+      x-since: '0.10'
+      required: [player, what, dino, t, l]
+      properties:
+        player: *who
+        what: {const: trait}
+        dino: {type: string, description: '`class` of a row `d`'}
+        t: {type: string, description: '`trait` of a row `t`'}
+        l: {type: string, enum: ['1', '2', '3'], description: Level}
+        p: &shown {type: string, pattern: '^\d+$', description: 'The price the panel showed. Refuse when yours is higher, never take it as the price'}
+    orderRepair:
+      type: object
+      title: 'what=repair: repair gear'
+      x-since: '0.10'
+      required: [player, what, all]
+      properties:
+        player: *who
+        what: {const: repair}
+        all: {type: string, enum: ['0', '1'], description: '0: what is worn or on the hotbar, 1: everything'}
+        p: *shown
+    orderExtras:
+      type: object
+      title: 'what=extras: crafting switch and chibi'
+      x-since: '0.10'
+      description: One of `craft`, `mine`, `back`, or `from` and `to`.
+      required: [player, what]
+      properties:
+        player: *who
+        what: {const: extras}
+        craft: {type: string, enum: ['0', '1'], description: All level points in crafting or not}
+        mine: {type: string, description: This chibi is theirs from now on}
+        back: {const: '1', description: Bring their chibi back}
+        from: {type: string, description: Move the experience of this chibi}
+        to: {type: string, description: '... to this one'}
+    orderItem:
+      type: object
+      title: 'what=item: an item (not from the panel)'
+      description: 'This and the kinds below never come from the panel. Our workbench takes them from its own tools and tests; your service can leave them out.'
+      required: [player, what]
+      properties:
+        player: *who
+        what: {const: item}
+        key: {type: string, description: 'Key in the catalogue: `<tab>|<class path>`'}
+        id: {type: string, description: 'Instead of `key`: the number of the row'}
+        stacks: *whole
+        quality: {type: string, pattern: '^\d+$'}
+        bp: {type: string, enum: ['0', '1']}
+    orderKit:
+      type: object
+      title: 'what=kit: a kit (not from the panel)'
+      required: [player, what, kit]
+      properties: {player: *who, what: {const: kit}, kit: {type: string, description: Key of the kit}}
+    orderDino:
+      type: object
+      title: 'what=dino: a dino (not from the panel)'
+      required: [player, what, key]
+      properties:
+        player: *who
+        what: {const: dino}
+        key: {type: string, description: 'Class path, or `tier:<tier>` for a random one'}
+        wild: {type: string, enum: ['0', '1'], description: 'Wild, next to the player'}
+        female: {type: string, enum: ['0', '1']}
+        stats: {type: string, description: 'Extra points: `HEALTH:10,MELEE_DAMAGE:5`'}
+    orderService:
+      type: object
+      title: 'what=service: something done to a dino (not from the panel)'
+      required: [player, what, kind, dino]
+      properties:
+        player: *who
+        what: {const: service}
+        kind: {type: string, enum: [recolor, rename, neuter, traits, imprint, regender]}
+        dino: {type: string, description: Number of the dino}
+        colors: {type: string, description: '`recolor`: a colour number for each region, commas between'}
+        name: {type: string, description: '`rename`: the new name'}
+        traits: {type: string, description: '`traits`: such as `Vampiric[0]`, commas between'}
+    orderLocate:
+      type: object
+      title: 'what=locate: find a wild dino (not from the panel)'
+      required: [player, what, cls]
+      properties: {player: *who, what: {const: locate}, cls: {type: string, description: Class}, min_level: {type: string, description: At least this level}}
+    orderLocateTame:
+      type: object
+      title: 'what=locate_tame: find a dino of the player''s tribe (not from the panel)'
+      required: [player, what, name]
+      properties: {player: *who, what: {const: locate_tame}, name: {type: string, description: Part of its name}}
+    orderBounty:
+      type: object
+      title: 'what=bounty: put a bounty on a player (not from the panel)'
+      required: [player, what, target, amount]
+      properties: {player: *who, what: {const: bounty}, target: {type: string, description: Number of that player}, amount: {type: string, description: Points}, note: {type: string}}
+
+    # -- lines of the workbench --------------------------------------------------------------------------------------------
+    logLedger:
+      type: object
+      title: ledger
+      required: [seq, player, delta, balance, source, ref, note, hash]
+      properties:
+        seq: {type: integer, description: Number of the entry}
+        player: {type: integer}
+        delta: {type: integer, description: The change}
+        balance: {type: integer, description: Points afterwards}
+        source: {type: string, description: 'Why: `buy`, `refund`, `pvp_kill`, `admin` and so on'}
+        ref: {type: string, description: 'What it belongs to, such as the order'}
+        note: {type: string, description: Cut off when the line gets too long}
+        hash: {type: string, description: 'Start of the entry''s checksum, which covers the entry before it too'}
+    logAdmin:
+      type: object
+      title: admin
+      required: [order, admin, what, target, msg]
+      properties: {order: {type: string}, admin: {type: integer}, what: {type: string, enum: [grant, take, open]}, target: {type: integer}, msg: {type: string}}
+    logBounty:
+      type: object
+      title: bounty
+      required: [id, placer, target, amount]
+      properties: {id: {type: integer}, placer: {type: integer}, target: {type: integer}, amount: {type: integer}}
+    logBountyClaimed:
+      type: object
+      title: bounty_claimed
+      required: [id, killer, target, amount]
+      properties: {id: {type: integer}, killer: {type: integer}, target: {type: integer}, amount: {type: integer}}
+    logPointsDenied:
+      type: object
+      title: points_denied
+      required: [player, source, reason, ref]
+      properties: {player: {type: integer}, source: {type: string}, reason: {type: string}, ref: {type: string}}
+    logSuspect:
+      type: object
+      title: suspect
+      description: Either one `player` and a `detail`, or `players` and `kills` (reason `trade_pair`).
+      required: [reason]
+      properties: {reason: {type: string}, player: {type: integer}, detail: {type: string}, players: {type: array, items: {type: integer}}, kills: {type: integer}}
+    logRegender:
+      type: object
+      title: regender
+      required: [order, old, new, player]
+      properties: {order: {type: string}, old: {type: string, description: The dino that went}, new: {type: string, description: The one that came}, player: {type: integer}}
