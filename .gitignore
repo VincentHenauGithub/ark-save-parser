@@ -175,6 +175,7 @@ out/*
 !src/arkparse/assets/dino_species.json
 !src/arkparse/assets/dino_entries.json
 !src/arkparse/assets/equipment_stats.json
+!src/arkparse/assets/basegen/*.json
 !src/arkparse/assets/config/*.json
 !src/arkparse/assets/loot/*.json
 *.bin
