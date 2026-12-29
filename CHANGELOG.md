@@ -12,6 +12,7 @@
 
 ### New: save files
 - Dinos: breeding state, mating, pregnancy, cuddles and gene traits. Mutation points, imprint, age and inventory can be set.
+- Dinos carry the game's own names (Bloodstalker for the class BogSpider): `Dino.get_game_name()`, `dino_name` and `dinos_named` in `arkparse.classes`, and `GameName` in the JSON export. `IsGameNameKnown` is false where the name comes from the class, as for mods.
 - Fertilized eggs and embryos, with species, stats, mutations and parents (`EggApi`).
 - Structures: locks, power, skins and colors; more for turrets, generators, crop plots, signs, beds and death bags.
 - Tribes: admins, alliances, rank groups and a log you can search.
@@ -32,6 +33,7 @@
 - `PlayerApi.get_xp()` and `get_player_with(Stat.XP)` work without a player name. `get_player_inventory` and `get_player_location` work without passing the save.
 - Dino searches by class look in Dino Depot balls too, and `get_all(include_babies=False)` leaves out babies that were read before.
 - On maps with two parts (Genesis) a search by place without `sub_map_name` says what is missing instead of crashing.
+- `Classes.dinos.magmasaur` finds Magmasaurs: its path was cut off.
 - Objects that can't be read in one save are no longer skipped in the next one, and reading leaves the log settings alone.
 
 Older versions: see the [releases](https://github.com/VincentHenauGithub/ark-save-parser/releases) and [tags](https://github.com/VincentHenauGithub/ark-save-parser/tags).
