@@ -27,6 +27,14 @@ class ObjectOwner:
         self.tribe_id = properties.get_property_value("TargetingTeam")
 
     def __eq__(self, other: "ObjectOwner"):
+        """The loose comparison of `matches_or_unknown`: also True where an id is missing."""
+        return self.matches_or_unknown(other)
+
+    def matches_or_unknown(self, other: "ObjectOwner") -> bool:
+        """False only if the tribe or the player is known on both sides and differs.
+
+        A missing id fits everybody, so something without an owner matches every owner.
+        """
         if not isinstance(other, ObjectOwner):
             return False
         if self.tribe_id is not None and other.tribe_id is not None:
