@@ -8,6 +8,7 @@
 - Armor, durability and insulation of equipment without a saved value now come from the game's own data, so some numbers differ from 0.7.1.
 
 ### New: live servers
+- `arkparse.bridge`: find, spawn and change things on a running server through the ArkparseBridge mod. See its [readme](src/arkparse/bridge/README.md), the [examples](examples/bridge) and, for other languages, the [API description](src/arkparse/bridge/asyncapi.md).
 - An RCON client that keeps its connection open.
 
 ### New: save files
