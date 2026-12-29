@@ -1,4 +1,5 @@
 import uuid
+from dataclasses import dataclass
 from typing import Collection, List, Dict, Optional, Tuple, TYPE_CHECKING
 from pathlib import Path
 from uuid import UUID
@@ -22,6 +23,14 @@ from arkparse.object_model.ark_game_object import ArkGameObject
 
 if TYPE_CHECKING:
     from arkparse.object_model.cluster_data.ark_cluster_data import ClusterData
+
+@dataclass(frozen=True)
+class LeftOutRecord:
+    """A player or tribe record of the save that `PlayerApi` couldn't read."""
+    reason: str
+    uuid: Optional[UUID] = None     # of the record in the save's own store
+    path: Optional[Path] = None     # of the .arkprofile or .arktribe file, for a save that keeps them in files
+
 
 class _TribeAndPlayerData:
     HEADER_OFFSET_ADJUSTMENT = 4
@@ -143,6 +152,9 @@ class PlayerApi:
         # Older copies of a player/tribe record left behind in the store.
         self.superseded_players = 0
         self.superseded_tribes = 0
+        # Records that can't be read: those of an unsupported archive version, and with ignore_error all others too.
+        self.left_out_players: List[LeftOutRecord] = []
+        self.left_out_tribes: List[LeftOutRecord] = []
         self.save: AsaSave = save
         self.pawns: Optional[Dict[UUID, ArkGameObject]] = None
         self.cluster_data: Optional[Dict[str, "ClusterData"]] = {}
@@ -285,6 +297,13 @@ class PlayerApi:
         new_tribes: Dict[int, ArkTribe] = {}
         new_tribe_to_player: Dict[int, List[ArkPlayer]] = {}
         superseded_players = superseded_tribes = 0
+        left_out_players: List[LeftOutRecord] = []
+        left_out_tribes: List[LeftOutRecord] = []
+
+        def left_out(key: UUID, paths: List[Path], error: Exception) -> LeftOutRecord:
+            reason = f"{type(error).__name__}: {error}"
+            # Records from files are numbered in the order of their paths.
+            return LeftOutRecord(reason, uuid=key) if self.from_store else LeftOutRecord(reason, path=paths[key.int])
 
         if not self.from_store:
             index: int = 0
@@ -303,9 +322,11 @@ class PlayerApi:
             except Exception as e:
                 if "Unsupported archive version" in str(e):
                     ArkSaveLogger.api_log(f"Skipping player data {player_uuid} due to unsupported archive version: {e}")
+                    left_out_players.append(left_out(player_uuid, self.profile_paths, e))
                     continue
                 if self.ignore_error:
                     ArkSaveLogger.error_log(f"Left out player data {player_uuid}, it can't be read: {e}")
+                    left_out_players.append(left_out(player_uuid, self.profile_paths, e))
                     continue
                 raise e
             # The store is append-only: re-saving a player appends a new copy and
@@ -330,9 +351,11 @@ class PlayerApi:
             except Exception as e:
                 if "Unsupported archive version" in str(e):
                     ArkSaveLogger.api_log(f"Skipping tribe data {tribe_uuid} due to unsupported archive version: {e}")
+                    left_out_tribes.append(left_out(tribe_uuid, self.tribe_paths, e))
                     continue
                 if self.ignore_error:
                     ArkSaveLogger.error_log(f"Left out tribe data {tribe_uuid}, it can't be read: {e}")
+                    left_out_tribes.append(left_out(tribe_uuid, self.tribe_paths, e))
                     continue
                 raise e
 
@@ -353,6 +376,8 @@ class PlayerApi:
         self.tribe_to_player_map = new_tribe_to_player
         self.superseded_players = superseded_players
         self.superseded_tribes = superseded_tribes
+        self.left_out_players = left_out_players
+        self.left_out_tribes = left_out_tribes
 
     def __calc_stat(self, stat: List[int], stat_type: int):
         if stat_type == self.StatType.LOWEST:
