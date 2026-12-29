@@ -1,0 +1,228 @@
+section	key	type	default	game	meaning
+ServerSettings	ActiveMods	text		both	Mod IDs to load, comma-separated, highest priority first.
+ServerSettings	ActiveMapMod	text		both	Mod ID of the active mod map.
+ServerSettings	ActiveTotalConversion	text		both	Total conversion mod ID to load.
+ServerSettings	AdminLogging	bool	False	both	Logs admin commands to in-game chat when enabled.
+ServerSettings	AllowAnyoneBabyImprintCuddle	bool	False	both	Anyone, not only the imprinter, can care for babies.
+ServerSettings	AllowCaveBuildingPvE	bool	False	both	Allows building inside caves in PvE.
+ServerSettings	AllowCaveBuildingPvP	bool	True	both	When false, blocks building inside caves in PvP.
+ServerSettings	AllowCrateSpawnsOnTopOfStructures	bool	False	both	Supply crates may land on top of structures.
+ServerSettings	AllowCryoFridgeOnSaddle	bool	False	both	Cryofridges can be built on platform saddles and rafts.
+ServerSettings	AllowFlyerCarryPvE	bool	False	both	Flyers can pick up wild creatures in PvE.
+ServerSettings	AllowFlyingStaminaRecovery	bool	False	both	Stamina recovers while standing on a flyer.
+ServerSettings	AllowHideDamageSourceFromLogs	bool	True	both	When false, damage sources are shown in tribe logs.
+ServerSettings	AllowHitMarkers	bool	True	both	When false, disables hit markers for ranged attacks.
+ServerSettings	AllowIntegratedSPlusStructures	bool	True	both	When false, disables the built-in S+ structures.
+ServerSettings	AllowMultipleAttachedC4	bool	False	both	Allows more than one C4 attached per creature.
+ServerSettings	AllowRaidDinoFeeding	bool	False	both	Lets raid creatures such as Titanosaurs be permanently tamed.
+ServerSettings	AllowSharedConnections	bool	False	both	Lets Family Sharing accounts connect to the server.
+ServerSettings	AllowTekSuitPowersInGenesis	bool	False	both	Enables TEK suit powers in Genesis: Part 1.
+ServerSettings	AllowThirdPersonPlayer	bool	True	both	When false, disables the third-person camera.
+ServerSettings	AlwaysAllowStructurePickup	bool	False	both	When true, removes the quick pick-up timer.
+ServerSettings	AlwaysNotifyPlayerLeft	bool	False	both	Always notifies players when someone leaves.
+ServerSettings	ArmadoggoDeathCooldown	float	3600	ASA	Seconds before Armadoggo respawns after fatal damage; must exceed 0.
+ServerSettings	AutoDestroyDecayedDinos	bool	False	both	Auto-destroys claimable decayed tames on load.
+ServerSettings	AutoDestroyOldStructuresMultiplier	float	0	both	Scales abandoned-structure auto-destruction; 1.0 enables it (needs -AutoDestroyStructures).
+ServerSettings	AutoSavePeriodMinutes	float	15	both	Minutes between automatic saves; 0 saves constantly.
+ServerSettings	BanListURL	text		both	URL of a global ban list, re-fetched every 10 minutes.
+ServerSettings	bForceCanRideFliers	bool		both	Allows flyers on maps where they are normally disabled.
+ServerSettings	ClampItemSpoilingTimes	bool	False	both	Clamps item spoil times to each item's maximum.
+ServerSettings	ClampItemStats	bool	False	both	Enables item stat clamping.
+ServerSettings	ClampResourceHarvestDamage	bool	False	both	Limits tame damage per harvest based on resource remaining health.
+ServerSettings	CosmeticWhitelistOverride	text		both	URL of a whitelist of custom cosmetic mods.
+ServerSettings	CosmoWeaponAmmoReloadAmount	float	1	ASA	Ammo restored per reload step of Cosmo's webslinger.
+ServerSettings	CustomDynamicConfigUrl	text		both	URL of a live dynamicconfig.ini; requires -UseDynamicConfig.
+ServerSettings	CustomLiveTuningUrl	text		both	URL of a live tuning overrides file.
+ServerSettings	DayCycleSpeedScale	float	1	both	Day/night cycle speed; lower slows it, higher speeds it up.
+ServerSettings	DayTimeSpeedScale	float	1	both	Daytime length relative to night; lower makes days longer.
+ServerSettings	DestroyTamesOverTheSoftTameLimit	bool	False	ASA	Marks tames above the soft limit for cryo, then destroys them after a countdown.
+ServerSettings	DestroyUnconnectedWaterPipes	bool	False	both	Auto-destroys unconnected pipes after two real-time days.
+ServerSettings	DifficultyOffset	float	1	both	Server difficulty level.
+ServerSettings	DinoCharacterFoodDrainMultiplier	float	1	both	Creature food consumption; higher = hungrier, also slows taming.
+ServerSettings	DinoCharacterHealthRecoveryMultiplier	float	1	both	Creature health regeneration; higher = faster healing.
+ServerSettings	DinoCharacterStaminaDrainMultiplier	float	1	both	Creature stamina consumption; higher = tire faster.
+ServerSettings	DinoCountMultiplier	float	1	both	Wild creature spawn count; higher = more creatures.
+ServerSettings	DinoDamageMultiplier	float	1	both	Damage dealt by wild creatures; higher = more damage.
+ServerSettings	DinoResistanceMultiplier	float	1	both	Damage wild creatures take; higher = more damage taken.
+ServerSettings	DisableBurrowDecayTimers	bool	False	ASA	When true, turns off Burrowbuck burrow decay timers.
+ServerSettings	DisableCryopodEnemyCheck	bool	False	both	When true, allows cryopod use with enemies nearby.
+ServerSettings	DisableCryopodFridgeRequirement	bool	False	both	Cryopods usable without a powered cryofridge nearby.
+ServerSettings	DisableDinoDecayPvE	bool	False	both	Disables creature decay in PvE.
+ServerSettings	DisableImprintDinoBuff	bool	False	both	Disables the imprinter's extra damage/resistance bonus.
+ServerSettings	DisablePvEGamma	bool	False	both	Blocks the gamma console command in PvE.
+ServerSettings	DisableStructureDecayPvE	bool	False	both	Disables gradual auto-decay of structures.
+ServerSettings	DisableWeatherFog	bool	False	both	Disables fog.
+ServerSettings	DontAlwaysNotifyPlayerJoined	bool	False	both	Globally disables player join notifications.
+ServerSettings	EnableExtraStructurePreventionVolumes	bool	False	both	Blocks building in resource-rich areas such as around major mountains.
+ServerSettings	EnablePvPGamma	bool	False	both	Allows the gamma console command in PvP.
+ServerSettings	ExtinctionEventTimeInterval	int		both	Enables extinction mode; value is the interval in seconds (2592000 = 30 days).
+ServerSettings	FastDecayUnsnappedCoreStructures	bool	False	both	Unsnapped core structures decay on the FastDecayInterval timer.
+ServerSettings	ForceAllStructureLocking	bool	False	both	Locks all structures by default.
+ServerSettings	ForceGachaUnhappyInCaves	bool	True	ASA	Gachas become unhappy when inside caves.
+ServerSettings	globalVoiceChat	bool	False	ASA	Makes voice chat global instead of proximity-limited.
+ServerSettings	HarvestAmountMultiplier	float	1	both	Harvest yield per strike; higher = more materials.
+ServerSettings	HarvestHealthMultiplier	float	1	both	Durability of harvestable objects; higher = more strikes and more yield.
+ServerSettings	IgnoreLimitMaxStructuresInRangeTypeFlag	bool	False	both	Removes the 150 decorative-structure limit.
+ServerSettings	IgnorePVPMountedWeaponryRestrictions	bool	False	both	Allows weapons on certain mounts in PvP.
+ServerSettings	ImplantSuicideCD	float	28800	both	Seconds between uses of the implant respawn feature.
+ServerSettings	ItemStackSizeMultiplier	float	1	both	Scales all default item stack sizes; items with stack size 1 excluded.
+ServerSettings	KickIdlePlayersPeriod	float	3600	both	Seconds idle before a character is kicked (needs -EnableIdlePlayerKick).
+ServerSettings	MaxCosmoWeaponAmmo	float	-1	ASA	Fixed Cosmo webslinger ammo cap; -1 scales with level.
+ServerSettings	MaxGateFrameOnSaddles	int	0	both	Max gateways on platform saddles; 0 forbids them.
+ServerSettings	MaxHexagonsPerCharacter	int	2000000000	both	Max Hexagons a character can hold; official uses 2500000.
+ServerSettings	MaxPersonalTamedDinos	int	0	both	Per-tribe tame limit; 0 disables it.
+ServerSettings	MaxPlatformSaddleStructureLimit	int	75	both	Max platform saddles/rafts allowed across the map.
+ServerSettings	MaxTamedDinos	float	5000	both	Global cap on tame creatures.
+ServerSettings	MaxTamedDinos_SoftTameLimit	int	5000	ASA	Server-wide soft tame limit used by DestroyTamesOverTheSoftTameLimit.
+ServerSettings	MaxTamedDinos_SoftTameLimit_CountdownForDeletionDuration	int	604800	ASA	Seconds before tames over the soft limit are destroyed.
+ServerSettings	MaxTrainCars	int	8	ASA	Max carts per train.
+ServerSettings	MaxTributeCharacters	int	10	both	Upload slots for characters; lower values revert to default.
+ServerSettings	MaxTributeDinos	int	20	both	Upload slots for creatures; lower values revert to default.
+ServerSettings	MaxTributeItems	int	50	both	Upload slots for items and resources; lower values revert to default.
+ServerSettings	NightTimeSpeedScale	float	1	both	Night length relative to day; lower makes nights longer.
+ServerSettings	NonPermanentDiseases	bool	False	both	Diseases are lost on respawn.
+ServerSettings	NPCNetworkStasisRangeScalePlayerCountStart	int	0	both	Online player count where the stasis range override starts; 0 disables.
+ServerSettings	NPCNetworkStasisRangeScalePlayerCountEnd	int	0	both	Player count at which the stasis override reaches its end value.
+ServerSettings	NPCNetworkStasisRangeScalePercentEnd	float	0.55	both	Stasis range scale reached at the end player count.
+ServerSettings	OnlyAutoDestroyCoreStructures	bool	False	both	Only core structures auto-destroy; other structures are spared.
+ServerSettings	OnlyDecayUnsnappedCoreStructures	bool	False	both	Only unsnapped core structures decay.
+ServerSettings	OverrideOfficialDifficulty	float	0	both	Overrides default difficulty (5.0 allows level 150 creatures); 0 disables.
+ServerSettings	OverrideStructurePlatformPrevention	bool	False	both	Allows turrets to be built and work on platform saddles.
+ServerSettings	OxygenSwimSpeedStatMultiplier	float	1	both	Swim speed multiplier from points spent in oxygen.
+ServerSettings	PerPlatformMaxStructuresMultiplier	float	1	both	Higher values raise max items placeable on saddles and rafts.
+ServerSettings	PersonalTamedDinosSaddleStructureCost	int	0	both	Tame slots a platform saddle with structures uses toward the tribe limit.
+ServerSettings	PlatformSaddleBuildAreaBoundsMultiplier	float	1	both	Higher values let structures be placed further from a platform.
+ServerSettings	PlayerCharacterFoodDrainMultiplier	float	1	both	Player food consumption; higher = hungrier.
+ServerSettings	PlayerCharacterHealthRecoveryMultiplier	float	1	both	Player health regeneration; higher = faster healing.
+ServerSettings	PlayerCharacterStaminaDrainMultiplier	float	1	both	Player stamina consumption; higher = tire faster.
+ServerSettings	PlayerCharacterWaterDrainMultiplier	float	1	both	Player water consumption; higher = thirstier.
+ServerSettings	PlayerDamageMultiplier	float	1	both	Damage players deal; higher = more damage.
+ServerSettings	PlayerResistanceMultiplier	float	1	both	Damage players take; higher = more damage taken.
+ServerSettings	PreventDiseases	bool	False	both	Disables all diseases (currently Swamp Fever).
+ServerSettings	PreventMateBoost	bool	False	both	Disables creature mate boosting.
+ServerSettings	PreventOfflinePvP	bool	False	both	Offline raid prevention: offline tribes' assets become invulnerable.
+ServerSettings	PreventOfflinePvPInterval	float	0	both	Seconds before offline protection activates.
+ServerSettings	PreventSpawnAnimations	bool	False	both	Characters respawn without the wake-up animation.
+ServerSettings	PreventTribeAlliances	bool	False	both	Prevents tribes from forming alliances.
+ServerSettings	ProximityChat	bool	False	both	Only nearby players see chat messages.
+ServerSettings	PvEAllowStructuresAtSupplyDrops	bool	False	both	Allows building near supply drop points in PvE.
+ServerSettings	PvEDinoDecayPeriodMultiplier	float	1	both	Scales PvE creature auto-decay time; needs DisableDinoDecayPvE=false.
+ServerSettings	PvEStructureDecayPeriodMultiplier	float	1	both	Scales structure decay times; 2.0 doubles them, 0.5 halves them.
+ServerSettings	PvPDinoDecay	bool	False	both	Creature decay in PvP while offline raid prevention is active.
+ServerSettings	PvPStructureDecay	bool	False	both	Structure decay in PvP while offline raid prevention is active.
+ServerSettings	RaidDinoCharacterFoodDrainMultiplier	float	1	both	Food drain rate for raid creatures such as Titanosaurs.
+ServerSettings	RandomSupplyCratePoints	bool	False	both	Supply drops land in random spots; can strand Ragnarok artifacts.
+ServerSettings	RCONEnabled	bool	False	both	Enables RCON; needs RCONPort and ServerAdminPassword.
+ServerSettings	RCONPort	int	27020	both	TCP port used for RCON.
+ServerSettings	RCONServerGameLogBuffer	float	600	both	Lines of game log sent over RCON.
+ServerSettings	ResourcesRespawnPeriodMultiplier	float	1	both	Resource node respawn time; lower respawns faster.
+ServerSettings	ServerAdminPassword	text		both	Password for admin commands in the console; no quotes.
+ServerSettings	ServerAutoForceRespawnWildDinosInterval	float	0	both	Seconds after which wild creatures respawn on restart; 0 disables.
+ServerSettings	ServerCrosshair	bool	True	both	When false, removes the crosshair.
+ServerSettings	ServerForceNoHUD	bool	False	both	Always hides the HUD for non-tribe-owned NPCs.
+ServerSettings	ServerHardcore	bool	False	both	Hardcore mode: characters revert to level 1 on death.
+ServerSettings	ServerPassword	text		both	Password required to join; no quotes.
+ServerSettings	serverPVE	bool	False	both	When true, disables PvP and enables PvE.
+ServerSettings	ShowFloatingDamageText	bool	False	both	Enables RPG-style popup damage numbers.
+ServerSettings	ShowMapPlayerLocation	bool	True	both	When false, hides each player's own precise position on the map.
+ServerSettings	SpectatorPassword	text		both	Enables non-admin spectating with this password.
+ServerSettings	StructureDamageMultiplier	float	1	both	Damage structures deal (e.g. spike walls); higher = more.
+ServerSettings	StructurePickupHoldDuration	float	0.5	both	Quick pick-up hold time; 0 means instant pick-up.
+ServerSettings	StructurePickupTimeAfterPlacement	float	30	both	Seconds after placement during which quick pick-up is available.
+ServerSettings	StructurePreventResourceRadiusMultiplier	float	1	both	Scales resource no-replenish radius; stacks with the Game.ini setting.
+ServerSettings	StructureResistanceMultiplier	float	1	both	Damage structures take; higher = more damage taken.
+ServerSettings	TamedDinoDamageMultiplier	float	1	both	Damage tames deal; higher = more damage.
+ServerSettings	TamedDinoResistanceMultiplier	float	1	both	Damage tames take; higher = more damage taken.
+ServerSettings	TamingSpeedMultiplier	float	1	both	Taming speed; higher = faster taming.
+ServerSettings	TheMaxStructuresInRange	int	10500	both	Max structures in a hard-coded range; replaces NewMaxStructuresInRange.
+ServerSettings	TribeLogDestroyedEnemyStructures	bool	False	both	Shows enemy structure destruction in the victim tribe's log.
+ServerSettings	TribeNameChangeCooldown	float	15	both	Minutes between tribe renames.
+ServerSettings	UseAstraeosTraversalBuff	bool	True	ASA	Enables biome teleport on Astraeos while holding R.
+ServerSettings	UseFjordurTraversalBuff	bool	False	both	Enables biome teleport on Fjordur while holding R.
+ServerSettings	UseOptimizedHarvestingHealth	bool	False	both	Harvest optimisation for high HarvestAmountMultiplier; fewer rare items.
+ServerSettings	XPMultiplier	float	1	both	XP for players, tribes and tames; higher = more XP.
+ServerSettings	YoungIceFoxDeathCooldown	float	3600	both	Veilwyn respawn cooldown after fatal damage in seconds; must exceed 0.
+ServerSettings	WorldBossKingKaijuSpawnTime	text	19:00:00	ASA	UTC time at which the Wandering King Titan spawns.
+ServerSettings	CrossARKAllowForeignDinoDownloads	bool	False	both	Allows non-native creature downloads on Aberration.
+ServerSettings	MinimumDinoReuploadInterval	float	0	both	Cooldown seconds between creature re-uploads; official uses 43200.
+ServerSettings	noTributeDownloads	bool	False	both	Prevents all ARK Data downloads.
+ServerSettings	PreventDownloadDinos	bool	False	both	Prevents creature downloads from ARK Data.
+ServerSettings	PreventDownloadItems	bool	False	both	Prevents item downloads from ARK Data.
+ServerSettings	PreventDownloadSurvivors	bool	False	both	Prevents survivor downloads from ARK Data.
+ServerSettings	PreventUploadDinos	bool	False	both	Prevents creature uploads to ARK Data.
+ServerSettings	PreventUploadItems	bool	False	both	Prevents item uploads to ARK Data.
+ServerSettings	PreventUploadSurvivors	bool	False	both	Prevents survivor uploads to ARK Data.
+ServerSettings	TributeCharacterExpirationSeconds	int	0	both	Expiry seconds for uploaded survivors; 0 or negative means no expiry.
+ServerSettings	TributeDinoExpirationSeconds	int	86400	both	Expiry seconds for uploaded tames; 0 or less reverts to default.
+ServerSettings	TributeItemExpirationSeconds	int	86400	both	Expiry seconds for uploaded items; 0 or less reverts to default.
+ServerSettings	CryopodNerfDamageMult	float	0.01	both	Multiplier on creature damage after cryopod release; 0.01 removes 99 percent.
+ServerSettings	CryopodNerfDuration	float	0	both	Seconds cryosickness lasts after a creature is released.
+ServerSettings	CryopodNerfIncomingDamageMultPercent	float	0	both	Extra incoming damage fraction on a released tame during the debuff.
+ServerSettings	EnableCryopodNerf	bool	False	both	Enables the cryosickness debuff after releasing a creature.
+ServerSettings	EnableCryoSicknessPVE	bool	False	both	Enables cryopod cooldown on deploy in PvE.
+ServerSettings	BadWordListURL	text	http://cdn2.arkdedicated.com/asa/badwords.txt	both	URL of a custom bad words list.
+ServerSettings	BadWordWhiteListURL	text	http://cdn2.arkdedicated.com/asa/goodwords.txt	both	URL of a custom good words list.
+ServerSettings	bFilterCharacterNames	bool	False	both	Filters character names against the bad/good words lists.
+ServerSettings	bFilterChat	bool	False	both	Filters chat against the bad/good words lists.
+ServerSettings	bFilterTribeNames	bool	False	both	Filters tribe names against the bad/good words lists.
+ServerSettings	LimitBunkersPerTribe	bool	True	ASA	Caps how many Tek bunkers one tribe may have.
+ServerSettings	LimitBunkersPerTribeNum	int	3	ASA	Bunker cap per tribe when the limit above is enabled.
+ServerSettings	AllowBunkersInPreventionZones	bool	False	ASA	Allows bunkers inside prevention zones.
+ServerSettings	AllowRidingDinosInsideBunkers	bool	True	ASA	Allows riding creatures inside bunkers.
+ServerSettings	AllowBunkerModulesAboveGround	bool	False	ASA	Allows bunker modules above ground.
+ServerSettings	AllowDinoAIInsideBunkers	bool	True	ASA	Allows creature AI inside bunkers.
+ServerSettings	AllowBunkerModulesInPreventionZones	bool	False	ASA	Allows bunker modules inside prevention zones.
+ServerSettings	MinDistanceBetweenBunkers	float	3000	ASA	Minimum spacing required between bunkers.
+ServerSettings	EnemyAccessBunkerHPThreshold	float	0.25	ASA	Bunker HP fraction below which enemies can access it.
+ServerSettings	BunkerUnderHPThresholdDmgMultiplier	float	0.05	ASA	Damage multiplier applied when a bunker is under its HP threshold.
+ServerSettings	CryoHospitalHoursToRegenHP	float	1	ASA	Hours for a cryo hospital patient to regenerate HP.
+ServerSettings	CryoHospitalHoursToRegenFood	float	24	ASA	Hours for a cryo hospital patient to regenerate food.
+ServerSettings	CryoHospitalHoursToDrainTorpor	float	1	ASA	Hours for the cryo hospital to drain torpor.
+ServerSettings	CryoHospitalMatingCooldownReduction	float	2	ASA	Mating cooldown reduction from the cryo hospital.
+ServerSettings	BloodforgeReinforceExtraDurability	float	0.3	ASA	Extra durability granted by Bloodforge reinforcement.
+ServerSettings	BloodforgeReinforceResourceCostMultiplier	float	3	ASA	Resource cost multiplier for Bloodforge reinforcement.
+ServerSettings	BloodforgeReinforceSpeedMultiplier	float	0.1	ASA	Speed multiplier for Bloodforge reinforcement.
+ServerSettings	MaxActiveOutposts	int		ASA	Max number of active outposts.
+ServerSettings	MaxActiveResourceCaches	int		ASA	Max number of active resource caches.
+ServerSettings	MaxActiveCityOutposts	int		ASA	Max number of active city outposts.
+ServerSettings	OutpostSigilRewardMultiplier	float	1	ASA	Scales sigil rewards from outpost missions.
+ServerSettings	AdminListURL	text		both	Web-hosted admin list (alternative to AllowedCheaterAccountIDs.txt); undocumented.
+ServerSettings	AllowedCheatersURL	text		both	Web-hosted admin ID list; HTTP only; undocumented.
+ServerSettings	AutoRestartIntervalSeconds	float		both	Seconds before an automatic restart (seems to shut down instead); undocumented.
+ServerSettings	ChatLogFileSplitIntervalSeconds	int	86400	both	Seconds per chat log file before splitting; minimum 45.
+ServerSettings	ChatLogFlushIntervalSeconds	int	86400	both	Seconds between chat log flushes to file; minimum 15.
+ServerSettings	ChatLogMaxAgeInDays	int	5	both	Days to keep chat logs; negative keeps them practically forever.
+ServerSettings	DontRestoreBackup	bool	False	both	With -DisableDupeLogDeletes, stops automatic backup restore after corruption.
+ServerSettings	EnableAFKKickPlayerCountPercent	float	0	both	Idle kick only applies above this fraction of MaxPlayers.
+ServerSettings	EnableMeshBitingProtection	bool	True	both	When false, disables mesh biting protection.
+ServerSettings	FreezeReaperPregnancy	bool	False	both	Freezes Reaper King pregnancy timer and XP gain.
+ServerSettings	LogChatMessages	bool	False	both	Saves JSON chat logs under ShooterGame/Saved/Logs.
+ServerSettings	MaxStructuresInSmallRadius	int	0	both	Max structures within the small radius of a player.
+ServerSettings	MaxStructuresToProcess	int	0	both	Max structures processed per server tick; 0 processes all.
+ServerSettings	PreventOutOfTribePinCodeUse	bool	False	both	Stops players outside the tribe from using pin codes on structures.
+ServerSettings	RadiusStructuresInSmallRadius	float	0	both	Small radius size used by MaxStructuresInSmallRadius.
+ServerSettings	ServerEnableMeshChecking	bool	False	both	Mesh checking for foliage repopulation.
+ServerSettings	TribeMergeAllowed	bool	True	both	When false, prevents tribes from merging.
+ServerSettings	TribeMergeCooldown	float	0	both	Tribe merge cooldown in seconds; official uses 86400.
+ServerSettings	UpdateAllowedCheatersInterval	float	600	both	Seconds between admin list refreshes from AllowedCheatersURL; minimum 3.
+ServerSettings	UseCharacterTracker	bool	False	both	Enables character tracking; the command-line flag overrides it.
+ServerSettings	UseExclusiveList	bool	False	both	Whitelist-only join, like -exclusivejoin.
+ServerSettings	AllowDeprecatedStructures	bool	False	both	Keeps Halloween structures after the event ends; deprecated.
+ServerSettings	bAllowFlyerCarryPVE	bool	False	both	Deprecated; use AllowFlyerCarryPvE.
+ServerSettings	bDisableStructureDecayPvE	bool	False	both	Deprecated; use DisableStructureDecayPvE.
+ServerSettings	ForceFlyerExplosives	bool	False	both	Let flyers carry C4; deprecated.
+ServerSettings	MaxStructuresInRange	int	1300	both	Old structure cap in a hard-coded range; deprecated.
+ServerSettings	NewMaxStructuresInRange	int	6000	both	Old structure cap; deprecated, replaced by TheMaxStructuresInRange.
+ServerSettings	PvEStructureDecayDestructionPeriod	int	0	both	Old PvE structure decay period; deprecated.
+SessionSettings	SessionName	text		both	Server name shown in the server browser.
+SessionSettings	Port	int	7777	both	UDP game port.
+SessionSettings	QueryPort	int	27015	both	UDP query port.
+SessionSettings	MultiHome	text		both	Multihome IP address.
+/Script/Engine.GameSession	MaxPlayers	int	70	both	Max simultaneous players (ASA prefers -WinLiveMaxPlayers on the command line).
+MessageOfTheDay	Duration	int	20	both	Seconds the login message stays on screen.
+MessageOfTheDay	Message	text		both	Login message; \n starts a new line.
+Ragnarok	AllowMultipleTamedUnicorns	bool	False	both	Allows more than one tamed unicorn on Ragnarok.
+Ragnarok	EnableVolcano	bool	True	both	Enables Ragnarok's volcano.
+Ragnarok	UnicornSpawnInterval	int	24	both	Hours between wild unicorn spawns on Ragnarok.
+Ragnarok	VolcanoIntensity	float	1	both	Volcano strength on Ragnarok.
+Ragnarok	VolcanoInterval	int	0	both	Seconds between volcano eruptions on Ragnarok; 0 uses the default.

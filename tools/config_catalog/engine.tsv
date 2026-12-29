@@ -1,0 +1,14 @@
+file	section	key	type	default	game	repeat	meaning
+Engine.ini	/Script/OnlineSubsystemUtils.IpNetDriver	NetServerMaxTickRate	int		both	no	Server network ticks per second. Higher sends updates more often at the cost of CPU and bandwidth.
+Engine.ini	/Script/OnlineSubsystemUtils.IpNetDriver	MaxClientRate	int		both	no	Upper limit of bytes per second sent to one client on a LAN connection.
+Engine.ini	/Script/OnlineSubsystemUtils.IpNetDriver	MaxInternetClientRate	int		both	no	Upper limit of bytes per second sent to one client over the internet.
+Engine.ini	/Script/OnlineSubsystemUtils.IpNetDriver	InitialConnectTimeout	float		both	no	Seconds a joining client may take before the connection is dropped.
+Engine.ini	/Script/OnlineSubsystemUtils.IpNetDriver	ConnectionTimeout	float		both	no	Seconds without traffic before a connected client is dropped.
+Engine.ini	/Script/OnlineSubsystemUtils.IpNetDriver	RelevantTimeout	float		both	no	Seconds an actor stays replicated to a client after it stops being relevant.
+Engine.ini	/Script/OnlineSubsystemUtils.IpNetDriver	SpawnPrioritySeconds	float		both	no	How strongly newly spawned actors are prioritised for replication.
+Engine.ini	/Script/OnlineSubsystemUtils.IpNetDriver	ServerTravelPause	float		both	no	Seconds the server waits before a map travel.
+Engine.ini	/Script/Engine.GameNetworkManager	TotalNetBandwidth	int		both	no	Bytes per second the server may send to all clients together.
+Engine.ini	/Script/Engine.GameNetworkManager	MaxDynamicBandwidth	int		both	no	Upper limit of the bandwidth share one client gets when the total is split.
+Engine.ini	/Script/Engine.GameNetworkManager	MinDynamicBandwidth	int		both	no	Lower limit of the bandwidth share one client gets when the total is split.
+Engine.ini	/Script/Engine.Player	ConfiguredInternetSpeed	int		both	no	Bytes per second assumed for internet clients.
+Engine.ini	/Script/Engine.Player	ConfiguredLanSpeed	int		both	no	Bytes per second assumed for LAN clients.

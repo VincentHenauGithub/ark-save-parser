@@ -1,0 +1,45 @@
+file	section	key	type	default	game	repeat	meaning
+Game.ini	/script/shootergame.shootergamemode	GachasOverTribeLimitPenalty	float		ASA	no	Penalty applied to Gachas when a tribe owns more than NumGachasPerTribeForPenalty.
+Game.ini	/script/shootergame.shootergamemode	NumGachasPerTribeForPenalty	int		ASA	no	Gachas a tribe may own before the over-limit penalty applies.
+Game.ini	/script/shootergame.shootergamemode	LimitCloningChambersInRangeNum	int		ASA	no	Max cloning chambers within LimitCloningChambersRange.
+Game.ini	/script/shootergame.shootergamemode	LimitCloningChambersInTribeNum	int		ASA	no	Max cloning chambers per tribe.
+Game.ini	/script/shootergame.shootergamemode	LimitCloningChambersRange	float		ASA	no	Radius in Unreal units for the cloning chamber limit.
+Game.ini	/script/shootergame.shootergamemode	MaxDifficulty	bool	False	both	no	Uses the highest difficulty for wild creature levels.
+Game.ini	/script/shootergame.shootergamemode	bDisableDinoDecayClaiming	bool	False	both	no	Decayed tames cannot be claimed by other players.
+GameUserSettings.ini	ServerSettings	AllowTeslaCoilCaveBuildingPVP	bool	False	ASA	no	Allows Tesla coils in caves in PvP.
+GameUserSettings.ini	ServerSettings	AllowVariantDinoPacks	bool		ASA	no	Allows variant creature packs to spawn.
+GameUserSettings.ini	ServerSettings	AnchoredVesselCheckRadius	float		ASA	no	Radius in which anchored vessels are counted.
+GameUserSettings.ini	ServerSettings	MaxAnchoredVesselsInRange	int		ASA	no	Max anchored vessels within AnchoredVesselCheckRadius.
+GameUserSettings.ini	ServerSettings	CityOutpostAllowMaxStructuresNearby	int		ASA	no	Max structures allowed near a city outpost.
+GameUserSettings.ini	ServerSettings	OutpostAllowMaxStructuresNearby	int		ASA	no	Max structures allowed near an outpost.
+GameUserSettings.ini	ServerSettings	CryopodFridgeCooldowntime	float		ASA	no	Cooldown in seconds of the cryofridge.
+GameUserSettings.ini	ServerSettings	ElementalIslandShutdownDurationMultiplier	float	1	ASA	no	How long elemental islands stay shut down; higher = longer.
+GameUserSettings.ini	ServerSettings	ElementalIslandShutdownFrequencyMultiplier	float	1	ASA	no	How often elemental islands shut down; higher = more often.
+GameUserSettings.ini	ServerSettings	IgnorePVPMountedWeaponryRestriction	bool	False	both	no	Variant spelling of IgnorePVPMountedWeaponryRestrictions written by some tools.
+GameUserSettings.ini	ServerSettings	MaxActiveDTAttackOutposts	int		ASA	no	Max active attack outposts (Dragon Tides).
+GameUserSettings.ini	ServerSettings	MaxActiveDTDefendOutposts	int		ASA	no	Max active defend outposts (Dragon Tides).
+GameUserSettings.ini	ServerSettings	MaxActiveDTDragonNestOutposts	int		ASA	no	Max active dragon nest outposts (Dragon Tides).
+GameUserSettings.ini	ServerSettings	MaxActiveDTGoldIslands	int		ASA	no	Max active gold islands (Dragon Tides).
+GameUserSettings.ini	ServerSettings	MaxActiveDTTrenchDragonNestOutposts	int		ASA	no	Max active trench dragon nest outposts (Dragon Tides).
+GameUserSettings.ini	ServerSettings	NeedsPowerToActivateAquaticCompartments	bool		ASA	no	Aquatic compartments need power to work.
+GameUserSettings.ini	ServerSettings	OverrideSecondsUntilBuriedTreasureAutoReveals	float		ASA	no	Seconds until buried treasure reveals itself.
+GameUserSettings.ini	ServerSettings	StartTimeHour	float		both	no	In-game hour at server start.
+GameUserSettings.ini	ServerSettings	bAllowPlatformSaddleMultiFloors	bool	False	both	no	Allows several floors on platform saddles.
+GameUserSettings.ini	ServerSettings	bGenesisUseStructuresPreventionVolumes	bool	False	both	no	Blocks building in Genesis mission areas.
+GameUserSettings.ini	ServerSettings	bJoinNotifications	bool	False	both	no	Announces players joining.
+GameUserSettings.ini	ServerSettings	bShowStatusNotificationMessages	bool	False	both	no	Shows status notifications such as players leaving.
+GameUserSettings.ini	ServerSettings	AutoDestroyStructures	bool	False	both	no	Enables auto-destruction of old structures; also a Nitrado start parameter.
+GameUserSettings.ini	ServerSettings	DisableCustomCosmetics	bool	False	both	no	Blocks custom cosmetic mods; also set in Nitrado's panel.
+GameUserSettings.ini	ServerSettings	ForceRespawnDinos	bool	False	both	no	Respawns all wild creatures at the next start; also set in Nitrado's panel.
+GameUserSettings.ini	ServerSettings	NoBattlEye	bool	False	both	no	Runs without BattlEye; Nitrado's panel holds the inverse (battleye).
+GameUserSettings.ini	ServerSettings	UseItemDupeCheck	bool	False	both	no	Extra checks against item duplication; also set in Nitrado's panel.
+GameUserSettings.ini	ServerSettings	converttostore	bool	False	both	no	Converts the save to the store format at the next start; also set in Nitrado's panel.
+GameUserSettings.ini	ServerSettings	servergamelog	bool	False	both	no	Writes the server game log; also set in Nitrado's panel.
+GameUserSettings.ini	ServerSettings	usestore	bool	False	both	no	Per-file store for players and tribes; also set in Nitrado's panel.
+Game.ini	/script/shootergame.shootergamemode	MinimumTimeBetweenInventoryRetrieval	float		both	no	Minimum seconds between taking items out of an inventory.
+GameUserSettings.ini	ServerSettings	AutoCreateTribes	bool	False	both	no	New players get a tribe of their own automatically.
+GameUserSettings.ini	ServerSettings	PreventTekChemBenchBabies	bool	False	ASA	no	Blocks raising babies with Tek chemistry benches.
+GameUserSettings.ini	ServerSettings	RiderDinoCollision	bool	False	both	no	Ridden creatures collide with each other.
+GameUserSettings.ini	ServerSettings	AlwaysNotifyPlayerJoined	bool	False	both	no	Always announces players joining.
+GameUserSettings.ini	ServerSettings	bEnablePlayerMoveThroughAlly	bool	False	ASA	no	Players can walk through allied players.
+GameUserSettings.ini	ServerSettings	bEnablePlayerMoveThroughSleeping	bool	False	ASA	no	Players can walk through sleeping players.

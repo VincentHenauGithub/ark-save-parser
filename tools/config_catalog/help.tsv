@@ -1,0 +1,451 @@
+key	file	description	example
+AutoDestroyStructures	CommandLine	Turns on auto-destruction of structures whose tribe has been away for a long time. How long is set by AutoDestroyOldStructuresMultiplier in GameUserSettings.ini.	On + AutoDestroyOldStructuresMultiplier=1: abandoned bases are cleaned up after the normal decay time.
+converttostore	CommandLine	Converts the save to the per-file store format (players and tribes as separate files) at the next start. One-off; leave off afterwards.
+DisableCustomCosmetics	CommandLine	Blocks custom cosmetic (skin) mods for everyone on the server.
+ForceRespawnDinos	CommandLine	Wipes all wild creatures and respawns them fresh at the next start. Tames are not touched. Useful after changing spawn settings.	On for one restart, then off again (or every restart keeps wiping wild dinos).
+NoBattlEye	CommandLine	Starts the server without the BattlEye anti-cheat.
+servergamelog	CommandLine	Writes the server game log. Needed for RCON GetGameLog and so for the bridge and shop mods.	Keep on: the workbench's Live area reads the mods' replies from this log.
+UseItemDupeCheck	CommandLine	Extra server checks against item duplication exploits.
+usestore	CommandLine	Keeps players and tribes in per-file store data instead of inside the main save.
+MaxDynamicBandwidth	Engine.ini		MaxDynamicBandwidth=100000 (100 KB/s per client at most)
+MinDynamicBandwidth	Engine.ini		MinDynamicBandwidth=10000 (10 KB/s per client at least)
+TotalNetBandwidth	Engine.ini		TotalNetBandwidth=4000000 (4 MB/s shared by all players)
+ConfiguredInternetSpeed	Engine.ini		ConfiguredInternetSpeed=100000
+ConfiguredLanSpeed	Engine.ini		ConfiguredLanSpeed=100000
+ConnectionTimeout	Engine.ini		ConnectionTimeout=60: a frozen client is dropped after a minute.
+InitialConnectTimeout	Engine.ini		InitialConnectTimeout=120: slow loaders get two minutes to join.
+MaxClientRate	Engine.ini		MaxClientRate=100000
+MaxInternetClientRate	Engine.ini		MaxInternetClientRate=100000
+NetServerMaxTickRate	Engine.ini		NetServerMaxTickRate=30: 30 updates a second. Raising it costs CPU on a busy server.
+RelevantTimeout	Engine.ini
+ServerTravelPause	Engine.ini
+SpawnPrioritySeconds	Engine.ini
+AdjustableMutagenSpawnDelayMultiplier			2 = Mutagen respawns half as often; 0.5 = twice as often.
+AlphaKillXPMultiplier			2 = double XP for alpha kills.
+AutoPvEStartTimeSeconds		When PvE starts each day on a PvPvE server, in seconds after midnight (0-86400). Needs bAutoPvETimer.	72000 = PvE from 20:00.
+AutoPvEStopTimeSeconds		When PvE ends each day on a PvPvE server, in seconds after midnight (0-86400). Needs bAutoPvETimer.	28800 = PvP again from 08:00.
+BabyCuddleGracePeriodMultiplier			2 = a missed cuddle can wait twice as long before imprint starts dropping.
+BabyCuddleIntervalMultiplier		Time between a baby's cuddle requests. Lower = more frequent requests, so more imprint per hour of raising.	0.1 = cuddles every ~48 min instead of 8 h (small dinos can then reach 100%).
+BabyCuddleLoseImprintQualitySpeedMultiplier			0.5 = imprint drops half as fast after a missed cuddle.
+BabyFoodConsumptionSpeedMultiplier			0.5 = babies eat half as much.
+BabyImprintAmountMultiplier		Imprint gained per cuddle. Usually tuned together with BabyCuddleIntervalMultiplier.	2 = each cuddle gives double imprint.
+BabyImprintingStatScaleMultiplier		How much a 100% imprint boosts the tame's stats. 0 disables the imprint stat bonus.	2 = imprinting gives twice the stat bonus.
+BabyMatureSpeedMultiplier		How fast babies grow up. One of the most-changed breeding settings.	10 = babies mature 10 times faster (a Rex in ~2 h instead of ~20 h).
+bAllowCustomRecipes
+bAllowFlyerSpeedLeveling		Flyers can put points into movement speed. On ASA bAllowSpeedLeveling must be on too.
+bAllowPlatformSaddleMultiFloors		Platform saddles may hold more than one floor of structures.
+bAllowSpeedLeveling		Players and non-flying tames can put level points into movement speed (off on official ASA).
+bAllowUnclaimDinos
+bAllowUnlimitedRespecs		Mindwipe Tonic has no cooldown: players can respec as often as they like.
+BaseHexagonRewardMultiplier			2 = double Hexagons from Genesis missions.
+BaseTemperatureMultiplier			0.8 = noticeably colder everywhere; 1.2 = hotter.
+bAutoPvETimer		Switches a PvPvE server to PvE during the hours set by AutoPvEStartTimeSeconds and AutoPvEStopTimeSeconds.
+bAutoPvEUseSystemTime		The PvE schedule follows the server's real clock instead of the in-game day.
+bAutoUnlockAllEngrams		Every player knows every engram from the start. Engram override entries are ignored.
+bDisableDefaultMapItemSets		Genesis 2: new characters do not get the free Tek suit.
+bDisableDinoBreeding
+bDisableDinoDecayClaiming		Tames that decayed (owner away too long) cannot be claimed by other players.
+bDisableDinoRiding
+bDisableDinoTaming
+bDisableFriendlyFire		Tribe members, their tames and structures cannot hurt each other.
+bDisableGenesisMissions
+bDisableHexagonStore
+bDisableLootCrates		No supply/loot crates spawn. Artifact crates (in caves) still do.
+bDisablePhotoMode
+bDisablePvEGamma		Players cannot use the gamma console command on PvE (it brightens the night).
+bDisableStructurePlacementCollision		Structures can be placed through rocks and terrain.
+bDisableWirelessCrafting
+bDisableWirelessCraftingForDinos
+bDisableWirelessCraftingForPlayers
+bDisableWirelessCraftingForStructures
+bDisableWorldBuffs
+bEnableWorldBuffScaling
+bFlyerPlatformAllowUnalignedDinoBasing		Tames of other (non-allied) tribes can stand on flying Quetzal platforms.
+bGenesisUseStructuresPreventionVolumes
+bHardLimitTurretsInRange		The turret limit also applies to turrets that were already placed: extra ones stop working.
+bHexStoreAllowOnlyEngramTradeOption
+bIgnoreStructuresPreventionVolumes		Building is allowed in areas where the map normally forbids it (artifact caves, obelisks and the like).
+bIncreasePvPRespawnInterval		Players killed repeatedly in PvP wait longer to respawn (see the IncreasePvPRespawnInterval settings). Off removes that delay.
+bLimitTurretsInRange		Limits how many turrets can be near each other (LimitTurretsNum within LimitTurretsRange). Off removes the limit.
+bOnlyAllowSpecifiedEngrams		Only engrams listed in OverrideNamedEngramEntries / OverrideEngramEntries are available; all others are hidden.
+BossKillXPMultiplier			2 = double XP for boss kills.
+bPassiveDefensesDamageRiderlessDinos		Spike walls and similar defences also damage wild and riderless creatures.
+bPvEAllowTribeWar		Tribes on PvE can declare war on each other (fight each other for a set time).
+bPvEAllowTribeWarCancel
+bPvEDisableFriendlyFire
+bShowCreativeMode		Adds a button to the pause menu to toggle creative (build and fly freely) mode.
+bUseCorpseLocator		Shows a light beam over your dead body so you can find it. Off hides it.
+bUseDinoLevelUpAnimations
+bUseSingleplayerSettings		Applies the single-player balance (faster taming, breeding and so on) on top of the values set here.
+bUseTameLimitForStructuresOnly
+CaveKillXPMultiplier			2 = double XP for kills in caves.
+CheatTeleportLocations		A named spot players with admin rights can teleport to with the cheat TP command. Edit on the Structured tab.
+ConfigAddNPCSpawnEntriesContainer		Adds creatures to one of the map's spawn areas (spawn containers), next to what already spawns there. Edit on the Structured tab.	(NPCSpawnEntriesContainerClassString="DinoSpawnEntriesBeach_C",NPCSpawnEntries=((AnEntryName="Rex",EntryWeight=0.1,NPCsToSpawnStrings=("Rex_Character_BP_C"))),NPCSpawnLimits=((NPCClassString="Rex_Character_BP_C",MaxPercentageOfDesiredNumToAllow=0.1)))
+ConfigOverrideItemCraftingCosts		Replaces what one item costs to craft. One line per item. Edit on the Structured tab.	(ItemClassString="PrimalItem_WeaponGun_C",BaseCraftingResourceRequirements=((ResourceItemTypeString="PrimalItemResource_MetalIngot_C",BaseResourceRequirement=10,bCraftingRequireExactResourceType=false)))
+ConfigOverrideItemMaxQuantity		Stack size of one item. One line per item. Edit on the Structured tab.	(ItemClassString="PrimalItemResource_Stone_C",Quantity=(MaxItemQuantity=1000,bIgnoreMultiplier=true)): stone stacks to 1000.
+ConfigOverrideNPCSpawnEntriesContainer		Replaces everything that spawns in one spawn area with the creatures listed. Edit on the Structured tab.	(NPCSpawnEntriesContainerClassString="DinoSpawnEntriesBeach_C",NPCSpawnEntries=((AnEntryName="Dodos",EntryWeight=1,NPCsToSpawnStrings=("Dodo_Character_BP_C"))),NPCSpawnLimits=())
+ConfigOverrideSupplyCrateItems		Replaces the contents of one supply/loot crate type (item sets, items, quantities, quality, blueprint chance). Edit on the Loot tab.	(SupplyCrateClassString="SupplyCrate_Level03_C",MinItemSets=1,MaxItemSets=1,NumItemSetsPower=1,bSetsRandomWithoutReplacement=true,ItemSets=((MinNumItems=2,MaxNumItems=2,NumItemsPower=1,SetWeight=1,bItemsRandomWithoutReplacement=true,ItemEntries=((EntryWeight=1,ItemClassStrings=("PrimalItemResource_MetalIngot_C"),ItemsWeights=(1),MinQuantity=10,MaxQuantity=20,MinQuality=1,MaxQuality=1,bForceBlueprint=false,ChanceToBeBlueprintOverride=0)))))
+ConfigSubtractNPCSpawnEntriesContainer		Removes creatures from one spawn area. Edit on the Structured tab.	(NPCSpawnEntriesContainerClassString="DinoSpawnEntriesBeach_C",NPCSpawnEntries=((NPCsToSpawnStrings=("Dodo_Character_BP_C"))),NPCSpawnLimits=((NPCClassString="Dodo_Character_BP_C")))
+CraftingSkillBonusMultiplier			2 = points in Crafting Skill improve crafted items twice as much.
+CraftXPMultiplier			2 = double XP for crafting.
+CropDecaySpeedMultiplier			0.5 = crops rot half as fast.
+CropGrowthSpeedMultiplier			3 = crops grow three times faster.
+CustomRecipeEffectivenessMultiplier			2 = custom food and drink recipes are twice as strong.
+CustomRecipeSkillMultiplier
+DestroyTamesOverLevelClamp		At every server start, tames above this level are deleted. 0 turns the check off. Guards against cheated or bugged tames.	450 = any tame above level 450 is removed at the next start.
+DinoClassDamageMultipliers		Damage multiplier for one wild creature species. One line per species. Edit on the Structured tab.	(ClassName="Rex_Character_BP_C",Multiplier=1.5): wild Rexes hit 50% harder.
+DinoClassResistanceMultipliers		Damage taken by one wild creature species; higher = takes more damage. Edit on the Structured tab.	(ClassName="Giga_Character_BP_C",Multiplier=0.5): wild Gigas take half damage.
+DinoClassSpeedMultipliers		Speed of one wild creature species. Edit on the Structured tab.	(ClassName="Raptor_Character_BP_C",Multiplier=1.2)
+DinoHarvestingDamageMultiplier			6.4 = tames gather twice as fast as the default 3.2.
+DinoSpawnWeightMultipliers		How often one creature spawns compared with others, with an optional cap on its share of a region. Uses the creature's name tag, not its class. Edit on the Structured tab.	(DinoNameTag=Rex,SpawnWeightMultiplier=0.5,OverrideSpawnLimitPercentage=true,SpawnLimitPercentage=0.1): fewer Rexes, at most 10% of a region.
+DinoTurretDamageMultiplier			0.5 = turrets do half damage to creatures.
+EggHatchSpeedMultiplier			10 = eggs hatch 10 times faster.
+EngramEntryAutoUnlocks		Gives players an engram automatically when they reach a level. One line per engram. Edit on the Structured tab.	(EngramClassName="EngramEntry_Campfire_C",LevelToAutoUnlock=1)
+ExcludeItemIndices		Takes one item out of all supply crates, by its numeric item ID. One line per item.	ExcludeItemIndices=133
+ExplorerNoteXPMultiplier			2 = double XP for reading notes.
+FastDecayInterval		Decay time in seconds for "fast decay" structures (lone pillars, foundations and other unsnapped pieces).	43200 = 12 hours (the default).
+FishingLootQualityMultiplier		Quality of fishing rewards, from 1 to 5.	2 = better fishing loot.
+FuelConsumptionIntervalMultiplier			2 = generators, forges and the like burn fuel half as fast.
+GachasOverTribeLimitPenalty
+GenericXPMultiplier			2 = double passive XP.
+GlobalCorpseDecompositionTimeMultiplier			2 = bodies stay twice as long before vanishing.
+GlobalItemDecompositionTimeMultiplier			2 = dropped items and loot bags stay twice as long.
+GlobalPoweredBatteryDurabilityDecreasePerSecond			1.5 = batteries in powered devices drain at half the default speed of 3.
+GlobalSpoilingTimeMultiplier			2 = food and other perishables last twice as long.
+HairGrowthSpeedMultiplier		Player hair growth speed. ASA default 0 (hair does not grow); ASE used 1.	1 = hair grows like on ASE.
+HarvestResourceItemAmountClassMultipliers		Harvest amount for one resource. One line per resource. Edit on the Structured tab.	(ClassName="PrimalItemResource_Stone_C",Multiplier=2): double stone per hit.
+HarvestXPMultiplier			2 = double XP from gathering.
+HexagonCostMultiplier			0.5 = the Hexagon store is half price.
+IncreasePvPRespawnIntervalBaseAmount		Extra seconds added to the respawn wait after repeated PvP deaths (the first step of the escalating delay).	60 = one extra minute after the first repeat death.
+IncreasePvPRespawnIntervalCheckPeriod		Time window: deaths within this many seconds count as repeated and make the respawn delay grow.	300 = deaths within 5 minutes of each other.
+IncreasePvPRespawnIntervalMultiplier		How much the PvP respawn delay grows with each repeated death.	2 = the delay doubles each time.
+ItemStatClamps		Caps one item stat for crafted and looted items, by stat index (0 GenericQuality, 1 Armor, 2 MaxDurability, 3 WeaponDamagePercent, 4 WeaponClipAmmo, 5 HypothermalInsulation, 6 Weight, 7 HyperthermalInsulation). Needs ClampItemStats=True in GameUserSettings.ini. Values are in the game's internal units.	ItemStatClamps[1]=19800
+KillXPMultiplier			2 = double XP for every kill.
+LayEggIntervalMultiplier			0.5 = females lay unfertilised eggs twice as often.
+LevelExperienceRampOverrides		The XP needed for each level. The first line is for players, the second for tames; each lists ExperiencePointsForLevel[n] from level 1 up, and the number of entries sets the max level. Edit on the Structured tab.	(ExperiencePointsForLevel[0]=5,ExperiencePointsForLevel[1]=20,ExperiencePointsForLevel[2]=40)
+LimitCloningChambersInRangeNum			2 = at most 2 cloning chambers within LimitCloningChambersRange.
+LimitCloningChambersInTribeNum
+LimitCloningChambersRange		Radius for LimitCloningChambersInRangeNum, in Unreal units (100 units = 1 m).	10000 = 100 m.
+LimitGeneratorsNum			3 = at most 3 generators within LimitGeneratorsRange (default).
+LimitGeneratorsRange		Radius for LimitGeneratorsNum, in Unreal units (100 units = 1 m).	15000 = 150 m (default).
+LimitNonPlayerDroppedItemsCount		Max items dropped by non-players (dino drops and the like) within LimitNonPlayerDroppedItemsRange. Keeps lag from piles of loot down. 0 = no limit.	50 with range 1600: at most 50 such items within 16 m.
+LimitNonPlayerDroppedItemsRange		Radius for LimitNonPlayerDroppedItemsCount, in Unreal units (100 units = 1 m).	1600 = 16 m.
+LimitReplicatorsPerSaddle
+LimitTurretsNum		Max turrets within LimitTurretsRange (needs bLimitTurretsInRange).	100 (default)
+LimitTurretsRange		Radius for LimitTurretsNum, in Unreal units (100 units = 1 m).	10000 = 100 m (default).
+MatingIntervalMultiplier		Wait before a female can mate again. Lower = sooner.	0.1 = breed again after ~5 h instead of up to 48 h.
+MatingSpeedMultiplier			2 = mating takes half as long.
+MaxAlliancesPerTribe
+MaxDifficulty		Wild creatures use the highest difficulty levels.
+MaxFallSpeedMultiplier			1.5 = players survive higher falls.
+MaxNumberOfPlayersInTribe			6 = tribes of at most 6; 1 = solo only (no tribes).
+MaxTribeLogs
+MaxTribesPerAlliance
+MinimumTimeBetweenInventoryRetrieval
+MutagenLevelBoost		Wild levels Mutagen adds to a tame from the wild, per stat index (0 Health, 1 Stamina, 2 Torpidity, 3 Oxygen, 4 Food, 5 Water, 6 Temperature, 7 Weight, 8 MeleeDamage, 9 MovementSpeed, 10 Fortitude, 11 CraftingSpeed).	MutagenLevelBoost[0]=5: +5 health levels.
+MutagenLevelBoost_Bred		Like MutagenLevelBoost, for bred tames.	MutagenLevelBoost_Bred[8]=1: +1 melee level.
+NPCReplacements		Turns every spawn of one creature into another. An empty ToClassName removes the creature from the map. Edit on the Structured tab.	(FromClassName="Dodo_Character_BP_C",ToClassName="Dodo_Character_BP_Aberrant_C")
+NumGachasPerTribeForPenalty
+OverrideEngramEntries		Changes one engram by its index number: hide it, change its point cost, level or prerequisites. OverrideNamedEngramEntries (by name) is easier to read. Edit on the Structured tab.	(EngramIndex=0,EngramHidden=true)
+OverrideMaxExperiencePointsDino		XP cap for tames, which sets their max level together with the XP ramp.
+OverrideMaxExperiencePointsPlayer		XP cap for players, which sets their max level together with the XP ramp.
+OverrideNamedEngramEntries		Changes one engram by its class name: hide it, change its point cost, required level or prerequisites. Edit on the Structured tab.	(EngramClassName="EngramEntry_Campfire_C",EngramHidden=false,EngramPointsCost=0,EngramLevelRequirement=1,RemoveEngramPreReq=true)
+OverridePlayerLevelEngramPoints		Engram points a player gets for each level, one line per level from level 1 upwards (the first line is level 1).	OverridePlayerLevelEngramPoints=20 repeated for each level = 20 points every level.
+PassiveTameIntervalMultiplier			0.5 = passive tames ask for food half as often.
+PerLevelStatsMultiplier_DinoTamed		How much one level point raises a tame's stat, by stat index (0 Health, 1 Stamina, 2 Torpidity, 3 Oxygen, 4 Food, 5 Water, 6 Temperature, 7 Weight, 8 MeleeDamage, 9 MovementSpeed, 10 Fortitude, 11 CraftingSpeed).	PerLevelStatsMultiplier_DinoTamed[7]=2: each weight point gives double.
+PerLevelStatsMultiplier_DinoTamed_Add		The extra a stat gets once when a creature is tamed, by stat index.	PerLevelStatsMultiplier_DinoTamed_Add[0]=0.14
+PerLevelStatsMultiplier_DinoTamed_Affinity		The bonus a stat gets from taming effectiveness, by stat index.	PerLevelStatsMultiplier_DinoTamed_Affinity[8]=0.44
+PerLevelStatsMultiplier_DinoWild		How much each wild level raises a wild creature's stat, by stat index.	PerLevelStatsMultiplier_DinoWild[0]=1.5: wild creatures get more health per level.
+PerLevelStatsMultiplier_Player		How much one level point raises a player stat, by stat index (0 Health, 1 Stamina, 2 Torpidity, 3 Oxygen, 4 Food, 5 Water, 6 Temperature, 7 Weight, 8 MeleeDamage, 9 MovementSpeed, 10 Fortitude, 11 CraftingSpeed).	PerLevelStatsMultiplier_Player[7]=5: each weight point gives 5 times the carry weight.
+PhotoModeRangeLimit		How far the photo-mode camera may move from the player, in Unreal units (100 units = 1 m).	3000 = 30 m (default).
+PlayerBaseStatMultipliers		Starting stats of new characters, by stat index.	PlayerBaseStatMultipliers[7]=2: start with double carry weight.
+PlayerHarvestingDamageMultiplier			2 = players gather twice as fast by hand and with tools.
+PoopIntervalMultiplier			0.5 = twice as much poop (fertiliser).
+PreventBreedingForClassNames		Creature species that cannot breed. One line per species.	PreventBreedingForClassNames="Rex_Character_BP_C"
+PreventDinoTameClassNames		Creature species that cannot be tamed. One line per species.	PreventDinoTameClassNames="Argent_Character_BP_C"
+PreventOfflinePvPConnectionInvincibleInterval		Seconds a player cannot be hurt right after logging in (so they are not killed while loading).
+PreventTransferForClassNames		Creature species that cannot be uploaded or transferred to another server. One line per species.	PreventTransferForClassNames="Giga_Character_BP_C"
+PvPZoneStructureDamageMultiplier		Damage taken by structures inside caves (PvP), compared with outside.	6 = cave structures take 6 times damage (default).
+ResourceNoReplenishRadiusPlayers		Size of the area around players where trees, rocks and bushes do not grow back.	0.5 = resources regrow closer to players.
+ResourceNoReplenishRadiusStructures		Size of the area around structures where trees, rocks and bushes do not grow back.	0.5 = resources regrow closer to bases.
+SpecialXPMultiplier
+StructureDamageRepairCooldown		Seconds after taking damage before a structure can be repaired again. 0 = repair any time.	180 = 3 minutes (default).
+SupplyCrateLootQualityMultiplier		Quality of items in supply crates, from 1 to 5.	2 = noticeably better crate loot.
+TamedDinoCharacterFoodDrainMultiplier			0.5 = tames eat half as much.
+TamedDinoClassDamageMultipliers		Damage multiplier for one tamed species. Edit on the Structured tab.	(ClassName="Rex_Character_BP_C",Multiplier=0.8): tamed Rexes hit 20% softer.
+TamedDinoClassResistanceMultipliers		Damage taken by one tamed species; higher = takes more damage. Edit on the Structured tab.	(ClassName="Stego_Character_BP_C",Multiplier=0.8)
+TamedDinoClassSpeedMultipliers		Speed of one tamed species. Edit on the Structured tab.	(ClassName="Ptero_Character_BP_C",Multiplier=1.2)
+TamedDinoClassStaminaMultipliers		Stamina use of one tamed species. Edit on the Structured tab.	(ClassName="Argent_Character_BP_C",Multiplier=0.5)
+TamedDinoTorporDrainMultiplier
+TamedKillXPMultiplier
+TribeSlotReuseCooldown		Seconds a slot freed in a full tribe stays locked before someone else can take it (stops members rotating in and out).	3600 = an hour.
+TribeTowerBonusMultiplier
+UnclaimedKillXPMultiplier
+UseCorpseLifeSpanMultiplier			2 = bodies and death bags stay twice as long.
+ValgueroMemorialEntries			Ann;Bob;Chris
+WildDinoCharacterFoodDrainMultiplier		How fast wild creatures get hungry. Higher also speeds up taming, since they eat sooner.
+WildDinoTorporDrainMultiplier		How fast knocked-out wild creatures wake up. Lower = they stay unconscious longer while you tame them.	0.5 = torpor drops half as fast.
+WildKillXPMultiplier
+WirelessCraftingRangeOverride		Range of wireless crafting from Tek Dedicated Storage, in Unreal units (100 units = 1 m).	3000 = 30 m (default).
+WorldBuffScalingEfficacy
+MaxPlayers			70 (default). On Nitrado the slot count is set by your rental.
+Duration		Seconds the message of the day stays on screen at login.	20
+Message		The message of the day shown at login. \n starts a new line.	Welcome!\nRules: no offline raiding.
+AllowMultipleTamedUnicorns
+EnableVolcano
+UnicornSpawnInterval			24 = a new wild unicorn can appear once a day.
+VolcanoIntensity			0.5 = milder eruptions.
+VolcanoInterval			3600 = an eruption about once an hour.
+ActiveMapMod
+ActiveMods		Mods to load, as CurseForge mod IDs separated by commas, highest priority first. On Nitrado also set in the panel.	928102,931047
+ActiveTotalConversion
+AdminListURL
+AdminLogging		Admin commands are announced in the in-game chat, so everyone sees what admins do.
+AllowAnyoneBabyImprintCuddle		Anyone in the tribe can do a baby's imprint care, not only the player who will get the imprint.
+AllowBunkerModulesAboveGround
+AllowBunkerModulesInPreventionZones
+AllowBunkersInPreventionZones
+AllowCaveBuildingPvE
+AllowCaveBuildingPvP
+AllowCrateSpawnsOnTopOfStructures
+AllowCryoFridgeOnSaddle
+AllowDeprecatedStructures
+AllowDinoAIInsideBunkers
+AllowedCheatersURL
+AllowFlyerCarryPvE		Flyers can pick up wild creatures on PvE servers.
+AllowFlyingStaminaRecovery		Players regain stamina while standing on a flying creature or platform.
+AllowHideDamageSourceFromLogs
+AllowHitMarkers
+AllowIntegratedSPlusStructures
+AllowMultipleAttachedC4
+AllowRaidDinoFeeding		Raid creatures such as the Titanosaur can be fed and so kept permanently.
+AllowRidingDinosInsideBunkers
+AllowSharedConnections
+AllowTekSuitPowersInGenesis
+AllowTeslaCoilCaveBuildingPVP
+AllowThirdPersonPlayer
+AllowVariantDinoPacks
+AlwaysAllowStructurePickup		Structures can always be picked up, not only in the first seconds after placing them.
+AlwaysNotifyPlayerJoined
+AlwaysNotifyPlayerLeft
+AnchoredVesselCheckRadius
+ArmadoggoDeathCooldown			3600 = an hour (default).
+AutoCreateTribes
+AutoDestroyDecayedDinos		Tames that decayed and could be claimed are deleted when the server loads, instead of waiting to be claimed.
+AutoDestroyOldStructuresMultiplier		How long a tribe must be away before its structures are destroyed automatically, relative to the normal decay time. 0 = never. Needs AutoDestroyStructures on.	1 = destroyed after the normal decay time; 2 = after twice that.
+AutoDestroyStructures	GameUserSettings.ini	Turns on auto-destruction of long-abandoned structures (see AutoDestroyOldStructuresMultiplier). On Nitrado this is a start parameter in the panel.
+AutoRestartIntervalSeconds
+AutoSavePeriodMinutes		Minutes between automatic world saves.	15 (default); 30 = fewer save hiccups but more lost on a crash.
+BadWordListURL
+BadWordWhiteListURL
+bAllowFlyerCarryPVE
+BanListURL
+bDisableStructureDecayPvE
+bEnablePlayerMoveThroughAlly
+bEnablePlayerMoveThroughSleeping
+bFilterCharacterNames
+bFilterChat
+bFilterTribeNames
+bForceCanRideFliers
+bJoinNotifications
+BloodforgeReinforceExtraDurability
+BloodforgeReinforceResourceCostMultiplier
+BloodforgeReinforceSpeedMultiplier
+bShowStatusNotificationMessages
+BunkerUnderHPThresholdDmgMultiplier
+ChatLogFileSplitIntervalSeconds			86400 = one chat log file per day.
+ChatLogFlushIntervalSeconds			60 = chat is written to the file every minute.
+ChatLogMaxAgeInDays			5 = keep chat logs for five days.
+CityOutpostAllowMaxStructuresNearby
+ClampItemSpoilingTimes
+ClampItemStats		Turns on the item stat caps set with ItemStatClamps in Game.ini.
+ClampResourceHarvestDamage
+converttostore	GameUserSettings.ini	Converts the save to the per-file store format at the next start. On Nitrado also in the panel. One-off; leave off afterwards.
+CosmeticWhitelistOverride
+CosmoWeaponAmmoReloadAmount
+CrossARKAllowForeignDinoDownloads
+CryoHospitalHoursToDrainTorpor
+CryoHospitalHoursToRegenFood
+CryoHospitalHoursToRegenHP
+CryoHospitalMatingCooldownReduction
+CryopodFridgeCooldowntime
+CryopodNerfDamageMult		After a creature leaves a cryopod (with EnableCryopodNerf), its damage is multiplied by this for CryopodNerfDuration seconds.	0.01 = it deals only 1% damage while cryosick.
+CryopodNerfDuration			10 = cryosickness lasts 10 seconds.
+CryopodNerfIncomingDamageMultPercent			0.25 = it takes 25% extra damage while cryosick.
+CustomDynamicConfigUrl
+CustomLiveTuningUrl
+DayCycleSpeedScale		Speed of the whole day/night cycle.	2 = days and nights pass twice as fast; 0.5 = twice as slow.
+DayTimeSpeedScale		Speed of the daytime part of the cycle. Lower makes days last longer.	0.5 = days last twice as long.
+DestroyTamesOverTheSoftTameLimit		Tames over the soft tame limit (MaxTamedDinos_SoftTameLimit) are marked; if not put in cryopods before the countdown ends, they are destroyed.
+DestroyUnconnectedWaterPipes
+DifficultyOffset		Server difficulty, used together with OverrideOfficialDifficulty for wild creature levels.	1 with OverrideOfficialDifficulty=5: wild creatures up to level 150.
+DinoCharacterFoodDrainMultiplier
+DinoCharacterHealthRecoveryMultiplier			2 = creatures heal twice as fast.
+DinoCharacterStaminaDrainMultiplier			0.5 = creatures tire half as fast.
+DinoCountMultiplier			1.5 = 50% more wild creatures (more server load).
+DinoDamageMultiplier			0.5 = wild creatures do half damage.
+DinoResistanceMultiplier			2 = wild creatures take double damage (easier to kill).
+DisableBurrowDecayTimers
+DisableCryopodEnemyCheck
+DisableCryopodFridgeRequirement
+DisableCustomCosmetics	GameUserSettings.ini	Blocks custom cosmetic (skin) mods. On Nitrado also in the panel.
+DisableDinoDecayPvE		Tames on PvE never decay, however long their owner is away.
+DisableImprintDinoBuff		Removes the extra damage and resistance a tame gets when ridden by the player who imprinted it.
+DisablePvEGamma
+DisableStructureDecayPvE		Structures never decay, however long their owner is away.
+DisableWeatherFog
+DontAlwaysNotifyPlayerJoined
+DontRestoreBackup
+ElementalIslandShutdownDurationMultiplier
+ElementalIslandShutdownFrequencyMultiplier
+EnableAFKKickPlayerCountPercent		Idle players are only kicked when the server is at least this full (fraction of MaxPlayers).	0.8 = kick idle players only when 80% of the slots are taken.
+EnableCryopodNerf		Creatures just released from a cryopod are weak for a while (see the CryopodNerf settings). Stops cryopod tricks in fights.
+EnableCryoSicknessPVE
+EnableExtraStructurePreventionVolumes
+EnableMeshBitingProtection
+EnablePvPGamma
+EnemyAccessBunkerHPThreshold			0.25 = enemies can get in once the bunker is below 25% health.
+ExtinctionEventTimeInterval		Turns on extinction mode: the whole server is wiped at this interval, in seconds.	2592000 = a wipe every 30 days.
+FastDecayUnsnappedCoreStructures
+ForceAllStructureLocking
+ForceFlyerExplosives
+ForceGachaUnhappyInCaves
+ForceRespawnDinos	GameUserSettings.ini	Wipes all wild creatures and respawns them fresh at the next start. Tames are not touched. On Nitrado also in the panel (enabled/disabled).	On for one restart after changing spawns, then off.
+FreezeReaperPregnancy
+globalVoiceChat
+HarvestAmountMultiplier		Resources gained per hit when gathering (by hand, tool or tame).	3 = triple resources.
+HarvestHealthMultiplier		How many hits trees, rocks and bushes take before they are used up. More hits also means more total yield.	2 = each node lasts twice as long.
+IgnoreLimitMaxStructuresInRangeTypeFlag
+IgnorePVPMountedWeaponryRestriction
+IgnorePVPMountedWeaponryRestrictions
+ImplantSuicideCD			28800 = 8 hours between implant respawns.
+ItemStackSizeMultiplier		Multiplies the stack size of every stackable item.	2 = stone stacks to 200 instead of 100.
+KickIdlePlayersPeriod			1800 = kick after 30 idle minutes.
+LimitBunkersPerTribe
+LimitBunkersPerTribeNum
+LogChatMessages
+MaxActiveCityOutposts
+MaxActiveDTAttackOutposts
+MaxActiveDTDefendOutposts
+MaxActiveDTDragonNestOutposts
+MaxActiveDTGoldIslands
+MaxActiveDTTrenchDragonNestOutposts
+MaxActiveOutposts
+MaxActiveResourceCaches
+MaxAnchoredVesselsInRange
+MaxCosmoWeaponAmmo
+MaxGateFrameOnSaddles			2 = up to two gateways on a platform saddle.
+MaxHexagonsPerCharacter
+MaxPersonalTamedDinos		Max tames per tribe. 0 = no tribe limit (the server-wide MaxTamedDinos still applies).	500 = each tribe can have 500 tames.
+MaxPlatformSaddleStructureLimit
+MaxStructuresInRange
+MaxStructuresInSmallRadius
+MaxStructuresToProcess
+MaxTamedDinos		Max tames on the whole server, all tribes together.	5000 (default).
+MaxTamedDinos_SoftTameLimit
+MaxTamedDinos_SoftTameLimit_CountdownForDeletionDuration			604800 = one week to fix it before tames are destroyed.
+MaxTrainCars
+MaxTributeCharacters
+MaxTributeDinos
+MaxTributeItems
+MinDistanceBetweenBunkers
+MinimumDinoReuploadInterval		Seconds a creature must wait after a download before it can be uploaded again.	43200 = 12 hours (official).
+NeedsPowerToActivateAquaticCompartments
+NewMaxStructuresInRange
+NightTimeSpeedScale		Speed of the night part of the cycle. Lower makes nights last longer, higher makes them pass quicker.	2 = nights pass twice as fast.
+NoBattlEye	GameUserSettings.ini	Runs without BattlEye. In Nitrado's panel this is the "battleye" option, the other way round (BattlEye on = NoBattlEye off).
+NonPermanentDiseases
+noTributeDownloads
+NPCNetworkStasisRangeScalePercentEnd
+NPCNetworkStasisRangeScalePlayerCountEnd
+NPCNetworkStasisRangeScalePlayerCountStart
+OnlyAutoDestroyCoreStructures
+OnlyDecayUnsnappedCoreStructures
+OutpostAllowMaxStructuresNearby
+OutpostSigilRewardMultiplier
+OverrideOfficialDifficulty		Sets the wild creature level range. 0 = use DifficultyOffset alone.	5 = wild creatures up to level 150 (official ASA).
+OverrideSecondsUntilBuriedTreasureAutoReveals
+OverrideStructurePlatformPrevention
+OxygenSwimSpeedStatMultiplier
+PerPlatformMaxStructuresMultiplier			2 = twice as many structures on a platform saddle or raft.
+PersonalTamedDinosSaddleStructureCost
+PlatformSaddleBuildAreaBoundsMultiplier
+PlayerCharacterFoodDrainMultiplier			0.5 = players get hungry half as fast.
+PlayerCharacterHealthRecoveryMultiplier			2 = players heal twice as fast.
+PlayerCharacterStaminaDrainMultiplier			0.5 = sprinting and attacking use half the stamina.
+PlayerCharacterWaterDrainMultiplier			0.5 = players get thirsty half as fast.
+PlayerDamageMultiplier			1.5 = players do 50% more damage.
+PlayerResistanceMultiplier			0.5 = players take half damage.
+PreventDiseases
+PreventDownloadDinos
+PreventDownloadItems
+PreventDownloadSurvivors
+PreventMateBoost
+PreventOfflinePvP		Offline raid protection: a tribe's structures and tames cannot be damaged while all its members are offline (after PreventOfflinePvPInterval).
+PreventOfflinePvPInterval		Seconds after the last tribe member logs out before offline protection starts (stops logging out mid-raid).	900 = 15 minutes.
+PreventOutOfTribePinCodeUse
+PreventSpawnAnimations
+PreventTekChemBenchBabies
+PreventTribeAlliances
+PreventUploadDinos
+PreventUploadItems
+PreventUploadSurvivors
+ProximityChat
+PvEAllowStructuresAtSupplyDrops
+PvEDinoDecayPeriodMultiplier			2 = tames take twice as long to decay.
+PvEStructureDecayDestructionPeriod
+PvEStructureDecayPeriodMultiplier			2 = structures take twice as long to decay; 0.5 = half as long.
+PvPDinoDecay
+PvPStructureDecay
+RadiusStructuresInSmallRadius
+RaidDinoCharacterFoodDrainMultiplier
+RandomSupplyCratePoints
+RCONEnabled		Turns on RCON, the remote console the workbench and the mods use. Needs RCONPort and ServerAdminPassword.	Keep on: the workbench talks to the server through RCON.
+RCONPort			27020 (default; Nitrado assigns its own port).
+RCONServerGameLogBuffer		How many lines of the game log RCON GetGameLog can return.	600 (default)
+ResourcesRespawnPeriodMultiplier			0.5 = trees and rocks grow back twice as fast.
+RiderDinoCollision
+ServerAdminPassword		The admin password: players type it to get admin rights (enablecheats) and RCON logs in with it. Write it without quotes.
+ServerAutoForceRespawnWildDinosInterval		Wild creatures are wiped and respawned at a restart once this many seconds have passed since the last wipe. 0 = never.	86400 = a fresh set of wild creatures at most once a day.
+ServerCrosshair
+ServerEnableMeshChecking
+ServerForceNoHUD
+servergamelog	GameUserSettings.ini	Writes the server game log, needed for RCON GetGameLog and so for the bridge and shop mods. On Nitrado also in the panel.
+ServerHardcore
+ServerPassword		Players must enter this password to join. Empty = open server. Write it without quotes.
+serverPVE		Turns the server into PvE: players cannot damage each other or each other's things.
+ShowFloatingDamageText
+ShowMapPlayerLocation
+SpectatorPassword
+StartTimeHour		In-game hour at which the world starts after a restart.	8 = start at 08:00 in game.
+StructureDamageMultiplier
+StructurePickupHoldDuration			0 = pick up instantly; 1 = hold the key for a second.
+StructurePickupTimeAfterPlacement			30 = a placed structure can be picked up for 30 seconds.
+StructurePreventResourceRadiusMultiplier
+StructureResistanceMultiplier			0.5 = structures take half damage (harder to raid).
+TamedDinoDamageMultiplier			1.5 = tames do 50% more damage.
+TamedDinoResistanceMultiplier			0.5 = tames take half damage.
+TamingSpeedMultiplier		How fast creatures tame.	5 = taming takes a fifth of the time.
+TheMaxStructuresInRange
+TribeLogDestroyedEnemyStructures
+TribeMergeAllowed
+TribeMergeCooldown			86400 = a tribe can merge once a day.
+TribeNameChangeCooldown
+TributeCharacterExpirationSeconds
+TributeDinoExpirationSeconds			86400 = uploaded creatures expire after a day.
+TributeItemExpirationSeconds			86400 = uploaded items expire after a day.
+UpdateAllowedCheatersInterval
+UseAstraeosTraversalBuff
+UseCharacterTracker
+UseExclusiveList
+UseFjordurTraversalBuff
+UseItemDupeCheck	GameUserSettings.ini	Extra server checks against item duplication exploits. On Nitrado also in the panel.
+UseOptimizedHarvestingHealth		Speeds up harvesting on servers with a high HarvestAmountMultiplier (fewer, bigger yields per hit). Rare drops like black pearls come less often.
+usestore	GameUserSettings.ini	Keeps players and tribes in per-file store data. On Nitrado also in the panel.
+WorldBossKingKaijuSpawnTime			19:00:00 = 7 pm UTC.
+XPMultiplier		XP for everything (players, tribes and tames).	3 = triple XP.
+YoungIceFoxDeathCooldown
+MultiHome
+Port		The game port players connect to (UDP). Set by Nitrado; do not change there.	7777
+QueryPort		The port the server browser uses to find the server (UDP). Set by Nitrado.	27015
+SessionName		The server's name in the server browser.	My ARK server | PvE | 5x

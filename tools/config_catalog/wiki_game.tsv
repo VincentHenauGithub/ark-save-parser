@@ -1,0 +1,161 @@
+key	type	default	game	repeat	meaning
+AutoPvEStartTimeSeconds	float	0	both	no	Time PvE mode starts on PvPvE servers, 0-86400 seconds; needs bAutoPvETimer.
+AutoPvEStopTimeSeconds	float	0	both	no	Time PvE mode ends on PvPvE servers, 0-86400 seconds.
+BabyCuddleGracePeriodMultiplier	float	1	both	no	Delay before imprint quality starts dropping; higher = longer grace.
+BabyCuddleIntervalMultiplier	float	1	both	no	Time between cuddles a baby wants; lower = more frequent.
+BabyCuddleLoseImprintQualitySpeedMultiplier	float	1	both	no	Imprint quality loss when a cuddle is missed; higher = faster loss.
+BabyFoodConsumptionSpeedMultiplier	float	1	both	no	Baby food consumption; lower = less food eaten.
+BabyImprintAmountMultiplier	float	1	both	no	Imprint percentage per cuddle; higher = more per interaction.
+BabyImprintingStatScaleMultiplier	float	1	both	no	Stat bonus from imprinting; 0 disables it.
+BabyMatureSpeedMultiplier	float	1	both	no	Baby maturation speed; higher = faster.
+bAllowUnclaimDinos	bool	True	both	no	False prevents players from unclaiming tames.
+bAllowCustomRecipes	bool	True	both	no	False disables custom cooking/RP recipes.
+bAllowFlyerSpeedLeveling	bool	False	both	no	Flyers can level movement speed; ASA also needs bAllowSpeedLeveling.
+bAllowPlatformSaddleMultiFloors	bool	False	both	no	Allows several floors on platform saddles.
+bAllowSpeedLeveling	bool	False	ASA	no	Players and non-flyers can level movement speed.
+bAllowUnlimitedRespecs	bool	False	both	no	Mindwipe Tonic can be used repeatedly without cooldown.
+BaseTemperatureMultiplier	float	1	both	no	Map base temperature; lower = colder, higher = hotter.
+bAutoPvETimer	bool	False	both	no	Switches to PvE at scheduled times on PvPvE servers.
+bAutoPvEUseSystemTime	bool	False	both	no	The PvE timer uses the server clock instead of in-game time.
+bAutoUnlockAllEngrams	bool	False	both	no	Unlocks all engrams, ignoring engram override entries.
+bDisableDinoBreeding	bool	False	both	no	Tames cannot breed.
+bDisableDinoRiding	bool	False	both	no	Players cannot ride tames.
+bDisableDinoTaming	bool	False	both	no	Wild creatures cannot be tamed.
+bDisableFriendlyFire	bool	False	both	no	No friendly fire among tribe members, tames and structures.
+bDisableLootCrates	bool	False	both	no	Stops loot crate spawns; artifact crates still spawn.
+bDisablePhotoMode	bool	False	ASA	no	Blocks photo mode.
+bDisableStructurePlacementCollision	bool	False	both	no	Structures can clip into terrain.
+bDisableWirelessCrafting	bool	False	ASA	no	Blocks wireless crafting from Tek Dedicated Storage.
+bDisableWirelessCraftingForDinos	bool	False	ASA	no	Blocks wireless crafting into creature inventories.
+bDisableWirelessCraftingForPlayers	bool	False	ASA	no	Blocks wireless crafting into the player inventory.
+bDisableWirelessCraftingForStructures	bool	False	ASA	no	Blocks wireless crafting into structure inventories.
+bFlyerPlatformAllowUnalignedDinoBasing	bool	False	both	no	Non-allied tames can stand on flying Quetzal platforms.
+bIgnoreStructuresPreventionVolumes	bool	False	both	no	Allows building in normally restricted prevention areas.
+bIncreasePvPRespawnInterval	bool	True	both	no	False disables the escalating PvP respawn delay.
+bOnlyAllowSpecifiedEngrams	bool	False	both	no	Hides engrams not listed in engram override entries.
+bPassiveDefensesDamageRiderlessDinos	bool	False	both	no	Spike walls damage wild or riderless creatures.
+bPvEAllowTribeWar	bool	True	both	no	False disables tribe wars on PvE.
+bPvEAllowTribeWarCancel	bool	False	both	no	An agreed war can be cancelled before it starts.
+bPvEDisableFriendlyFire	bool	False	both	no	Disables friendly fire on PvE servers.
+bShowCreativeMode	bool	False	both	no	Adds a pause-menu button to toggle creative mode.
+bUseCorpseLocator	bool	True	both	no	False hides the light beam marking a dead body.
+bUseDinoLevelUpAnimations	bool	True	both	no	False disables the tame level-up animation.
+bUseSingleplayerSettings	bool	False	both	no	Applies single-player balance multipliers on top of the configured values.
+bUseTameLimitForStructuresOnly	bool	False	ASA	no	The tame limit only counts platforms with structures and rafts.
+CheatTeleportLocations	struct		both	yes	A named location for the cheat TP command, in Unreal coordinates.
+ConfigAddNPCSpawnEntriesContainer	struct		both	yes	Adds creatures to a spawn container.
+ConfigOverrideItemCraftingCosts	struct		both	yes	Replaces the crafting cost of one item class.
+ConfigOverrideItemMaxQuantity	struct		both	yes	Stack size of one item class.
+ConfigOverrideNPCSpawnEntriesContainer	struct		both	yes	Replaces all spawns of a container with the listed creatures.
+ConfigOverrideSupplyCrateItems	struct		both	yes	Replaces (or adds to) the contents of one loot crate class.
+ConfigSubtractNPCSpawnEntriesContainer	struct		both	yes	Removes creatures from a spawn container.
+CraftingSkillBonusMultiplier	float	1	both	no	Bonus from the Crafting Skill stat; higher = larger bonus.
+CraftXPMultiplier	float	1	both	no	XP from crafting; higher = more.
+CropDecaySpeedMultiplier	float	1	both	no	Crop decay speed; higher = faster decay.
+CropGrowthSpeedMultiplier	float	1	both	no	Crop growth speed; higher = faster.
+CustomRecipeEffectivenessMultiplier	float	1	both	no	Effect strength of custom recipes; higher = stronger.
+CustomRecipeSkillMultiplier	float	1	both	no	How much crafting skill improves custom recipes.
+DestroyTamesOverLevelClamp	int	0	both	no	Deletes tames above this level at server start; 0 disables.
+DinoClassDamageMultipliers	struct		both	yes	Damage multiplier for one wild creature class.
+DinoClassResistanceMultipliers	struct		both	yes	Resistance multiplier for one wild creature class.
+DinoHarvestingDamageMultiplier	float	3.2	both	no	Damage tames deal to resources; higher = faster harvesting.
+DinoSpawnWeightMultipliers	struct		both	yes	Spawn weight and optional regional cap for one creature tag.
+DinoTurretDamageMultiplier	float	1	both	no	Turret damage to creatures; higher = more damage.
+EggHatchSpeedMultiplier	float	1	both	no	Egg incubation speed; higher = faster hatching.
+EngramEntryAutoUnlocks	struct		both	yes	Unlocks an engram automatically at a player level.
+ExcludeItemIndices	int		both	yes	Removes one item (by item ID) from supply crates; one line per item.
+FastDecayInterval	int	43200	both	no	Decay time in seconds for fast-decay structures.
+FishingLootQualityMultiplier	float	1	both	no	Quality of fishing loot, 1 to 5.
+FuelConsumptionIntervalMultiplier	float	1	both	no	Time between fuel use; higher = fuel lasts longer.
+LimitGeneratorsNum	int	3	ASA	no	Max generators within LimitGeneratorsRange.
+LimitGeneratorsRange	int	15000	ASA	no	Radius in Unreal units for the generator limit.
+GenericXPMultiplier	float	1	both	no	XP gained over time; higher = more.
+GlobalCorpseDecompositionTimeMultiplier	float	1	both	no	Corpse decomposition time; higher = longer.
+GlobalItemDecompositionTimeMultiplier	float	1	both	no	Dropped item and loot bag lifetime; higher = longer.
+GlobalPoweredBatteryDurabilityDecreasePerSecond	float	3	both	no	Battery drain rate in electrical objects; higher = faster drain.
+GlobalSpoilingTimeMultiplier	float	1	both	no	Spoil time of perishables; higher = longer.
+HairGrowthSpeedMultiplier	float	0	both	no	Hair growth speed (ASA default 0, ASE 1); higher = faster growth.
+HarvestResourceItemAmountClassMultipliers	struct		both	yes	Harvest amount multiplier for one resource class.
+HarvestXPMultiplier	float	1	both	no	XP from harvesting.
+IncreasePvPRespawnIntervalBaseAmount	float	60	both	no	Base extra PvP respawn seconds after repeated kills.
+IncreasePvPRespawnIntervalCheckPeriod	float	300	both	no	Window in seconds in which repeated PvP kills raise the respawn delay.
+IncreasePvPRespawnIntervalMultiplier	float	2	both	no	Growth of the PvP respawn delay; higher = longer delay.
+ItemStatClamps	indexed		both	yes	Clamps one item stat (by stat index); needs ClampItemStats.
+KillXPMultiplier	float	1	both	no	XP per kill.
+LayEggIntervalMultiplier	float	1	both	no	Time between unfertilised eggs; higher = longer.
+LevelExperienceRampOverrides	struct		both	yes	XP needed per level: first line players, second line tames.
+LimitNonPlayerDroppedItemsCount	int	0	both	no	Max non-player dropped items within LimitNonPlayerDroppedItemsRange.
+LimitNonPlayerDroppedItemsRange	int	0	both	no	Radius in Unreal units for the dropped-item cap.
+MatingIntervalMultiplier	float	1	both	no	Wait between matings; lower = sooner.
+MatingSpeedMultiplier	float	1	both	no	Mating duration; higher = faster.
+MaxAlliancesPerTribe	int		both	no	Max alliances a tribe can form or join.
+MaxFallSpeedMultiplier	float	1	both	no	Fall speed before fall damage; higher = longer safe falls.
+MaxNumberOfPlayersInTribe	int	0	both	no	Max survivors per tribe; 0 = no limit, 1 disables tribes.
+MaxTribeLogs	int	400	both	no	Tribe log entries kept per tribe.
+MaxTribesPerAlliance	int		both	no	Max tribes in one alliance.
+NPCReplacements	struct		both	yes	Replaces or removes a creature spawn by class name.
+OverrideMaxExperiencePointsDino	int		both	no	XP cap for tames.
+OverrideMaxExperiencePointsPlayer	int		both	no	XP cap for players.
+OverrideEngramEntries	struct		both	yes	Engram visibility, cost, level and prerequisites, by engram index.
+OverrideNamedEngramEntries	struct		both	yes	Engram visibility, cost, level and prerequisites, by engram class name.
+OverridePlayerLevelEngramPoints	int		both	yes	Engram points given at one player level; one line per level, in order.
+PassiveTameIntervalMultiplier	float	1	both	no	How often passive tames ask for food; higher = more often.
+PerLevelStatsMultiplier_Player	indexed		both	yes	Player stat gain per level point, by stat index.
+PerLevelStatsMultiplier_DinoTamed	indexed		both	yes	Tame stat gain per level point, by stat index.
+PerLevelStatsMultiplier_DinoTamed_Add	indexed		both	yes	Tamed creature stat gain added on taming, by stat index.
+PerLevelStatsMultiplier_DinoTamed_Affinity	indexed		both	yes	Taming-effectiveness stat bonus, by stat index.
+PerLevelStatsMultiplier_DinoWild	indexed		both	yes	Wild creature stat gain per level, by stat index.
+PhotoModeRangeLimit	int	3000	ASA	no	Max distance between the photo camera and the player.
+PlayerBaseStatMultipliers	indexed		both	yes	Starting base stats of new characters, by stat index.
+PlayerHarvestingDamageMultiplier	float	1	both	no	Damage players deal to resources; higher = faster harvesting.
+PoopIntervalMultiplier	float	1	both	no	Time between poops; higher = less often.
+PreventBreedingForClassNames	text		both	yes	Creature classes that cannot breed.
+PreventDinoTameClassNames	text		both	yes	Creature classes that cannot be tamed.
+PreventOfflinePvPConnectionInvincibleInterval	float	5	both	no	Seconds of damage immunity after logging in.
+PreventTransferForClassNames	text		both	yes	Creature classes that cannot be transferred.
+PvPZoneStructureDamageMultiplier	float	6	both	no	Damage structures take inside caves; lower = less.
+ResourceNoReplenishRadiusPlayers	float	1	both	no	No-regrowth radius around players; higher = larger.
+ResourceNoReplenishRadiusStructures	float	1	both	no	No-regrowth radius around structures; higher = larger.
+SpecialXPMultiplier	float	1	both	no	XP from special events.
+StructureDamageRepairCooldown	int	180	both	no	Seconds after damage before a structure can be repaired; 0 disables.
+SupplyCrateLootQualityMultiplier	float	1	both	no	Quality of crate items, 1 to 5; higher = better.
+TamedDinoCharacterFoodDrainMultiplier	float	1	both	no	Tame food consumption; higher = faster drain.
+TamedDinoClassDamageMultipliers	struct		both	yes	Damage multiplier for one tamed creature class.
+TamedDinoClassResistanceMultipliers	struct		both	yes	Resistance multiplier for one tamed creature class.
+TamedDinoTorporDrainMultiplier	float	1	ASA	no	How fast tames lose torpor; higher = faster.
+TribeTowerBonusMultiplier	float	2	both	no	Strength of the Tribe Tower bonus.
+TribeSlotReuseCooldown	float	0	both	no	Seconds a vacated tribe slot stays locked to others.
+UseCorpseLifeSpanMultiplier	float	1	both	no	Corpse and death bag lifetime; higher = longer.
+WildDinoCharacterFoodDrainMultiplier	float	1	both	no	Wild creature food consumption; higher = faster.
+WildDinoTorporDrainMultiplier	float	1	ASA	no	How fast wild creatures lose torpor; higher = faster.
+WirelessCraftingRangeOverride	int	3000	both	no	Wireless crafting range of Tek Dedicated Storage, in Unreal units.
+bHardLimitTurretsInRange	bool	False	both	no	Enforces the turret limit on turrets already placed.
+bLimitTurretsInRange	bool	True	both	no	False removes the turret cap within range.
+LimitTurretsNum	int	100	both	no	Max turrets within LimitTurretsRange.
+LimitTurretsRange	float	10000	both	no	Radius in Unreal units for the turret limit.
+ValgueroMemorialEntries	text		ASA	no	Semicolon-separated player names shown on the Valguero memorial.
+AdjustableMutagenSpawnDelayMultiplier	float	1	both	no	Mutagen respawn interval; higher = longer.
+BaseHexagonRewardMultiplier	float	1	both	no	Hexagon rewards from missions.
+bDisableHexagonStore	bool	False	both	no	Disables the Hexagon store.
+bDisableDefaultMapItemSets	bool	False	both	no	No Tek suit given on spawn on Genesis 2.
+bDisableGenesisMissions	bool	False	both	no	Disables Genesis missions.
+bDisableWorldBuffs	bool	False	both	no	Disables Genesis 2 world effects from missions.
+bEnableWorldBuffScaling	bool	False	both	no	World effects scale with server settings instead of flat offsets.
+bGenesisUseStructuresPreventionVolumes	bool	False	both	no	Blocks building in Genesis 1 mission areas.
+bHexStoreAllowOnlyEngramTradeOption	bool	False	both	no	Only engrams can be sold in the Hexagon store.
+HexagonCostMultiplier	float	1	both	no	Hexagon store prices.
+MutagenLevelBoost	indexed		both	yes	Levels Mutagen adds per stat to tames with wild ancestry.
+MutagenLevelBoost_Bred	indexed		both	yes	Levels Mutagen adds per stat to bred tames.
+WorldBuffScalingEfficacy	float	1	both	no	Strength of world effect scaling; higher = stronger.
+DinoClassSpeedMultipliers	struct		both	yes	Speed multiplier for one wild creature class.
+TamedDinoClassSpeedMultipliers	struct		both	yes	Speed multiplier for one tamed creature class.
+TamedDinoClassStaminaMultipliers	struct		both	yes	Stamina multiplier for one tamed creature class.
+AlphaKillXPMultiplier	float	1	both	no	XP for killing alpha creatures.
+BossKillXPMultiplier	float	1	both	no	XP for killing bosses.
+CaveKillXPMultiplier	float	1	both	no	XP for killing cave creatures.
+ExplorerNoteXPMultiplier	float	1	both	no	XP for reading explorer notes.
+WildKillXPMultiplier	float	1	both	no	XP for killing wild creatures.
+TamedKillXPMultiplier	float	1	both	no	XP for killing tamed creatures.
+UnclaimedKillXPMultiplier	float	1	both	no	XP for killing unclaimed creatures.
+bDisablePvEGamma	bool	False	both	no	Blocks the gamma command in PvE.
+LimitReplicatorsPerSaddle	int		ASA	no	Max replicators on one platform saddle.
