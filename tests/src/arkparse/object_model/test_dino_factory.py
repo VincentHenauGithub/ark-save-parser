@@ -63,7 +63,10 @@ def test_species_table_matches_the_save(wild: Dict[UUID, Dino]):
         assert (species.status_component, species.status_component_name) == \
             (dino.stats.object.blueprint, dino.stats.object.names[0]), dino.object.blueprint
         required = dino.object.get_property_value("RequiredTameAffinity")
-        if species.tame_affinity is not None and not dino.object.get_property_value("bIsBaby", False):
+        # Some wild dinos have none: those spawned untameable (bForceDisablingTaming),
+        # and the hibernated ants, Meganeura and salmon of set_2.
+        if species.tame_affinity is not None and required is not None \
+                and not dino.object.get_property_value("bIsBaby", False):
             assert species.required_tame_affinity(dino.stats.base_level) == pytest.approx(required, abs=0.01)
         checked += 1
     assert checked > 100

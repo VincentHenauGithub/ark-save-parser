@@ -83,6 +83,9 @@ def _is_creature_bp(name: str) -> bool:
 _CREATURE_PROPERTIES = ["DinoID1", "DinoID2"]
 _TAMED_PROPERTIES = ["TamedTimeStamp", "TamingTeamID"]
 
+def _is_tamed(obj: ArkGameObject) -> bool:
+    return any(obj.get_property_value(name) is not None for name in _TAMED_PROPERTIES)
+
 # Creatures and cryopods are selected by different means, so a scan may take
 # more than one configuration and merge what each one returns.
 _ReaderConfigs = Union[GameObjectReaderConfiguration, List[GameObjectReaderConfiguration], None]
@@ -103,6 +106,7 @@ class DinoApi:
         self.all_objects = None
         self.parsed_dinos: Dict[UUID, Dino] = {}
         self.parsed_cryopods: Dict[UUID, Cryopod] = {}
+        self._cryopod_offsets: Optional[List[Optional[float]]] = None
 
     @staticmethod
     def _create_dino(uuid: UUID, save: AsaSave, is_tamed: bool, is_baby: bool, bypass_inventory: bool = True,
@@ -214,22 +218,29 @@ class DinoApi:
         return objects
     
     def get_by_uuid(self, uuid: UUID) -> Optional[Dino]:
-        object = self.save.get_game_object_by_id(uuid)
-
-        if object is None:
+        """One dino, as `get_all` gives it under the same uuid: the uuid of a cryopod gives the dino inside it."""
+        obj = self.save.get_game_object_by_id(uuid)
+        if obj is None:
             return None
-        
-        dino = None
-        if _is_creature_bp(object.blueprint):
-            if uuid in self.parsed_dinos:
-                dino = self.parsed_dinos[uuid]
-            else:
-                is_tamed = object.get_property_value("TamedTimeStamp") is not None
-                is_baby = object.get_property_value("bIsBaby", False)
-                dino = DinoApi._create_dino(uuid, self.save, is_tamed, is_baby)
-                self.parsed_dinos[uuid] = dino
 
-        return dino
+        if _is_creature_bp(obj.blueprint):
+            if uuid not in self.parsed_dinos:
+                is_baby = obj.get_property_value("bIsBaby", False)
+                self.parsed_dinos[uuid] = DinoApi._create_dino(uuid, self.save, _is_tamed(obj), is_baby)
+            return self.parsed_dinos[uuid]
+
+        cryopod = self.get_cryopod(uuid) if DinoApi.is_cryopod_bp(obj.blueprint) else None
+        return cryopod.dino if cryopod is not None else None
+
+    def get_cryopod(self, uuid: UUID) -> Optional[Cryopod]:
+        """One cryopod with the dino inside it, or None if it holds none."""
+        if uuid not in self.parsed_cryopods:
+            obj = self.save.get_game_object_by_id(uuid)
+            if obj is None or obj.get_property_value("bIsEngram", default=False) or obj.get_property_value("CustomItemDatas") is None:
+                return None
+            self._collect_parsed_cryopod(Cryopod(uuid, save=self.save), uuid, {}, include_babies=True)
+        cryopod = self.parsed_cryopods[uuid]
+        return cryopod if cryopod.dino is not None else None
 
     def get_all(self, config: _ReaderConfigs = None, include_cryos: bool = True, include_wild: bool = True, include_tamed: bool = True, include_babies: bool = True, only_cryopodded: bool = False, max_workers: int = 6, bypass_inventory: bool = True) -> Dict[UUID, Dino]:
         ArkSaveLogger.api_log("Retrieving all dinos from save...")
@@ -258,11 +269,11 @@ class DinoApi:
         for key, obj in objects.items():
 
             if not only_cryopodded and _is_creature_bp(obj.blueprint):
-                is_tamed = (obj.get_property_value("TamedTimeStamp") is not None) or (obj.get_property_value("TamingTeamID") is not None)
+                is_tamed = _is_tamed(obj)
                 is_baby = obj.get_property_value("bIsBaby", False)
                 
                 if obj.uuid in self.parsed_dinos:
-                    if (is_tamed and include_tamed) or (not is_tamed and include_wild):
+                    if ((is_tamed and include_tamed) or (not is_tamed and include_wild)) and (not is_baby or include_babies):
                         dinos[key] = self.parsed_dinos[obj.uuid]
                 elif (is_tamed and include_tamed) or (not is_tamed and include_wild):
                     if not is_baby or include_babies:
@@ -332,14 +343,16 @@ class DinoApi:
             for key, dino in results:
                 if dino is not None:
                     dinos[key] = dino
-                    self.parsed_dinos[dino.uuid] = dino
+                    if selected_property_names is None:  # one read in part would pass for a whole one later
+                        self.parsed_dinos[dino.uuid] = dino
         else:
             for key, obj, is_tamed, is_baby in dino_objects_to_parse:
                 try:
                     dino = DinoApi._create_dino(obj.uuid, self.save, is_tamed, is_baby, bypass_inventory,
                                                 selected_property_names)
                     dinos[key] = dino
-                    self.parsed_dinos[dino.uuid] = dino
+                    if selected_property_names is None:  # one read in part would pass for a whole one later
+                        self.parsed_dinos[dino.uuid] = dino
                 except Exception as e:
                     if ArkSaveLogger._allow_invalid_objects:
                         ArkSaveLogger.error_log(f"Failed to parse dino {obj.uuid}: {e}")
@@ -398,7 +411,7 @@ class DinoApi:
             if isinstance(dino, TamedDino) and dino.cryopod is not None:
                 continue
 
-            if dino.location.is_at_map_coordinate(map, coords, tolerance=radius):
+            if dino.location is not None and dino.location.is_at_map_coordinate(map, coords, tolerance=radius):
                 if (tamed and isinstance(dino, TamedDino)) or (untamed and not isinstance(dino, TamedDino)):
                     filtered_dinos[key] = dino
 
@@ -442,6 +455,49 @@ class DinoApi:
 
         return babies
     
+    def get_save_time_utc(self, dinos: Optional[Dict[UUID, Dino]] = None) -> Optional[float]:
+        """About the moment of the save in real time (UTC, seconds since 1970), None if it can't be told.
+
+        A save only has game time, but each cryopod notes both clocks when a dino goes in. The one
+        that knows the latest gives the answer. It is too early by however long the server was off since then.
+        `dinos`: those of this save, with the ones in cryopods, for who has read them already.
+        """
+        if dinos is not None:
+            offsets = [dino.cryopod.utc_offset for dino in dinos.values() if isinstance(dino, TamedDino) and dino.cryopod is not None]
+        else:
+            if self._cryopod_offsets is None:                   # only their clocks: reading the dinos too takes several times as long
+                config = DinoApi._cryopod_reader_config()
+                config.selected_property_names = ["CustomItemDatas"]
+                self._cryopod_offsets = [Cryopod.utc_offset_of(Cryopod.dino_data_of(obj)) for obj in self.save.get_game_objects(config).values()]
+            offsets = self._cryopod_offsets
+        known = [offset for offset in offsets if offset is not None]
+        return self.save.save_context.game_time + max(known) if known else None
+
+    def get_json_of(self, dino: Dino) -> dict:
+        """The JSON of one dino, with `CanMate` and `MatingReadyIn` as `get_all_able_to_mate` and the export count them.
+
+        Its own `to_json_obj` only knows the clocks of its own cryopod, so there the wait can be too long. It is never
+        too short: the clocks of the others are looked up (once) only for a dino that still seems to be waiting.
+        """
+        if isinstance(dino, TamedDino):
+            return dino.to_json_obj(self.get_save_time_utc() if dino.is_cryopodded and dino.mating_ready_in() else None)
+        return dino.to_json_obj()
+
+    def get_all_able_to_mate(self, include_cryopodded: bool = True) -> Dict[UUID, TamedDino]:
+        """The tames nothing in the save keeps from mating, at the moment of the save (see `TamedDino.can_mate`)."""
+        tamed = self.get_all_tamed(include_cryopodded=include_cryopodded)
+        utc_now = self.get_save_time_utc(tamed) if include_cryopodded else None
+        return {key: dino for key, dino in tamed.items() if dino.can_mate(utc_now)}
+
+    def get_all_pregnant(self) -> Dict[UUID, TamedDino]:
+        """The tames that are pregnant; `TamedDino.pregnancy` tells with what."""
+        return {key: dino for key, dino in self.get_all_tamed(include_cryopodded=False).items() if dino.is_pregnant}
+
+    def get_all_wanting_cuddle(self) -> Dict[UUID, TamedBaby]:
+        """The tamed babies that were waiting for a cuddle at the moment of the save."""
+        tamed = self.get_all_tamed(include_cryopodded=False)
+        return {key: dino for key, dino in tamed.items() if isinstance(dino, TamedBaby) and dino.wants_cuddle}
+
     def get_all_in_cryopod(self) -> Dict[UUID, TamedDino]:
         tamed = self.get_all_tamed(include_cryopodded=True, only_cryopodded=True)
         cryod = {key: dino for key, dino in tamed.items() if dino.cryopod is not None}
@@ -450,7 +506,7 @@ class DinoApi:
 
     def get_all_by_class(self, class_names: List[str], include_cryopodded: bool = True) -> Dict[UUID, Dino]:
         config = GameObjectReaderConfiguration(
-            blueprint_name_filter=lambda name: name is not None and ((name in class_names) or (include_cryopodded and ("PrimalItem_WeaponEmptyCryopod" in name or "PrimalItem_SCSCryopod" in name)))
+            blueprint_name_filter=lambda name: name is not None and ((name in class_names) or (include_cryopodded and DinoApi.is_cryopod_bp(name)))
         )
 
         dinos = self.get_all(config, include_cryos=include_cryopodded)
@@ -459,7 +515,7 @@ class DinoApi:
         return class_dinos
     
     def get_all_wild_by_class(self, class_name: List[str]) -> Dict[UUID, Dino]:
-        dinos = self.get_all_by_class(class_name)
+        dinos = self.get_all_by_class(class_name, include_cryopodded=False)
         wild_dinos = {k: v for k, v in dinos.items() if not isinstance(v, TamedDino)}
 
         return wild_dinos
@@ -685,8 +741,8 @@ class DinoApi:
 
             coords: MapCoords = dino.location.as_map_coords(map)
 
-            y = math.floor(coords.long)
-            x = math.floor(coords.lat)
+            y = math.floor(coords.long * resolution / 100)
+            x = math.floor(coords.lat * resolution / 100)
 
             if x < 0 or x >= resolution or y < 0 or y >= resolution:
                 continue

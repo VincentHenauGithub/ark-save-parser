@@ -37,31 +37,22 @@ WILD_ONLY_PROPERTIES = frozenset({
 })
 
 class GeneTrait:
-    def __init__(self, trait: str):
-        trait, level = self._parse_trait(trait)
-        self.trait: ArkDinoTrait = trait
-        self.level: int = level
+    """A gene trait of a dino. `trait` is None for one that isn't in `ArkDinoTrait` (of a mod, or newer
+    than arkparse); `name` has it as the save does."""
 
-    def _parse_trait(self,trait: str):
-        if "[" in trait and trait.endswith("]"):
-            name = trait.split("[")[0]
-            level = int(trait.split("[")[1][:-1])
-            return ArkDinoTrait(name), level
-        else:
-            try:
-                return ArkDinoTrait(trait), 0
-            except ValueError:
-                ArkSaveLogger.error_log(f"Unknown gene trait: {trait}")
-                return None, 0
+    def __init__(self, trait: str):
+        self.name, _, level = trait.partition("[")
+        self.level: int = int(level[:-1]) if level.endswith("]") else 0
+        self.trait: Optional[ArkDinoTrait] = ArkDinoTrait._value2member_map_.get(self.name)
 
     def __str__(self):
-        return f"{self.trait.value}[{self.level}]"
+        return f"{self.name}[{self.level}]"
     
     def __eq__(self, other):
         if not isinstance(other, GeneTrait):
             return False
         
-        return self.trait == other.trait and self.level == other.level
+        return self.name == other.name and self.level == other.level
 
 class Dino(ParsedObjectBase):
     id_: DinoId = None
@@ -182,8 +173,8 @@ class Dino(ParsedObjectBase):
 
         self.save.remove_obj_from_db(self.object.uuid)
 
-    def __get_gene_trait_bytes(self, trait: ArkDinoTrait, level: int, save: AsaSave) -> bytes:
-        trait = f"{trait.value}[{level}]"
+    def __get_gene_trait_bytes(self, trait: GeneTrait, save: AsaSave) -> bytes:
+        trait = str(trait)
         trait_id = save.save_context.get_name_id(trait)
 
         gene_trait_id = save.save_context.get_name_id("GeneTraits")
@@ -211,14 +202,14 @@ class Dino(ParsedObjectBase):
         self.update_binary()
 
     def remove_gene_trait(self, trait: ArkDinoTrait, save: AsaSave):
-        self.gene_traits = [t for t in self.gene_traits if not t.startswith(trait.value)]
+        self.gene_traits = [t for t in self.gene_traits if t.trait != trait]
 
         gt = self.object.get_property_value("GeneTraits")
 
         if gt is None:
             return
         
-        new_genes = [self.__get_gene_trait_bytes(ArkDinoTrait.from_string(t), int(t.split("[")[1][:-1]), save) for t in self.gene_traits]
+        new_genes = [self.__get_gene_trait_bytes(t, save) for t in self.gene_traits]
         self.binary.set_property_position("GeneTraits")
         self.binary.replace_array("GeneTraits", "NameProperty", new_genes if len(new_genes) > 0 else None)
         self.object = ArkGameObject(self.object.uuid, self.object.blueprint, self.binary)
@@ -226,20 +217,39 @@ class Dino(ParsedObjectBase):
         self.update_binary()
 
     def add_gene_trait(self, trait: ArkDinoTrait, level: int, save: AsaSave):
-        self.gene_traits.append(f"{trait.value}[{level}]")
+        self.gene_traits.append(GeneTrait(f"{trait.value}[{level}]"))
         gt = self.object.get_property_value("GeneTraits")
 
         if gt is None:
             self.binary.set_property_position("SavedBaseWorldLocation")
-            self.binary.insert_array("GeneTraits", "NameProperty", [self.__get_gene_trait_bytes(trait, level, save)])
+            self.binary.insert_array("GeneTraits", "NameProperty", [self.__get_gene_trait_bytes(self.gene_traits[-1], save)], 1, 0)
         else:
-            new_genes = [self.__get_gene_trait_bytes(ArkDinoTrait.from_string(t), int(t.split("[")[1][:-1]), save) for t in self.gene_traits]
+            new_genes = [self.__get_gene_trait_bytes(t, save) for t in self.gene_traits]
             self.binary.set_property_position("GeneTraits")
             self.binary.replace_array("GeneTraits", "NameProperty", new_genes)
         
         self.object = ArkGameObject(self.object.uuid, self.object.blueprint, self.binary)
 
         self.update_binary()
+
+    def set_mutation_counts(self, male: Optional[int] = None, female: Optional[int] = None):
+        """The mutation counters of the father's and the mother's side; None leaves one as it is.
+        They are only the tally: the points themselves are `stats.set_mutated_points`."""
+        counts = {"RandomMutationsMale": male, "RandomMutationsFemale": female}
+        self.set_properties(**{name: int(count) for name, count in counts.items() if count is not None})
+
+    def make_baby(self, age: float = 0.0) -> "Dino":
+        """Make this dino a baby of `age`, from 0 (newborn) to just under 1 (grown up). It grows on
+        from the moment of the save. Returned as a Baby or TamedBaby, which replaces this object."""
+        from .baby import Baby
+        from .tamed_baby import TamedBaby
+        from .tamed_dino import TamedDino
+
+        if not 0 <= age < 1:
+            raise ValueError("The age of a baby goes from 0 (newborn) to just under 1 (grown up)")
+        self.set_properties(bIsBaby=True, BabyAge=float(age), LastUpdatedBabyAgeAtTime=(
+            "DoubleProperty", struct.pack("<d", self.save.save_context.game_time)))
+        return (TamedBaby if isinstance(self, TamedDino) else Baby)(self.object.uuid, save=self.save)
 
     def get_color_set_indices(self) -> List[int]:
         colorSetIndices: List[int] = []

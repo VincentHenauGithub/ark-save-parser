@@ -1,4 +1,5 @@
 import json
+import struct
 from dataclasses import dataclass
 from uuid import UUID
 from typing import Dict, List
@@ -37,6 +38,8 @@ class Inventory(ParsedObjectBase):
 
     @property
     def items(self) -> Dict[UUID, InventoryItem]:
+        if self.object is None:             # the save has lost it; something still refers to it
+            return {}
         if len(self._items) != len(self.item_classes):
             self._items = {}
             item_arr = self.object.get_array_property_value("InventoryItems")
@@ -163,6 +166,14 @@ class Inventory(ParsedObjectBase):
             return []
         refs = self.object.get_array_property_value("EquippedItems") or []
         return [UUID(str(ref.value)) for ref in refs if ref is not None and ref.value is not None]
+
+    def equip_item(self, item: UUID):
+        """Put `item`, which is in no inventory yet, on: a saddle on a dino, say. Whether it fits isn't checked."""
+        InventoryItem(item, self.save).add_self_to_inventory(self.object.uuid)
+        InventoryItem(item, self.save).set_properties(bEquippedItem=True)
+        refs = b"".join(get_uuid_reference_bytes(u) for u in [*self.equipped_items, item])
+        self.set_properties(EquippedItems=(
+            ("ArrayProperty", "ObjectProperty"), struct.pack("<I", len(refs) // 18) + refs))
 
     def unequip_item(self, item: UUID):
         """Take `item` off: out of the equipped list, and no longer marked equipped,

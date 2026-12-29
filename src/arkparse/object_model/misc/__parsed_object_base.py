@@ -181,5 +181,20 @@ class ParsedObjectBase:
         self.object = ArkGameObject(uuid=self.object.uuid, blueprint=self.object.blueprint, binary_reader=self.binary)
         self.__init_props__()
 
+    def reload(self):
+        """Read this object again from the save, after something else than this object wrote it."""
+        self._binary = None
+        self.object = self.save.get_game_object_by_id(self.object.uuid, reparse=True)
+        self.__init_props__()
+
+    def set_properties(self, **props):
+        """Replace, add or (None) remove top-level properties; see `arkparse.parsing.object_properties`."""
+        from arkparse.parsing.object_properties import set_properties
+        if self.save is None or self.object is None or not self.save.is_in_db(self.object.uuid):
+            raise ValueError("Only an object of its own in a save can be edited, not one in a cryopod, "
+                             "in the hibernation store or uploaded")
+        set_properties(self.save, self.object.uuid, **props)
+        self.reload()
+
     def get_short_name(self):
         return self.object.get_short_name() if self.object is not None else None

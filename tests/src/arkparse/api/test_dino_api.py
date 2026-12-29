@@ -223,6 +223,27 @@ def test_retrieve_cryopodded_dinos(dino_api: DinoApi):
     print(f"Total cryopodded dinos found: {len(cryopodded_dinos)}")
     assert len(cryopodded_dinos) == NR_IN_CRYO, f"Expected {NR_IN_CRYO} cryopodded dinos, got {len(cryopodded_dinos)}"
 
+def _same_dino(found, expected) -> bool:
+    def key(dino):
+        game_id = getattr(dino, "id_", None)
+        return (type(dino), getattr(game_id, "id1", None), getattr(game_id, "id2", None), dino.is_cryopodded, dino.blueprint)
+    return key(found) == key(expected)
+
+def test_single_lookups_give_what_get_all_gives(dino_api: DinoApi):
+    """
+    One dino by its uuid, as get_all lists it: the uuid of a cryopod gives the dino inside it.
+    """
+    everything = dino_api.get_all()
+    single = DinoApi(dino_api.save)
+    cryopodded = [u for u, d in everything.items() if d.is_cryopodded]
+    in_the_world = [u for u, d in everything.items() if not d.is_cryopodded]
+    assert cryopodded and in_the_world
+    for uuid in cryopodded[:300] + in_the_world[:300]:
+        assert _same_dino(single.get_by_uuid(uuid), everything[uuid]), uuid
+    pod = single.get_cryopod(cryopodded[0])
+    assert pod is not None and _same_dino(pod.dino, everything[cryopodded[0]])
+    assert single.get_cryopod(in_the_world[0]) is None
+
 def test_retrieve_babies(dino_api: DinoApi):
     """ Test to retrieve all baby dinos from the Ragnarok save.
     """

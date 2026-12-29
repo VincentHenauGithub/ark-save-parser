@@ -1,5 +1,7 @@
+import copy
 #TamedTimeStamp
 import json
+import time
 from uuid import UUID
 from typing import Collection, TYPE_CHECKING, Optional, List
 from pathlib import Path
@@ -9,6 +11,7 @@ from arkparse.saves.asa_save import AsaSave
 from arkparse.parsing import ArkBinaryParser
 from arkparse.object_model.misc.dino_owner import DinoOwner
 from arkparse.object_model.misc.inventory import Inventory
+from arkparse.object_model.dinos.breeding import Pregnancy
 from arkparse.object_model.dinos.dino import Dino
 from arkparse.object_model.ark_game_object import ArkGameObject
 from arkparse.parsing.struct.object_reference import ObjectReference
@@ -20,8 +23,10 @@ from arkparse.utils.json_utils import DefaultJsonEncoder
 if TYPE_CHECKING:
     from arkparse.object_model.cryopods.cryopod import Cryopod
 
-# Team id cryopod mods give the dinos they hold; not a real tribe.
+# Team id of dinos in the world that anybody can claim. Cryopod mods give it to the dinos they hold, too.
 PLACEHOLDER_TEAM = 2000000000
+# Teams below this are the game's own: those of wild dinos.
+FIRST_TRIBE_TEAM = 50000
 
 class TamedDino(Dino):
     owner: DinoOwner
@@ -40,8 +45,9 @@ class TamedDino(Dino):
     def location(self) -> ActorTransform:
         if self.cryopod is not None and self._location.in_cryopod:
             container = self.save.get_container_of_inventory(self.cryopod.owner_inv_uuid)
-            if container is not None:
-                self._location = container.location
+            if container is not None and container.location is not None:
+                # A copy: the container itself is in the world, not in a cryopod.
+                self._location = copy.copy(container.location)
                 self._location.in_cryopod = True
 
         return self._location
@@ -143,6 +149,71 @@ class TamedDino(Dino):
         holder_team = holder.get_property_value("TargetingTeam") if holder is not None else None
         return holder_team if holder_team != PLACEHOLDER_TEAM else None
     
+    @property
+    def is_unclaimed(self) -> bool:
+        """Whether a dino in the world was tamed or born but belongs to nobody: a baby not claimed yet, one
+        that can be claimed again, or one back in a team of the game. A cryopod always has a holder."""
+        team = self.object.get_property_value("TargetingTeam")
+        return not self.is_cryopodded and team is not None and (team == PLACEHOLDER_TEAM or team < FIRST_TRIBE_TEAM)
+
+    @property
+    def mating_enabled(self) -> bool:
+        """Whether mating is switched on in the dino's menu. A cryopod doesn't keep it: False there."""
+        return self.object.get_property_value("bEnableTamedMating", False)
+
+    @property
+    def next_mating_time(self) -> Optional[float]:
+        """When the dino may mate again, None if it never had to wait. In the world this is in game
+        time (the clock of `save.save_context.game_time`), in a cryopod in real time (UTC, seconds
+        since 1970). `mating_ready_in` takes care of the difference."""
+        return self.object.get_property_value("NextAllowedMatingTime")
+
+    def mating_ready_in(self, utc_now: Optional[float] = None) -> Optional[float]:
+        """The seconds until the wait after the last mating is over, 0 when it is.
+
+        A dino in the world waits in game time, which stands still while the server is off, so the
+        answer is about the moment of the save. A dino in a cryopod waits in real time. `utc_now`
+        (seconds since 1970) is the moment to answer for; it changes nothing for a dino in the
+        world. Left out, it is the moment of the save as the cryopod knows it, from the two clocks
+        it noted when the dino went in. The time the server was off since then is missing from
+        that, so the wait can come out too long, never too short; `DinoApi.get_save_time_utc` is closer.
+        A cryopod that noted no clocks (some mods) is answered for now.
+
+        None for a dino that is in no save (uploaded to a cluster), unless it has nothing to wait for.
+        """
+        ready = self.next_mating_time
+        if ready is None:
+            return 0.0
+        if self.is_cryopodded:
+            now = utc_now if utc_now is not None else self._cryopod_time_utc()
+        else:
+            now = self.save.save_context.game_time if self.save is not None else None
+        return max(0.0, ready - now) if now is not None else None
+
+    def _cryopod_time_utc(self) -> float:
+        offset = self.cryopod.utc_offset if self.cryopod is not None else None
+        if offset is None or self.save is None:
+            return time.time()
+        return self.save.save_context.game_time + offset
+
+    def can_mate(self, utc_now: Optional[float] = None) -> bool:
+        """Whether nothing in the save keeps this dino from mating: it is grown up, alive, somebody's, not
+        neutered, not pregnant, and its wait is over (see `mating_ready_in`, also for `utc_now`).
+        Not in the save, so not looked at: whether its species breeds at all, and a partner. Mating
+        may still have to be switched on (`mating_enabled`), and a dino in a cryopod has to come out."""
+        return (not self.object.get_property_value("bIsBaby", False) and not self.neutered and not self.is_dead
+                and not self.is_unclaimed and not self.is_pregnant and self.mating_ready_in(utc_now) == 0)
+
+    @property
+    def pregnancy(self) -> Optional[Pregnancy]:
+        """How far the dino is and what it carries, None if it isn't pregnant. No dino in a cryopod
+        has one: a cryopod doesn't keep it."""
+        return Pregnancy.of(self.object)
+
+    @property
+    def is_pregnant(self) -> bool:
+        return self.object.get_property_value("BabyGestationProgress", 0.0) > 0
+
     def add_experience(self, amount: float):
         self.stats.add_experience(amount)
 
@@ -173,10 +244,15 @@ class TamedDino(Dino):
         # print(f"Storing TamedDino {self.object.uuid} at {path}")
         return super().store_binary(path, name, prefix, no_suffix)
 
-    def to_json_obj(self):
+    def to_json_obj(self, utc_now: Optional[float] = None):
+        """`utc_now`: the moment `CanMate` and `MatingReadyIn` are about, see `mating_ready_in`."""
         json_obj = super().to_json_obj()
         if self.cryopod is not None and self.cryopod.object is not None and self.cryopod.object.uuid is not None:
             json_obj["CryopodUUID"] = self.cryopod.object.uuid.__str__()
+        json_obj["CanMate"] = self.can_mate(utc_now)
+        json_obj["MatingReadyIn"] = self.mating_ready_in(utc_now)
+        pregnancy = self.pregnancy
+        json_obj["Pregnancy"] = pregnancy.to_json_obj() if pregnancy is not None else None
         return json_obj
     
     def set_owner(self, owner: DinoOwner):
@@ -215,10 +291,23 @@ class TamedDino(Dino):
         return True
     
     def set_neutered(self, neutered: bool):
-        self.binary.replace_boolean(self.object.find_property("bNeutered"), neutered)
-        self.neutered = neutered
-        self.update_binary()
-        self.update_object()
+        self.set_properties(bNeutered=neutered)
+
+    def set_imprint(self, percentage: float, imprinter_name: Optional[str] = None):
+        """Imprint the dino, 0 to 100. The game knows the imprinter by an account id beside the
+        name; it is dropped with a new name, so it never points at somebody else."""
+        self.stats.set_imprint(percentage)
+        if imprinter_name is not None and imprinter_name != self.object.get_property_value("ImprinterName"):
+            self.set_properties(ImprinterName=imprinter_name or None, ImprinterPlayerUniqueNetId=None)
+
+    def create_inventory(self, class_: Optional[str] = None) -> Inventory:
+        """Give a dino without an inventory (just tamed or generated) an empty one, as the game would
+        when it loads the dino. `class_` is only needed for a species `dino_factory` has none for."""
+        from .dino_factory import add_inventory
+        if self.inv_uuid is None or not self.save.is_in_db(self.inv_uuid):
+            add_inventory(self, class_)
+            self.reload()
+        return self.inventory
     
     def remove_item(self, item: UUID):
         self.inventory.remove_item(item)

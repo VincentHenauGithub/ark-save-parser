@@ -59,6 +59,8 @@ class DinoSpecies:
     # (base, per level): the affinity a wild dino of level L needs to be tamed
     # is base + per_level * (L - 1).
     tame_affinity: Optional[Tuple[float, float]] = None
+    # The class of the inventory a tame of it has; None: not known (or none, like a raft).
+    inventory: Optional[str] = None
 
     @staticmethod
     def of(dino: Dino) -> "DinoSpecies":
@@ -68,7 +70,10 @@ class DinoSpecies:
         status = dino.stats.object
         wild_team = None if dino.object.has_property("TamingTeamID") \
             else dino.object.get_property_value("TargetingTeam")
-        return DinoSpecies(status.blueprint, status.names[0], wild_team)
+        inventory = getattr(dino, "inv_uuid", None)         # a cryopod keeps the reference, not the inventory
+        known = inventory is not None and dino.save is not None and dino.save.is_in_db(inventory)
+        return DinoSpecies(status.blueprint, status.names[0], wild_team,
+                           inventory=dino.save.get_class_of_uuid(inventory) if known else None)
 
     def required_tame_affinity(self, level: int) -> Optional[float]:
         if self.tame_affinity is None:
@@ -82,7 +87,8 @@ def _species_table() -> Dict[str, DinoSpecies]:
     table = json.loads((files("arkparse.assets") / "dino_species.json").read_text())
     return {blueprint: DinoSpecies(entry["status_component"], entry["status_component_name"],
                                    entry.get("wild_team"),
-                                   tuple(entry["tame_affinity"]) if "tame_affinity" in entry else None)
+                                   tuple(entry["tame_affinity"]) if "tame_affinity" in entry else None,
+                                   entry.get("inventory"))
             for blueprint, entry in table.items()}
 
 
@@ -195,6 +201,28 @@ def build_wild_dino(save: "AsaSave", blueprint: str, species: DinoSpecies, dino_
     status_binary = _world_header(species.status_component, [species.status_component_name, actor_name],
                                   WORLD_STATUS_FLAGS, names, context) + status + _closing(names, status_uuid, 0)
     return dino_binary, status_binary
+
+
+def add_inventory(dino: "TamedDino", class_: Optional[str] = None) -> UUID:
+    """Write an empty inventory for a tamed dino without one; its uuid. See `TamedDino.create_inventory`."""
+    from arkparse.object_model.cryopods.embedded_writer import (
+        WORLD_STATUS_FLAGS, _world_header, save_name_writer, world_actor_name)
+
+    if class_ is None:
+        species = species_of(dino.object.blueprint)
+        class_ = species.inventory if species is not None else None
+    if class_ is None:
+        raise ValueError(f"The inventory class of {dino.object.blueprint} is not known")
+    save, uuid = dino.save, uuid4()
+    names = save_name_writer(save)
+    save.add_obj_to_db(uuid, _world_header(class_, [world_actor_name(class_), dino.object.names[0]],
+                                           WORLD_STATUS_FLAGS, names, save.save_context)
+                       + _property(names, "bInitializedMe", ("BoolProperty",), b"", flags=_BOOL_TRUE)
+                       + _property(names, "LastInventoryRefreshTime", ("DoubleProperty",),
+                                   struct.pack("<d", save.save_context.game_time))
+                       + _closing(names, uuid, 0))
+    dino.set_properties(MyInventoryComponent=("ObjectProperty", _reference(uuid)))
+    return uuid
 
 
 def generate(save: "AsaSave", blueprint: str, location: ActorTransform, level: Optional[int] = None,

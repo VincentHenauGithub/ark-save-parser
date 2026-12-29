@@ -102,11 +102,14 @@ class PropertyEditor:
     def put(self, name: str, encoded: Optional[bytes]) -> None:
         """Replace property `name` with `encoded` (a whole property, as built by the
         writer); None removes it. A new property goes in front of the others."""
+        if not encoded:
+            self.remove(name)
+            return
         span = self.find(name)
         if span is not None:
-            self.data = self.data[:span.start] + (encoded or b"") + self.data[span.end:]
+            self.data = self.data[:span.start] + encoded + self.data[span.end:]
             self.remove_duplicates(name, keep_first=True)
-        elif encoded:
+        else:
             self.data = self.data[:self.start] + encoded + self.data[self.start:]
 
     def remove_duplicates(self, name: str, keep_first: bool = True) -> None:

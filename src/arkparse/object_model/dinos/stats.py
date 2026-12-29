@@ -1,4 +1,4 @@
-from typing import Collection, List, Optional
+from typing import Collection, List, Mapping, Optional
 from dataclasses import dataclass
 from uuid import UUID
 
@@ -251,12 +251,29 @@ class DinoStats(ParsedObjectBase):
         prop = self.object.find_property("NumberOfLevelUpPointsApplied", stat.value)
         self.binary.replace_byte_property(prop, value)
 
-        new_level = self.base_stat_points.get_level()
+        new_level = self.base_stat_points.get_level() + self.mutated_stat_points.get_level()
         self.base_level = new_level
         prop = self.object.find_property("BaseCharacterLevel")
         self.binary.replace_u32(prop, new_level)
 
         self.update_binary()
+
+    def set_mutated_points(self, points: Mapping[ArkStat, int]):
+        """Make `points` the mutation points of the dino; a stat left out has none. The game
+        gives two per mutation, and counts them in the base level."""
+        from arkparse.parsing.object_properties import set_indexed_property
+        if any(not 0 <= p <= 255 for p in points.values()):
+            raise ValueError("Mutation points go from 0 to 255")
+        self.set_properties()           # refuses a dino in a cryopod
+        set_indexed_property(self.save, self.object.uuid, "NumberOfMutationsAppliedTamed", "ByteProperty",
+                             {stat.value: bytes([p]) for stat, p in points.items() if p})
+        self.set_properties(BaseCharacterLevel=self.base_stat_points.get_level() + sum(points.values()))
+
+    def set_imprint(self, percentage: float):
+        """How far the dino is imprinted, 0 to 100. `TamedDino.set_imprint` also sets by whom."""
+        if not 0 <= percentage <= 100:
+            raise ValueError("Imprint is a percentage from 0 to 100")
+        self.set_properties(DinoImprintingQuality=percentage / 100.0 if percentage else None)
 
     def modify_experience(self, value: int):
         prop = self.object.find_property("ExperiencePoints")

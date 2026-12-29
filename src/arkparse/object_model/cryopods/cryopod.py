@@ -1,5 +1,6 @@
 import json
 import os
+from contextlib import contextmanager
 from pathlib import Path
 from uuid import UUID
 from enum import Enum
@@ -24,6 +25,17 @@ from arkparse.parsing._legacy_parsing.ark_property import ArkProperty as LegacyA
 if TYPE_CHECKING:
     from arkparse.object_model.dinos.dino_id import DinoId
     from arkparse.object_model.misc.inventory import Inventory
+
+@contextmanager
+def _parser_logging():
+    """Everything the parser reads goes into the log, for the second look at what couldn't be read. Afterwards it is as it was, also when that fails too."""
+    was = ArkSaveLogger._log_level_states.get(ArkSaveLogger.LogTypes.PARSER.value, False) if ArkSaveLogger._log_level_states else False
+    ArkSaveLogger.set_log_level(ArkSaveLogger.LogTypes.PARSER, True)
+    try:
+        yield
+    finally:
+        ArkSaveLogger.set_log_level(ArkSaveLogger.LogTypes.PARSER, was)
+
 
 class EmbeddedCryopodData:
     class Item:
@@ -73,15 +85,14 @@ class EmbeddedCryopodData:
                             parser.structured_print()
                             ArkSaveLogger.parser_log(f"Made structured print of parser at error")
                             try:
-                                ArkSaveLogger.set_log_level(ArkSaveLogger.LogTypes.PARSER, True)
-                                objects = []
-                                parser.position = 4 if is_legacy else 12
-                                for _ in range(nr_of_obj):
-                                    objects.append(ArkGameObject(binary_reader=parser, from_custom_bytes=True))
-                                for obj in objects:
-                                    # parser.position += 8 if is_legacy else 0
-                                    obj.read_props_at_offset(parser, legacy=is_legacy)
-                                ArkSaveLogger.set_log_level(ArkSaveLogger.LogTypes.PARSER, False)
+                                with _parser_logging():
+                                    objects = []
+                                    parser.position = 4 if is_legacy else 12
+                                    for _ in range(nr_of_obj):
+                                        objects.append(ArkGameObject(binary_reader=parser, from_custom_bytes=True))
+                                    for obj in objects:
+                                        # parser.position += 8 if is_legacy else 0
+                                        obj.read_props_at_offset(parser, legacy=is_legacy)
                             except Exception as _:
                                 pass
                             raise e
@@ -118,9 +129,8 @@ class EmbeddedCryopodData:
                             ArkSaveLogger.error_log(f"Error reading saddle data: {e}")
                             parser.structured_print()
                             parser.store()
-                            ArkSaveLogger.set_log_level(ArkSaveLogger.LogTypes.PARSER, True)
-                            obj = ArkGameObject(binary_reader=parser, no_header=True)
-                            ArkSaveLogger.set_log_level(ArkSaveLogger.LogTypes.PARSER, False)
+                            with _parser_logging():
+                                obj = ArkGameObject(binary_reader=parser, no_header=True)
                             raise e
 
                     props_to_purge = ['ItemQuantity', 'ItemStatValues', 'bAllowRemovalFromInventory', 'SteamUserItemID', 'CustomItemName', 'OriginalItemDropLocation', 'EggGenderOverride', 'ItemCustomClass', 'EggDinoAncestors', \
@@ -173,17 +183,7 @@ class Cryopod(InventoryItem):
             # ArkSaveLogger.warning_log("Cryopod object is None, cannot parse embedded data")
             return
         
-        custom_item_data = self.object.get_array_property_value("CustomItemDatas")
-
-        dino_data = None
-        if custom_item_data is not None and len(custom_item_data) > 0:
-            dino_data = custom_item_data[0]
-            # Check for pelayoris cryopod mod data
-            if "Mod_C" in self.object.blueprint:
-                dino_data = custom_item_data[2] if len(custom_item_data) > 2 else None
-                # no dino if length of custom data is less than 3, empty??
-                if dino_data is None:
-                    return
+        dino_data = self.dino_data_of(self.object)
 
         self.embedded_data = EmbeddedCryopodData(dino_data) if dino_data is not None else None
 
@@ -231,8 +231,30 @@ class Cryopod(InventoryItem):
         self._parse()
         
 
+    @staticmethod
+    def dino_data_of(obj: ArkGameObject):
+        """The part of a cryopod's CustomItemDatas that is about the dino, None if there is none."""
+        datas = obj.get_array_property_value("CustomItemDatas") or []
+        at = 2 if "Mod_C" in obj.blueprint else 0               # the Pelayoris mod puts its own first
+        return datas[at] if len(datas) > at else None
+
+    @staticmethod
+    def utc_offset_of(dino_data) -> Optional[float]:
+        """`utc_offset`, from what `dino_data_of` gives: without reading the dino itself."""
+        doubles = dino_data.doubles if dino_data is not None else []
+        if len(doubles) < 7 or doubles[0] <= 0 or doubles[6] <= 0:
+            return None
+        return doubles[6] - doubles[0]
+
     def is_empty(self):
         return self.dino is None
+
+    @property
+    def utc_offset(self) -> Optional[float]:
+        """Real time (UTC, seconds since 1970) minus game time at the moment the dino went in, from
+        the clocks the game notes in the cryopod; None if there are none (empty, or some mods').
+        Game time stands still while the server is off, so this grows over the life of a server."""
+        return self.utc_offset_of(self.embedded_data.custom_data if self.embedded_data is not None else None)
 
     def __str__(self):
         if self.is_empty():
@@ -240,13 +262,15 @@ class Cryopod(InventoryItem):
         
         return "Cryopod(dino={}, lv={}, saddle={}, type={})".format(self.dino.get_short_name(), self.dino.stats.current_level, "no saddle" if self.saddle is None else self.saddle.get_short_name(), self.type.value if self.type is not None else "Unknown")
 
-    def to_json_obj(self):
+    def to_json_obj(self, utc_now: Optional[float] = None):
+        """`utc_now`: the moment the dino's `CanMate` and `MatingReadyIn` are about (`DinoApi.get_save_time_utc`). Left out, they
+        go by the clocks of this cryopod alone, and the wait can be too long (see `TamedDino.mating_ready_in`)."""
         base = super().to_json_obj()
 
         if self.is_empty():
             return base
         
-        base["Dino"] = self.dino.to_json_obj() if self.dino is not None else None
+        base["Dino"] = self.dino.to_json_obj(utc_now) if self.dino is not None else None
         base["Saddle"] = self.saddle.to_json_obj() if self.saddle is not None else None
         base["CryopodType"] = self.type.value if self.type is not None else None
         
