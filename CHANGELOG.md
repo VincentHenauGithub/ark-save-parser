@@ -23,6 +23,7 @@
 ### New: server settings and maps
 - `arkparse.config`: read and write Game.ini, GameUserSettings.ini and Engine.ini, with a catalogue of the settings and the game's loot tables.
 - FTP: a settings file is put up whole or not at all, and a save can be replaced.
+- A warning in the log when map coordinates are asked for on Crystal Isles or Deimos: those maps aren't measured yet, so the numbers differ from the game's.
 - Map pictures for Astraeos, Extinction, Genesis 2, Ragnarok, Scorched Earth, The Center and Valguero.
 
 ### Fixed
