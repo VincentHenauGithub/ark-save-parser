@@ -4,6 +4,7 @@
 
 ### Changed: check your code
 - `arkparse.loot` is now `arkparse.config.loot`: write `from arkparse.config.loot.model import CrateLoot`.
+- `StackableApi.get_all(AMMO)` gives only ammunition and `get_all(RESOURCE)` no longer does; `get_all()` gives all stacks. `get_by_class` is unchanged.
 - Python 3.11 or newer is needed. That was already so, because of numpy; now the package says it.
 - Armor, durability and insulation of equipment without a saved value now come from the game's own data, so some numbers differ from 0.7.1.
 
