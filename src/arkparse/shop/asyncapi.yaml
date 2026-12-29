@@ -361,7 +361,7 @@ components:
         required: [player, secs, qmul, bpmul, labs, ver]
         properties:
           player: {const: cat}
-          secs: {type: string, description: '`<tab>:<pages>` with commas between. The windows and `me` have 1', pattern: '^([a-z]+:\d+(,[a-z]+:\d+)*)?$'}
+          secs: {type: string, description: '`<tab>:<pages>` with commas between. A tab that is not in it has 1 page, so those can be left out to keep the line short', pattern: '^([a-z]+:\d+(,[a-z]+:\d+)*)?$'}
           labs:
             type: string
             description: |
