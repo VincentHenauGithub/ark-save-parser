@@ -11,6 +11,7 @@ from arkparse.parsing.struct.actor_transform import ActorTransform, MapCoords
 from arkparse.parsing.struct.ark_vector import ArkVector
 from arkparse.parsing.struct.ark_rotator import ArkRotator
 from arkparse.object_model.ark_game_object import ArkGameObject
+from arkparse.classes.dino_names import game_name
 from arkparse.enums import ArkDinoTrait
 from arkparse.utils.json_utils import DefaultJsonEncoder
 from .dino_ai_controller import DinoAiController
@@ -117,6 +118,15 @@ class Dino(ParsedObjectBase):
             return False
         
         return self.object.uuid == other.object.uuid and self.id_ == other.id_
+
+    @property
+    def game_name(self) -> Optional[str]:
+        """The game's own name of this dino, such as `Bloodstalker` for the class BogSpider; None when arkparse doesn't know it (mods)."""
+        return game_name(getattr(self.object, "blueprint", None) or getattr(self.object, "class_name", None) or "")
+
+    def get_game_name(self) -> str:
+        """The game's own name of this dino, or the short class name where `game_name` is None."""
+        return self.game_name or self.get_short_name()
 
     @property
     def location(self) -> ActorTransform:
@@ -277,6 +287,8 @@ class Dino(ParsedObjectBase):
                      "bIsCryopodded": self.is_cryopodded,
                      "bIsFemale": self.is_female,
                      "ShortName": self.get_short_name(),
+                     "GameName": self.get_game_name(),
+                     "IsGameNameKnown": self.game_name is not None,
                      "ClassName": "dino",
                      "ItemArchetype": self.object.blueprint if hasattr(self.object, "blueprint") else self.object.class_name if hasattr(self.object, "class_name") else "Unknown" }
 

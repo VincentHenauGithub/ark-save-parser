@@ -459,7 +459,12 @@ class JsonApi:
 
         ArkSaveLogger.api_log("Structures successfully exported.")
 
-    def export_items(self, dino_api: DinoApi = None, export_folder_path: str = Path.cwd() / "json_exports", include_engrams: bool = False, include_saddles_from_cryopods: bool = False):
+    def export_items(self, dino_api: DinoApi = None, export_folder_path: str = Path.cwd() / "json_exports", include_engrams: bool = False, include_saddles_from_cryopods: bool = False,
+                     all_item_classes: bool = False):
+        """
+        all_item_classes: also export structures as items, skins, costumes, dyes,
+            trophies and every other class whose name starts with PrimalItem.
+        """
         ArkSaveLogger.api_log("Exporting items...")
 
         # Parse and format items as JSON.
@@ -478,7 +483,8 @@ class JsonApi:
                     # filter below.
                     class_name, *_ = ArkGameObject.read_name(obj_uuid, byte_buffer)
 
-                    if "/PrimalItemArmor_" not in class_name and \
+                    if not (all_item_classes and class_name.rsplit("/", 1)[-1].startswith("PrimalItem")) and \
+                            "/PrimalItemArmor_" not in class_name and \
                             "/PrimalItem_" not in class_name and \
                             "/PrimalItemAmmo_" not in class_name and \
                             "/PrimalItemC4Ammo" not in class_name and \

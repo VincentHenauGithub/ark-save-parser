@@ -15,6 +15,7 @@ from arkparse.parsing.ark_binary_parser import ArkBinaryParser
 from arkparse.parsing.ark_property_container import ArkPropertyContainer
 from arkparse.saves.save_context import SaveContext
 from arkparse.logging import ArkSaveLogger
+from arkparse.utils.class_names import short_class_name
 
 from arkparse.parsing._legacy_parsing.ark_property import ArkProperty as LegacyArkProperty
 from arkparse.parsing._legacy_parsing.ark_binary_parser import ArkBinaryParser as LegacyArkBinaryParser
@@ -337,41 +338,7 @@ class ArkGameObject(ArkPropertyContainer):
         return class_name, string_name, extra_names, extra_offsets
     
     def get_short_name(self) -> str:
-        to_strip_end = [
-            "_C",
-            "_BP"
-        ]
-
-        to_strip_start = [
-            "PrimalItemResource_",
-            "PrimalItemAmmo_",
-            "BP_"
-        ]
-
-        to_replace = {
-            "_Character_BP": "",
-            "_ASA_C": "",
-            "StructureBP_": "",
-            "PrimalItemStructure_": "",
-            "PrimalItem_": "",
-            "PrimalItem": "",
-            "DinoCharacterStatus_BP": "Status",
-        }
-
-        short = self.blueprint.split('/')[-1].split('.')[0]
-
-        for old, new in to_replace.items():
-            short = short.replace(old, new)
-
-        for strip in to_strip_end:
-            if short.endswith(strip):
-                short = short[:-len(strip)]
-
-        for strip in to_strip_start:
-            if short.startswith(strip):
-                short = short[len(strip):]
-
-        return short
+        return short_class_name(self.blueprint)
     
     def __str__(self):
             return f"ArkGameObject(UUID: {self.uuid}, Blueprint: {self.blueprint}, Location: {self.location}, Properties: {len(self.properties)} properties)"
