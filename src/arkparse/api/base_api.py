@@ -85,7 +85,7 @@ class BaseApi(StructureApi):
         if keystone is None:
             keystone = self.__get_closest_to(all_structures, coords)
         keystone_owner = keystone.owner if keystone is not None else None
-        filtered_structures = {k: v for k, v in all_structures.items() if v.owner == keystone_owner}
+        filtered_structures = {k: v for k, v in all_structures.items() if v.owner.matches_or_unknown(keystone_owner)}
 
         return Base(keystone.object.uuid, filtered_structures) if keystone is not None else None
     

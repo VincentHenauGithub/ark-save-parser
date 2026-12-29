@@ -18,6 +18,7 @@
 - Structures: locks, power, skins and colors; more for turrets, generators, crop plots, signs, beds and death bags.
 - Tribes: admins, alliances, rank groups and a log you can search.
 - `StackableApi` counts what is in dedicated storage boxes.
+- `ObjectOwner.matches_or_unknown` says by name what `==` does: a missing tribe or player fits everybody.
 - `PlayerApi.left_out_players` and `left_out_tribes` list the records that couldn't be read, with the reason.
 - Wild dinos in version 10 hibernation stores are read.
 - Saves are read faster: opening one, everything that asks for certain classes, `BaseApi.get_all_bases` and the players of a server with many tribes.
