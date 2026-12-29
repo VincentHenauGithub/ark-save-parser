@@ -25,6 +25,7 @@
 ### New: server settings and maps
 - `arkparse.config`: read and write Game.ini, GameUserSettings.ini and Engine.ini, with a catalogue of the settings and the game's loot tables.
 - FTP: a settings file is put up whole or not at all, and a save can be replaced.
+- `arkparse.terrain`: ground height, water and floors. The terrain packs can't be downloaded yet.
 - Map pictures for Astraeos, Extinction, Genesis 2, Ragnarok, Scorched Earth, The Center and Valguero.
 
 ### Fixed
