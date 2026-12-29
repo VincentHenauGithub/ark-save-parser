@@ -1,11 +1,42 @@
 import os
+import time
 from pathlib import Path
-import errno
 import json
 from typing import Union
 from uuid import uuid4
 
 __TEMP_FILE_DIR_CLEARED = False
+
+# Files younger than this may belong to another program that is using arkparse right now.
+_LEFT_BEHIND_AFTER = 3600
+
+
+def _clear_left_behind(folder: Path) -> None:
+    """
+    Remove what earlier runs left in the temp folder.
+
+    Several programs may import arkparse at the same moment and clean up together, while others have files
+    in use or only just written. So recent files stay, and whatever can't be removed (locked, already
+    removed by another program) is left for a next time: cleaning up never keeps arkparse from loading.
+    """
+    def remove(item: Path) -> None:
+        try:
+            if item.is_dir() and not item.is_symlink():
+                for sub_item in item.iterdir():
+                    remove(sub_item)
+                item.rmdir()        # refused as long as something in it stays
+            elif time.time() - item.lstat().st_mtime > _LEFT_BEHIND_AFTER:
+                item.unlink()
+        except OSError:
+            pass
+
+    try:
+        items = list(folder.iterdir())
+    except OSError:                 # not there yet
+        return
+    for item in items:
+        remove(item)
+
 
 def __create_temp_files_folder():
     """
@@ -26,25 +57,7 @@ def __create_temp_files_folder():
 
     global __TEMP_FILE_DIR_CLEARED
     if not __TEMP_FILE_DIR_CLEARED:
-        # Clear the temp files directory if it exists
-        if temp_files_dir.exists():
-            for item in temp_files_dir.iterdir():
-                try:
-                    if item.is_file() or item.is_symlink():
-                        item.unlink()
-                    elif item.is_dir():
-                        for sub_item in item.iterdir():
-                            try:
-                                sub_item.unlink()
-                            except OSError as e:
-                                if e.errno != errno.EACCES:
-                                    raise
-                                # Ignore locked files
-                        item.rmdir()
-                except OSError as e:
-                    if e.errno != errno.EACCES:
-                        raise
-                    # Ignore locked files
+        _clear_left_behind(temp_files_dir)
         __TEMP_FILE_DIR_CLEARED = True
         
     temp_files_dir.mkdir(parents=True, exist_ok=True)

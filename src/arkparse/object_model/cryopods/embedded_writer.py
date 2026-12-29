@@ -113,9 +113,11 @@ def recorded_name_positions(parser: ArkBinaryParser) -> Iterator[List[int]]:
         return original(default=default, is_peek=is_peek)
 
     parser.read_name = read_name
+    parser.step_by_step = True
     try:
         yield positions
     finally:
+        parser.step_by_step = False
         del parser.read_name
 
 

@@ -9,6 +9,7 @@ class BinaryReaderBase:
         self.position = 0
         self.save_context = save_context if save_context else SaveContext()
         self.in_cryopod = False
+        self.step_by_step = False  # Read every value with its own call, for whoever follows along
 
     def get_position(self) -> int:
         return self.position

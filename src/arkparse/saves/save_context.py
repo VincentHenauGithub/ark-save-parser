@@ -29,6 +29,7 @@ class SaveContext:
         self._local = threading.local()
         self.generate_unknown: bool = False
         self._has_name_table: bool = False  # Cached flag for fast lookup
+        self.plain_names = None  # The name table sorted out by arkparse.parsing._plain_properties
         self.current_time = 0
         self.current_day = 0
 
@@ -36,6 +37,8 @@ class SaveContext:
         state = self.__dict__.copy()
         # threading.local is not supported by pickling: we exclude it from object state
         state.pop("_local", None)
+        # rebuilt from the names when it is needed
+        state["plain_names"] = None
         # we store current thread's value
         state["_generate_unknown_snapshot"] = self.generate_unknown
         return state
@@ -124,6 +127,7 @@ class SaveContext:
     def add_new_name(self, name: str, id: int = None) -> int:
         if id is not None:
             self.names[id] = name
+            self.plain_names = None  # this id may have meant another name
             return id
     
         new_id = random.randint(0, int(2**31 - 1))

@@ -8,6 +8,7 @@ if TYPE_CHECKING:
     from arkparse.parsing.property_reuse import PropertyReuse
 
 from arkparse.logging import ArkSaveLogger
+from arkparse.parsing import _plain_properties
 
 T = TypeVar('T')
 PRINT_DEPTH = 0
@@ -50,9 +51,17 @@ class ArkPropertyContainer:
         skipped_property = getattr(propertyClass, "SKIPPED_PROPERTY", None)
         ArkSaveLogger.reset_struct_path()
         # ArkSaveLogger.open_hex_view(True)
+        plain = (property_reuse is None and getattr(propertyClass, "PLAIN_LAYOUT", False)
+                 and _plain_properties.applies_to(byte_buffer))
         try:
             while byte_buffer.has_more() and byte_buffer.get_position() < next_object_index:
                 last_property_position = byte_buffer.get_position()
+                if plain:
+                    _plain_properties.read_plain(byte_buffer, self.properties, next_object_index, propertyClass,
+                                                 selected_names)
+                    last_property_position = byte_buffer.get_position()
+                    if not (byte_buffer.has_more() and last_property_position < next_object_index):
+                        break
                 if property_reuse is not None:
                     # Unchanged property from a previous parse of this object.
                     reused = property_reuse.match(last_property_position)
@@ -118,6 +127,14 @@ class ArkPropertyContainer:
         if self._prop_index is not None:
             return name in self._prop_index
         return any(property.name == name for property in self.properties)
+
+    def first_property_of(self, names: Collection[str]) -> Optional[str]:
+        """The first of `names` there is a property of, None without any."""
+        there = self._prop_index if self._prop_index is not None else {p.name for p in self.properties}
+        for name in names:
+            if name in there:
+                return name
+        return None
 
     def find_property(self, name: str, position: int = None) -> Optional['ArkProperty[T]']:
         # Fast path: use index if available

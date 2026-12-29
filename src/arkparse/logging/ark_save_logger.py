@@ -211,6 +211,12 @@ class ArkSaveLogger:
             write_config_file(ArkSaveLogger.__LOG_CONFIG_FILE_NAME, global_config)
 
     @staticmethod
+    def is_log_level_on(log_type: "ArkSaveLogger.LogTypes") -> bool:
+        if ArkSaveLogger._log_level_states is None:
+            ArkSaveLogger.__init_config()
+        return bool(ArkSaveLogger._log_level_states.get(log_type.value, False))
+
+    @staticmethod
     def disable_all_logs():
         if ArkSaveLogger._log_level_states is None:
             ArkSaveLogger.__init_config()

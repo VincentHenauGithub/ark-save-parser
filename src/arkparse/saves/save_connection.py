@@ -1,7 +1,6 @@
-import gc
+import shutil
 import sqlite3
 import sys
-from contextlib import contextmanager
 import uuid
 from uuid import UUID, SafeUUID
 from pathlib import Path
@@ -19,6 +18,7 @@ from arkparse.saves.header_location import HeaderLocation
 from arkparse.saves.save_context import SaveContext
 from arkparse.saves.save_reuse import binary_digest
 from arkparse.utils import TEMP_FILES_DIR
+from arkparse.utils.gc_pause import gc_paused
 
 if TYPE_CHECKING:
     from arkparse.saves.save_reuse import SaveReuse
@@ -41,35 +41,6 @@ def _is_parallel_enabled() -> bool:
 
 
 _PARALLEL_ENABLED = _is_parallel_enabled()
-
-
-_gc_pause_lock = threading.Lock()
-_gc_pause_depth = 0
-_gc_was_enabled = False
-
-
-@contextmanager
-def _gc_paused():
-    """Pause the cyclic garbage collector during a bulk parse.
-
-    Parsing allocates millions of long-lived objects, which keeps triggering
-    collections that traverse the whole (growing) heap, yet it creates no cyclic
-    garbage, so those passes find nothing. Nested and concurrent pauses share one
-    pause; the collector's previous state is restored when the last one ends.
-    """
-    global _gc_pause_depth, _gc_was_enabled
-    with _gc_pause_lock:
-        if _gc_pause_depth == 0:
-            _gc_was_enabled = gc.isenabled()
-            gc.disable()
-        _gc_pause_depth += 1
-    try:
-        yield
-    finally:
-        with _gc_pause_lock:
-            _gc_pause_depth -= 1
-            if _gc_pause_depth == 0 and _gc_was_enabled:
-                gc.enable()
 
 
 def _cache_satisfies(cached_obj, requested_selected: Optional[frozenset]) -> bool:
@@ -96,12 +67,20 @@ def object_parser(binary: bytes, save_context: SaveContext) -> ArkBinaryParser:
 
 def _parse_single_object(obj_uuid: UUID, class_name: str, binary_data: bytes, save_context: SaveContext,
                          selected_property_names: Optional[Collection[str]] = None,
-                         property_reuse: Optional[PropertyReuse] = None) -> Optional[ArkGameObject]:
+                         property_reuse: Optional[PropertyReuse] = None,
+                         failed_parses: Optional[Dict[str, int]] = None) -> Optional[ArkGameObject]:
     """Parse a single game object. Thread-safe for use in parallel parsing."""
     byte_buffer = object_parser(binary_data, save_context)
     return SaveConnection.parse_as_predefined_object(obj_uuid, class_name, byte_buffer,
                                                      selected_property_names=selected_property_names,
-                                                     property_reuse=property_reuse)
+                                                     property_reuse=property_reuse,
+                                                     failed_parses=failed_parses)
+
+
+# An object starts with the id of its class name and a number that belongs to it.
+_CLASS_START = 8
+# SQLite takes 32766 parameters; the rest is for the property names.
+_MAX_CLASS_PARAMS = 32000
 
 
 class EmptySaveError(ValueError):
@@ -116,7 +95,6 @@ class SaveConnection:
 
     nr_parsed = 0
     faulty_objects = 0
-    failed_parses: Dict[str, int] = {}
 
     def __init__(self, save_context: SaveContext, path: Path = None, contents: bytes = None, read_only: bool = False):
         # Thread lock for database operations
@@ -127,18 +105,21 @@ class SaveConnection:
         temp_save_path = TEMP_FILES_DIR / (str(uuid.uuid4()) + ".ark")
         self.parsed_objects: Dict[uuid.UUID, ArkGameObject] = {}
         self._class_cache: Dict[uuid.UUID, str] = {}
+        # Failures per class in this save: a class that keeps failing is skipped.
+        self.failed_parses: Dict[str, int] = {}
+        # The first bytes of the objects (their class), and the state of the database they were read at.
+        self._class_starts: List[bytes] = []
+        self._class_starts_at: Optional[int] = None
         # Previous parse of this save to take unchanged objects from (see AsaSave(previous_save=...))
         self.reuse: Optional["SaveReuse"] = None
 
-        if path is not None:
-            with open(path, 'rb') as file:
-                with open(temp_save_path, 'wb') as temp_file:
-                    temp_file.write(file.read())
-        elif contents is not None:
+        if contents is None:
+            if path is None:
+                raise ValueError("Either path or contents must be provided")
+            shutil.copyfile(path, temp_save_path)
+        else:
             with open(temp_save_path, 'wb') as temp_file:
                 temp_file.write(contents)
-        else:
-            raise ValueError("Either path or contents must be provided")
 
         self.save_dir = path.parent if path is not None else None
         self.sqlite_db = temp_save_path
@@ -149,6 +130,9 @@ class SaveConnection:
         # check_same_thread=False allows connection to be used from multiple threads
         # This is safe for read operations in parallel parsing
         self.connection = sqlite3.connect(conn_str, uri=True, check_same_thread=False)
+        # Nobody else opens this copy, so it stays locked. Otherwise SQLite locks it and looks for
+        # a journal at every query, which takes ten times as long as finding the object.
+        self.connection.execute("PRAGMA locking_mode=EXCLUSIVE")
 
         self.list_all_items_in_db()
         self.read_header()
@@ -275,17 +259,12 @@ class SaveConnection:
         return class_name
 
     def list_all_items_in_db(self):
-        query = "SELECT key, value FROM game"
         with self.connection as conn:
-            cursor = conn.execute(query)
-            name = cursor.description
-            rowCount = 0
-            for row in cursor:
-                rowCount += 1
-            ArkSaveLogger.save_log(f"Found {rowCount} items in game table")
+            count = conn.execute("SELECT COUNT(*) FROM game").fetchone()[0]
+            ArkSaveLogger.save_log(f"Found {count} items in game table")
 
         # get custom values
-        query = "SELECT key, value FROM custom"
+        query = "SELECT key FROM custom"
         with self.connection as conn:
             cursor = conn.execute(query)
             for row in cursor:
@@ -480,18 +459,49 @@ class SaveConnection:
 
     def get_all_present_classes(self):
         query = "SELECT value FROM game"
-        classes = []
+        classes = {}  # for its order: a list would be searched for every object
+        seen = set()
         with self.connection as conn:
             cursor = conn.execute(query)
             for row in cursor:
+                start = row[0][:_CLASS_START]
+                if start in seen:
+                    continue
+                if self._names_a_class(start):
+                    seen.add(start)
                 byte_buffer = object_parser(row[0], self.save_context)
                 # String-name-aware read: some objects store their class as an
                 # inline string instead of a name-table id, which a raw
                 # read_name() can't resolve (raises when generate_unknown is off).
                 class_name, *_ = ArkGameObject.read_name(None, byte_buffer)
-                if class_name not in classes:
-                    classes.append(class_name)
-        return classes
+                classes[class_name] = None
+        return list(classes)
+
+    def _names_a_class(self, start: bytes) -> bool:
+        """Whether the first bytes of an object tell its class: the id of a name. The
+        others hold it as text further on."""
+        return self.save_context.get_name(int.from_bytes(start[:4], "little")) is not None
+
+    def _class_filter_clause(self, blueprint_name_filter) -> Tuple[str, List[bytes]]:
+        """The class filter as an SQL condition, so that SQLite passes over the objects of
+        other classes: a parser for each of them takes far longer than the search itself.
+        Objects that have their class as text get through; the filter still sees those."""
+        if self._class_starts_at != self.connection.total_changes:
+            rows = self.connection.execute(f"SELECT DISTINCT substr(value, 1, {_CLASS_START}) FROM game")
+            self._class_starts = [row[0] for row in rows]
+            self._class_starts_at = self.connection.total_changes
+
+        wanted = []
+        for start in self._class_starts:
+            if self._names_a_class(start):
+                class_name, *_ = ArkGameObject.read_name(None, object_parser(start, self.save_context))
+                if not blueprint_name_filter(class_name):
+                    continue
+            wanted.append(start)
+
+        if len(wanted) == len(self._class_starts) or len(wanted) > _MAX_CLASS_PARAMS:
+            return "", []
+        return f"substr(value, 1, {_CLASS_START}) IN ({','.join('?' * len(wanted))})", wanted
 
     def get_custom_value(self, key: str) -> Optional['ArkBinaryParser']:
         query = f"SELECT value FROM custom WHERE key = ? LIMIT 1"
@@ -561,7 +571,8 @@ class SaveConnection:
 
         obj = SaveConnection.parse_as_predefined_object(obj_uuid, class_name, reader,
                                                        selected_property_names=requested_selected,
-                                                       property_reuse=property_reuse)
+                                                       property_reuse=property_reuse,
+                                                       failed_parses=self.failed_parses)
         if property_reuse is not None:
             reuse.stats.reused_properties += property_reuse.reused
 
@@ -575,21 +586,22 @@ class SaveConnection:
         if reader_config.blueprint_name_filter and not reader_config.blueprint_name_filter(class_name):
             return False
 
-        if SaveConnection.failed_parses.get(class_name, 0) >= 5:
-            if SaveConnection.failed_parses[class_name] == 5:
+        if self.failed_parses.get(class_name, 0) >= 5:
+            if self.failed_parses[class_name] == 5:
                 ArkSaveLogger.warning_log(f"Skipping parsing of class {class_name} due to previous errors")
-            SaveConnection.failed_parses[class_name] += 1
+            self.failed_parses[class_name] += 1
             self.faulty_objects += 1
             return False
         return True
 
     def get_game_objects(self, reader_config: GameObjectReaderConfiguration = GameObjectReaderConfiguration()) -> Dict[uuid.UUID, 'ArkGameObject']:
-        with _gc_paused():
+        with gc_paused():
             return self._get_game_objects(reader_config)
 
     def _get_game_objects(self, reader_config: GameObjectReaderConfiguration) -> Dict[uuid.UUID, 'ArkGameObject']:
         query = "SELECT key, value FROM game"
-        params: Tuple[bytes, ...] = ()
+        conditions: List[str] = []
+        params: List[bytes] = []
         game_objects = {}
         prop_ids = []
         selected_property_names = (
@@ -608,6 +620,12 @@ class SaveConnection:
             if id_ is not None:
                 prop_ids.append(id_.to_bytes(4, byteorder="little") + b'\x00\x00\x00\x00')
 
+        if reader_config.blueprint_name_filter:
+            clause, wanted = self._class_filter_clause(reader_config.blueprint_name_filter)
+            if clause:
+                conditions.append(clause)
+                params += wanted
+
         if prop_ids:
             # Let SQLite do the byte scan for the requested property names. This is
             # the same test `contains_any_pattern` would do in Python, but it runs
@@ -616,21 +634,23 @@ class SaveConnection:
             # A property name absent from the save's name table yields no pattern
             # (nothing could carry it); if *none* resolve, prop_ids is empty and no
             # WHERE clause is added, which keeps the old "no property filter" path.
-            query += " WHERE " + " OR ".join(["instr(value, ?) > 0"] * len(prop_ids))
-            params = tuple(prop_ids)
+            conditions.append("(" + " OR ".join(["instr(value, ?) > 0"] * len(prop_ids)) + ")")
+            params += prop_ids
 
         if excluded_prop_ids:
             # The same byte scan in reverse: rows whose blob carries any excluded
             # property name never reach Python at all.
-            clause = " AND ".join(["instr(value, ?) = 0"] * len(excluded_prop_ids))
-            query += (" AND " if prop_ids else " WHERE ") + clause
-            params = params + tuple(excluded_prop_ids)
+            conditions += ["instr(value, ?) = 0"] * len(excluded_prop_ids)
+            params += excluded_prop_ids
 
-        ArkSaveLogger.enter_struct("GameObjects")
+        if conditions:
+            query += " WHERE " + " AND ".join(conditions)
 
         reuse = self.reuse if (self.reuse is not None and self.reuse.enabled) else None
 
-        # Collect items from SQLite (single-threaded due to SQLite constraints)
+        # With several workers the binaries are collected first: SQLite is read by one thread.
+        # Otherwise each object is parsed as it is read, so that they aren't all in memory at once.
+        parallel = _PARALLEL_ENABLED and self._max_workers > 1
         items_to_parse: List[Tuple[UUID, str, bytes, Optional[PropertyReuse]]] = []
 
         with self.connection as conn:
@@ -690,13 +710,28 @@ class SaveConnection:
                     else:
                         reuse.stats.changed_objects += 1
                         property_reuse = reuse.property_reuse(old, binary_data)
-                items_to_parse.append((obj_uuid, class_name, binary_data, property_reuse))
+                if parallel:
+                    items_to_parse.append((obj_uuid, class_name, binary_data, property_reuse))
+                    continue
 
-        ArkSaveLogger.exit_struct()
+                ark_game_object = self.parse_as_predefined_object(obj_uuid, class_name,
+                                                                  object_parser(binary_data, self.save_context),
+                                                                  selected_property_names=selected_property_names,
+                                                                  property_reuse=property_reuse,
+                                                                  failed_parses=self.failed_parses)
+                if property_reuse is not None:
+                    reuse.stats.reused_properties += property_reuse.reused
+                if ark_game_object:
+                    game_objects[obj_uuid] = ark_game_object
+                    self.parsed_objects[obj_uuid] = ark_game_object
+                    self.nr_parsed += 1
+                    if self.nr_parsed % 25000 == 0:
+                        ArkSaveLogger.save_log(f"Nr parsed: {self.nr_parsed}")
+                else:
+                    self.faulty_objects += 1
 
-        # Parse objects - parallel when GIL disabled, sequential otherwise
         if items_to_parse:
-            if _PARALLEL_ENABLED and self._max_workers > 1:
+            if parallel:
                 # Parallel parsing with _max_workers (optimal for free-threaded Python)
                 ArkSaveLogger.save_log(f"Parsing {len(items_to_parse)} objects with {self._max_workers} workers...")
                 ctx = self.save_context
@@ -710,7 +745,8 @@ class SaveConnection:
                     obj_uuid, class_name, binary_data, property_reuse = item
                     obj = _parse_single_object(obj_uuid, class_name, binary_data, ctx,
                                                selected_property_names=selected_property_names,
-                                               property_reuse=property_reuse)
+                                               property_reuse=property_reuse,
+                                               failed_parses=self.failed_parses)
                     return obj_uuid, obj
                 
                 with ThreadPoolExecutor(max_workers=self._max_workers) as executor:
@@ -723,32 +759,17 @@ class SaveConnection:
                         self.nr_parsed += 1
                     else:
                         self.faulty_objects += 1
-            else:
-                # Sequential parsing (GIL enabled)
-                for obj_uuid, class_name, binary_data, property_reuse in items_to_parse:
-                    byte_buffer = object_parser(binary_data, self.save_context)
-                    ark_game_object = self.parse_as_predefined_object(obj_uuid, class_name, byte_buffer,
-                                                                      selected_property_names=selected_property_names,
-                                                                      property_reuse=property_reuse)
-                    
-                    if ark_game_object:
-                        game_objects[obj_uuid] = ark_game_object
-                        self.parsed_objects[obj_uuid] = ark_game_object
-                        self.nr_parsed += 1
-                        if self.nr_parsed % 25000 == 0:
-                            ArkSaveLogger.save_log(f"Nr parsed: {self.nr_parsed}")
-                    else:
-                        self.faulty_objects += 1
-
             if reuse is not None:
                 reuse.stats.reused_properties += sum(
                     item[3].reused for item in items_to_parse if item[3] is not None
                 )
         
         if self.faulty_objects > 0:
+            # Always told, also with the errors switched off; the switch stays as it was.
+            was_on = ArkSaveLogger.is_log_level_on(ArkSaveLogger.LogTypes.ERROR)
             ArkSaveLogger.set_log_level(ArkSaveLogger.LogTypes.ERROR, True)
             ArkSaveLogger.error_log(f"{self.faulty_objects} objects could not be parsed, if possible, please report this to the developers.")
-            ArkSaveLogger.set_log_level(ArkSaveLogger.LogTypes.ERROR, False)
+            ArkSaveLogger.set_log_level(ArkSaveLogger.LogTypes.ERROR, was_on)
         
         return game_objects
 
@@ -780,7 +801,10 @@ class SaveConnection:
     @staticmethod
     def parse_as_predefined_object(obj_uuid, class_name, byte_buffer: ArkBinaryParser,
                                    selected_property_names: Optional[Collection[str]] = None,
-                                   property_reuse: Optional[PropertyReuse] = None):
+                                   property_reuse: Optional[PropertyReuse] = None,
+                                   failed_parses: Optional[Dict[str, int]] = None):
+        if failed_parses is None:
+            failed_parses = {}
         try:
             obj = ArkGameObject(obj_uuid, class_name, byte_buffer,
                                 selected_property_names=selected_property_names,
@@ -811,11 +835,12 @@ class SaveConnection:
             # Notify any registered debug handler (e.g. the testbench dumper).
             ArkSaveLogger._notify_object_failure(obj_uuid, class_name, byte_buffer, e, kind="game")
 
-            SaveConnection.failed_parses[class_name] = SaveConnection.failed_parses.get(class_name, 0) + 1
-            ArkSaveLogger.warning_log(f"Failed parses for this class: {SaveConnection.failed_parses[class_name]}")
+            failed_parses[class_name] = failed_parses.get(class_name, 0) + 1
+            ArkSaveLogger.warning_log(f"Failed parses for this class: {failed_parses[class_name]}")
 
-            if SaveConnection.failed_parses[class_name] == 1:
+            if failed_parses[class_name] == 1:
                 ArkSaveLogger.error_log("Reparsing with logging:")
+                was_on = ArkSaveLogger.is_log_level_on(ArkSaveLogger.LogTypes.PARSER)
                 ArkSaveLogger.set_log_level(ArkSaveLogger.LogTypes.PARSER, True)
                 try:
                     ArkGameObject(obj_uuid, class_name, byte_buffer,
@@ -823,10 +848,10 @@ class SaveConnection:
                 except Exception as _:
                     ArkSaveLogger.set_log_level(ArkSaveLogger.LogTypes.PARSER, False)
                     ArkSaveLogger.open_hex_view(True)
+                finally:
+                    ArkSaveLogger.set_log_level(ArkSaveLogger.LogTypes.PARSER, was_on)
 
             if reraise:
                 raise Exception(f"Error parsing object {obj_uuid} of type {class_name}: {e}")
-        finally:
-            ArkSaveLogger.set_log_level(ArkSaveLogger.LogTypes.PARSER, False)
-            
+
         return None

@@ -1,7 +1,7 @@
 from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Callable, ClassVar, Dict, List, Optional, Set, Tuple, TypeVar, TYPE_CHECKING
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 
 from arkparse.logging import ArkSaveLogger
 
@@ -38,6 +38,7 @@ from arkparse.parsing.struct.ark_tribe_rank_group import ArkTribeRankGroup
 from arkparse.parsing.struct.ark_milestone_tree_level_and_index import ArkMilestoneTreeLevelAndIndex
 from arkparse.parsing.struct.ark_patrol_group_saved_data import ArkPatrolGroupSavedData
 
+from arkparse.parsing import _plain_properties
 from arkparse.parsing.ark_property_container import ArkPropertyContainer
 from arkparse.parsing.ark_set import ArkSet
 
@@ -56,12 +57,20 @@ T = TypeVar("T")
 # -------------------------------------------------------------------------------------------------
 
 @contextmanager
-def log_block(title: str):
+def _logged_block(title: str):
     ArkSaveLogger.enter_struct(title)
     try:
         yield
     finally:
         ArkSaveLogger.exit_struct()
+
+
+def log_block(title: str):
+    # The path only shows in the parser's log.
+    return _logged_block(title) if ArkSaveLogger._parser_log_enabled else _NO_BLOCK
+
+
+_NO_BLOCK = nullcontext()
 
 
 def log_property_read(key: str, vtype: ArkValueType, start_pos: int, data_size: int, value: Any, position: int) -> None:
@@ -163,6 +172,8 @@ _LOGGABLE_COMPLEX = {ArkValueType.Struct, ArkValueType.Array, ArkValueType.Map, 
 @dataclass
 class ArkProperty:
     SKIPPED_PROPERTY: ClassVar[object] = object()
+    # The layout that arkparse.parsing._plain_properties reads (older saves have another one).
+    PLAIN_LAYOUT: ClassVar[bool] = True
 
     name: str
     type: str
@@ -206,8 +217,9 @@ class ArkProperty:
             key = byte_buffer.read_name()
 
         if key is None or key == "None":
-            ArkSaveLogger.parser_log("Exiting struct (None marker) (pos = " + str(byte_buffer.get_position()) + " (hex: " + hex(byte_buffer.get_position()) + "))")
-            ArkSaveLogger.exit_struct()
+            if ArkSaveLogger._parser_log_enabled:
+                ArkSaveLogger.parser_log("Exiting struct (None marker) (pos = " + str(byte_buffer.get_position()) + " (hex: " + hex(byte_buffer.get_position()) + "))")
+                ArkSaveLogger.exit_struct()
 
             # Only skip the 4 trailing zeros if we haven't already reached the
             # declared struct boundary. When struct_end is known and we're right
@@ -224,9 +236,10 @@ class ArkProperty:
         start_data_position = byte_buffer.get_position()
 
         if value_type in _LOGGABLE_COMPLEX:
-            ArkSaveLogger.parser_log(
-                f"[prop={key};  type={value_type}; bin_pos={start_data_position}; size={data_size}; index_pos={position}]"
-            )
+            if ArkSaveLogger._parser_log_enabled:
+                ArkSaveLogger.parser_log(
+                    f"[prop={key};  type={value_type}; bin_pos={start_data_position}; size={data_size}; index_pos={position}]"
+                )
 
         if selected_property_names is not None and key not in selected_property_names:
             ArkProperty._skip_property_value(value_type, position, data_size, byte_buffer)
@@ -280,9 +293,12 @@ class ArkProperty:
         unknown = bb.read_byte() if spec.needs_unknown else 0
         meta_flag = unknown
         if spec.needs_pos_flag:
-            is_pos = bb.read_byte() == 1
+            unknown = bb.read_byte()
+            is_pos = unknown == 1
             position = bb.read_int() if is_pos else 0
             meta_flag = is_pos  # preserve original semantics of unknown_byte field for these types
+        if unknown & 2:                         # a property guid follows (Blueprint variables, saves written by the DevKit)
+            bb.set_position(bb.get_position() + 16)
         value_position = bb.get_position()
         value = spec.reader(bb)
 
@@ -309,7 +325,8 @@ class ArkProperty:
         _enum_byte_size = bb.read_byte()
         bb.validate_uint32(0)
         enum_name = bb.read_name()
-        ArkSaveLogger.parser_log(f"[ENUM: key={key}; value={ArkEnumValue(enum_name)}; start_pos={pre_read_pos}]")
+        if ArkSaveLogger._parser_log_enabled:
+            ArkSaveLogger.parser_log(f"[ENUM: key={key}; value={ArkEnumValue(enum_name)}; start_pos={pre_read_pos}]")
         value_position = bb.get_position()
         return ArkProperty(key, ArkValueType.Enum, position, data_size, ArkEnumValue(enum_name)), value_position
 
@@ -328,7 +345,8 @@ class ArkProperty:
         position = bb.read_int() if bb.read_byte() & 0x01 else 0  # HasArrayIndex
         value_position = bb.get_position()
         enum_name = bb.read_name()
-        ArkSaveLogger.parser_log(f"[ENUM: key={key}; value={ArkEnumValue(enum_name)}; start_pos={value_position}]")
+        if ArkSaveLogger._parser_log_enabled:
+            ArkSaveLogger.parser_log(f"[ENUM: key={key}; value={ArkEnumValue(enum_name)}; start_pos={value_position}]")
         return ArkProperty(key, ArkValueType.Enum, position, size, ArkEnumValue(enum_name)), value_position
 
     @staticmethod
@@ -424,7 +442,8 @@ class ArkProperty:
     # ---------------------------------------------------------------------------------------------
     @staticmethod
     def read_map_property(key: str, value_type_name: str, position: int, bb: "ArkBinaryParser", data_size: int) -> "ArkProperty":
-        ArkSaveLogger.parser_log(f"Reading map property {key} with value type {value_type_name} at position {position} with data size {data_size}")
+        if ArkSaveLogger._parser_log_enabled:
+            ArkSaveLogger.parser_log(f"Reading map property {key} with value type {value_type_name} at position {position} with data size {data_size}")
         key_type = bb.read_value_type_by_name()
         struct_names = bb.read_uint32()
         map_name = "None"
@@ -444,15 +463,17 @@ class ArkProperty:
                 bb.read_int()
                 enum_key_path = bb.read_name()
                 bb.read_int()
-                ArkSaveLogger.parser_log(
-                    f"Enum-keyed map: enum={enum_key_type} ({enum_key_path})"
-                )
+                if ArkSaveLogger._parser_log_enabled:
+                    ArkSaveLogger.parser_log(
+                        f"Enum-keyed map: enum={enum_key_type} ({enum_key_path})"
+                    )
             value_type = bb.read_value_type_by_name()
             struct_names = bb.read_int()
             if struct_names > 0:
                 map_name = bb.read_name()
 
-        ArkSaveLogger.parser_log(f"Map key type: {key_type}, value type: {value_type}, struct names: {struct_names}, map name: {map_name}")
+        if ArkSaveLogger._parser_log_enabled:
+            ArkSaveLogger.parser_log(f"Map key type: {key_type}, value type: {value_type}, struct names: {struct_names}, map name: {map_name}")
 
         data_size, position, read_pos, _ = ArkProperty.__read_struct_header(bb, 0, in_map=True, nr_of_struct_names=struct_names)
         start_of_data = bb.get_position() - 4
@@ -460,13 +481,16 @@ class ArkProperty:
         is_end_m4 = bb.position + data_size - 4 >= bb.size()
 
         if (not is_end and bb.peek_name(data_size) != "") and (bb.peek_name() != "" or (not is_end_m4 and bb.peek_name(data_size-4) != "")):
-            ArkSaveLogger.parser_log(f"Restoring position to {start_of_data} for MapStruct")
+            if ArkSaveLogger._parser_log_enabled:
+                ArkSaveLogger.parser_log(f"Restoring position to {start_of_data} for MapStruct")
             bb.set_position(bb.position - 4)
 
-        ArkSaveLogger.parser_log(f"Current position after map header: {bb.get_position()}, data size: {data_size}, expected end: {start_of_data + data_size}, buffer size: {bb.size()}")
+        if ArkSaveLogger._parser_log_enabled:
+            ArkSaveLogger.parser_log(f"Current position after map header: {bb.get_position()}, data size: {data_size}, expected end: {start_of_data + data_size}, buffer size: {bb.size()}")
 
         map_items = bb.read_uint32()
-        ArkSaveLogger.parser_log(f"Map has {map_items} items")
+        if ArkSaveLogger._parser_log_enabled:
+            ArkSaveLogger.parser_log(f"Map has {map_items} items")
 
         entries: List[ArkProperty] = []
         for _ in range(map_items):
@@ -479,7 +503,8 @@ class ArkProperty:
                     map_value = ArkProperty.read_property_value(value_type, bb)
                     entry = ArkProperty(f"{map_key}", value_type.name, 0, 0, map_value)
                     entries.append(entry)
-                    ArkSaveLogger.parser_log(f"Map entry: {map_key} -> {map_value}")
+                    if ArkSaveLogger._parser_log_enabled:
+                        ArkSaveLogger.parser_log(f"Map entry: {map_key} -> {map_value}")
                 else:
                     ArkSaveLogger.error_log(f"Unsupported map value type {value_type} in map {key}")
                     raise RuntimeError(f"Unsupported map value type {value_type} in map {key}")
@@ -600,8 +625,10 @@ class ArkProperty:
         if start_of_data + data_size != bb.get_position():
             print("Set read incorrectly, bytes left to read, expected:", start_of_data + data_size - bb.get_position())
 
-        ArkSaveLogger.parser_log(f"Read set property {key} with {count} values of type {value_type_name}")
-        ArkSaveLogger.parser_log(f"Set values: {values}")
+        if ArkSaveLogger._parser_log_enabled:
+            ArkSaveLogger.parser_log(f"Read set property {key} with {count} values of type {value_type_name}")
+        if ArkSaveLogger._parser_log_enabled:
+            ArkSaveLogger.parser_log(f"Set values: {values}")
 
         prop = ArkProperty(key, value_type_name, position, 0, ArkSet(value_type, values))
     
@@ -629,6 +656,8 @@ class ArkProperty:
         if array_type != "StructProperty":
             data_size = bb.read_uint32()
             end_of_struct = bb.read_byte()
+            if end_of_struct & 2:               # a property guid follows (Blueprint variables, saves written by the DevKit)
+                bb.set_position(bb.get_position() + 16)
             data_start_position = bb.get_position()
             array_length = bb.read_uint32()
         else:
@@ -644,7 +673,8 @@ class ArkProperty:
 
             is_end = bb.position + data_size - 4 > bb.size()
             if bb.peek_name() != "" or (not is_end and bb.peek_name(data_size-4) != ""):
-                ArkSaveLogger.parser_log(f"Restoring position to {data_start_position} for StructProperty")
+                if ArkSaveLogger._parser_log_enabled:
+                    ArkSaveLogger.parser_log(f"Restoring position to {data_start_position} for StructProperty")
                 bb.set_position(bb.position - 4)
 
             array_items = bb.read_uint32()
@@ -660,9 +690,10 @@ class ArkProperty:
             has_reader = ArkProperty._has_struct_reader(array_content_type)
 
             with log_block(f"Arr({array_content_type})"):
-                ArkSaveLogger.parser_log(
-                    f"[STRUCT ARRAY: key='none'; nr_of_value={array_items}; type={array_content_type}; bin_length={data_size}]"
-                )
+                if ArkSaveLogger._parser_log_enabled:
+                    ArkSaveLogger.parser_log(
+                        f"[STRUCT ARRAY: key='none'; nr_of_value={array_items}; type={array_content_type}; bin_length={data_size}]"
+                    )
                 struct_array = []
                 try:
                     for _ in range(array_items):
@@ -698,9 +729,10 @@ class ArkProperty:
 
         # Value array branch
         with log_block(f"Arr({array_type})"):
-            ArkSaveLogger.parser_log(
-                f"[VALUE ARRAY: key={key}; nr_of_values={array_length}; type={array_type}]"
-            )
+            if ArkSaveLogger._parser_log_enabled:
+                ArkSaveLogger.parser_log(
+                    f"[VALUE ARRAY: key={key}; nr_of_values={array_length}; type={array_type}]"
+                )
 
             if key == "MyPersistentBuffDatas":
                 value, _ = ArkProperty.read_struct_property(bb, array_length, key, True)
@@ -714,16 +746,18 @@ class ArkProperty:
                     else:
                         values.append(ArkProperty.read_property_value(ArkValueType.from_name(array_type), bb))
 
-                if array_type != "ByteProperty":
-                    for i, v in enumerate(values):
-                        ArkSaveLogger.parser_log(f"value {i}: {v}")
-                else:
-                    ArkSaveLogger.parser_log(f"Array value: {values}")
+                if ArkSaveLogger._parser_log_enabled:
+                    if array_type != "ByteProperty":
+                        for i, v in enumerate(values):
+                            ArkSaveLogger.parser_log(f"value {i}: {v}")
+                    else:
+                        ArkSaveLogger.parser_log(f"Array value: {values}")
 
                 prop = ArkProperty(key, type_, position, end_of_struct, values)
                 
 
-        ArkSaveLogger.parser_log(f"============ END Arr({array_type}) ============")
+        if ArkSaveLogger._parser_log_enabled:
+            ArkSaveLogger.parser_log(f"============ END Arr({array_type}) ============")
         return prop, start_values_pos
 
     # ---------------------------------------------------------------------------------------------
@@ -737,10 +771,12 @@ class ArkProperty:
             if nr_of_struct_names > 10:
                 ArkSaveLogger.warning_log(f"Too many struct names: {nr_of_struct_names}; reverting to reading one name")
                 nr_of_struct_names = 1
-            ArkSaveLogger.parser_log(f"reading {nr_of_struct_names} names")
+            if ArkSaveLogger._parser_log_enabled:
+                ArkSaveLogger.parser_log(f"reading {nr_of_struct_names} names")
             for i in range(nr_of_struct_names):
                 _new_name = bb.read_name()
-                ArkSaveLogger.parser_log(f"name {i}: {_new_name}")
+                if ArkSaveLogger._parser_log_enabled:
+                    ArkSaveLogger.parser_log(f"name {i}: {_new_name}")
                 bb.validate_uint32(0)
             data_size = bb.read_uint32()
             size_byte = bb.read_byte()  # V14 unknown byte
@@ -753,7 +789,8 @@ class ArkProperty:
             if read_pos:
                 position = bb.read_uint32()
 
-            ArkSaveLogger.parser_log(f"pos byte={size_byte}, pos read={read_pos}, position={position}, data size={data_size}")
+            if ArkSaveLogger._parser_log_enabled:
+                ArkSaveLogger.parser_log(f"pos byte={size_byte}, pos read={read_pos}, position={position}, data size={data_size}")
 
         return data_size, position, read_pos, size_byte
 
@@ -765,7 +802,8 @@ class ArkProperty:
                 value_position = bb.get_position()
                 return ArkProperty._read_struct_body(bb, data_size, struct_type, in_array), value_position
         else:
-            ArkSaveLogger.parser_log(f"Reading struct property {struct_type} with data size {data_size}")
+            if ArkSaveLogger._parser_log_enabled:
+                ArkSaveLogger.parser_log(f"Reading struct property {struct_type} with data size {data_size}")
             value_position = bb.get_position()
             return ArkProperty._read_struct_body(bb, data_size, struct_type, in_array), value_position
 
@@ -783,10 +821,12 @@ class ArkProperty:
                 ArkSaveLogger.parser_log("Exiting struct (None marker)")
                 return bb.read_name()
             if data_size <= 4:
-                ArkSaveLogger.parser_log(f"Reading struct {struct_type} as primitive value")
+                if ArkSaveLogger._parser_log_enabled:
+                    ArkSaveLogger.parser_log(f"Reading struct {struct_type} as primitive value")
                 return None
             if ark_struct_type in _STRUCT_READERS:
-                ArkSaveLogger.parser_log(f"Reading struct {struct_type} with data size {data_size}")
+                if ArkSaveLogger._parser_log_enabled:
+                    ArkSaveLogger.parser_log(f"Reading struct {struct_type} with data size {data_size}")
                 return _STRUCT_READERS[ark_struct_type](bb, data_size)
             if in_array:
                 # No dedicated reader for this struct type. Fall through to the
@@ -797,13 +837,15 @@ class ArkProperty:
                 # this is not by itself an error. Record the type once (quietly) so it
                 # is discoverable without the noise of a per-type warning.
                 if struct_type not in UNSUPPORTED_STRUCTS:
-                    ArkSaveLogger.parser_log(
-                        f"No dedicated reader for struct '{struct_type}' in array; "
-                        f"reading generically as a property list"
-                    )
+                    if ArkSaveLogger._parser_log_enabled:
+                        ArkSaveLogger.parser_log(
+                            f"No dedicated reader for struct '{struct_type}' in array; "
+                            f"reading generically as a property list"
+                        )
                     UNSUPPORTED_STRUCTS.append(struct_type)
 
-        ArkSaveLogger.parser_log(f"Reading struct {struct_type} with data size {data_size} as property list at position {bb.get_position()}")
+        if ArkSaveLogger._parser_log_enabled:
+            ArkSaveLogger.parser_log(f"Reading struct {struct_type} with data size {data_size} as property list at position {bb.get_position()}")
         # Fallback: struct as property list
         position = bb.get_position()
         props = ArkProperty.read_struct_properties(bb, struct_end=position + data_size)
@@ -820,23 +862,23 @@ class ArkProperty:
     @staticmethod
     def read_struct_properties(bb: "ArkBinaryParser", struct_end: int = -1) -> ArkPropertyContainer:
         props: List[ArkProperty] = []
-        struct_property = ArkProperty.read_property(bb, struct_end=struct_end)
-        if struct_property is not None:
-            ArkSaveLogger.parser_log(
-                f"Struct properties: {struct_property.name} {struct_property.type} {struct_property.value}"
-            )
-        while struct_property:
-            props.append(struct_property)
-            if bb.has_more():
-                struct_property = ArkProperty.read_property(bb, struct_end=struct_end)
-                if struct_property is not None:
-                    ArkSaveLogger.parser_log(
-                        f"Struct properties: {struct_property.name} {struct_property.type} {struct_property.value}"
-                    )
-            else:
+        plain = _plain_properties.applies_to(bb)
+        while not props or bb.has_more():
+            if plain:
+                _plain_properties.read_plain(bb, props, bb.size(), ArkProperty)
+                if props and not bb.has_more():
+                    break
+            struct_property = ArkProperty.read_property(bb, struct_end=struct_end)
+            if struct_property is None:
                 break
+            if ArkSaveLogger._parser_log_enabled:
+                ArkSaveLogger.parser_log(
+                    f"Struct properties: {struct_property.name} {struct_property.type} {struct_property.value}"
+                )
+            props.append(struct_property)
 
-        ArkSaveLogger.parser_log(f"Read {len(props)} struct properties")
+        if ArkSaveLogger._parser_log_enabled:
+            ArkSaveLogger.parser_log(f"Read {len(props)} struct properties")
         return ArkPropertyContainer(props)
 
     # ---------------------------------------------------------------------------------------------

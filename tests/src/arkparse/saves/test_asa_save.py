@@ -63,3 +63,17 @@ def test_modify_actor_transform(rag_limited: AsaSave, temp_file_folder: Path):
     assert at.get_distance_to(modified_location) < 100, (
         f"Actor transform should be close to the modified location, got {at.get_distance_to(modified_location)}"
     )
+
+
+def test_resetting_the_caches_lets_go_of_parsed_containers(rag_limited: AsaSave):
+    from arkparse.parsing.game_object_reader_configuration import GameObjectReaderConfiguration
+
+    config = GameObjectReaderConfiguration()
+    config.property_names = ["MyInventoryComponent"]
+    holder = next(o for o in rag_limited.save_connection.get_game_objects(config).values()
+                  if o.get_property_value("MyInventoryComponent") is not None)
+    inventory = UUID(holder.get_property_value("MyInventoryComponent").value)
+    assert rag_limited.get_container_of_inventory(inventory).uuid == holder.uuid
+    rag_limited.reset_caching()
+    assert rag_limited.containers is None
+    assert rag_limited.get_container_of_inventory(inventory).uuid == holder.uuid

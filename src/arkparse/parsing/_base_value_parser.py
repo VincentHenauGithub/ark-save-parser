@@ -18,6 +18,13 @@ _STRUCT_INT = struct.Struct('<i')
 _STRUCT_UINT32 = struct.Struct('<I')
 _STRUCT_NAME_PAIR = struct.Struct('<Ii')  # name_id (uint32) + always_zero (int32)
 
+def is_numbered(name: str) -> bool:
+    """Whether the int behind this name's id belongs to the name (behind any other name it means nothing)."""
+    if _HAS_FAST_READ_NAME:
+        return "NPCZoneVolume" in name or "NPCCountVolume" in name
+    return (name == "NPCZoneVolume" or "NPCZoneVolume_" in name or "_NPCZoneVolume" in name
+            or "NPCCountVolume" in name)
+
 def _fast_uuid_from_bytes(b: bytes) -> UUID:
     """Create UUID from bytes, bypassing __init__ validation for speed."""
     # Directly set the 'int' slot, avoiding __init__ overhead
@@ -214,7 +221,7 @@ class BaseValueParser(BinaryReaderBase):
                 # NOTE: For NPCZoneVolume names, the "always_zero" field is actually the hex suffix,
                 # NOT a zero. The Python fallback returns BEFORE reading always_zero.
                 # So we must NOT use new_pos (which skips always_zero), but pos+4 instead.
-                if "NPCZoneVolume" in name or "NPCCountVolume" in name:
+                if is_numbered(name):
                     self.position = pos + 4  # Only skip name_id, the next 4 bytes are the hex suffix
                     return name + "_" + hex(self.read_int())
                 
@@ -246,7 +253,7 @@ class BaseValueParser(BinaryReaderBase):
             ArkSaveLogger.open_hex_view()
             raise ValueError(f"Name is None, for name index {hex(name_id)} at position {pos}, generate_unknown is {self.save_context.generate_unknown}")
 
-        elif name == "NPCZoneVolume" or "NPCZoneVolume_" in name or "_NPCZoneVolume" in name or "NPCCountVolume" in name:
+        elif is_numbered(name):
             return name + "_" + hex(self.read_int())
 
         always_zero = self.read_int()

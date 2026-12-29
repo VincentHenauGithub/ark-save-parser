@@ -73,7 +73,8 @@ class ArkGameObject(ArkPropertyContainer):
         self.name_metadata = []
         if binary_reader:
             ArkSaveLogger.set_file(binary_reader, "debug.bin")
-            ArkSaveLogger.parser_log(f"Parsing object with UUID: {uuid}, Blueprint: {blueprint}, From custom bytes: {from_custom_bytes}, No header: {no_header}")
+            if ArkSaveLogger._parser_log_enabled:
+                ArkSaveLogger.parser_log(f"Parsing object with UUID: {uuid}, Blueprint: {blueprint}, From custom bytes: {from_custom_bytes}, No header: {no_header}")
             if not no_header:
                 if not from_custom_bytes:
                     self.uuid = uuid
@@ -81,15 +82,18 @@ class ArkGameObject(ArkPropertyContainer):
                     binary_reader.set_position(0)
 
                     self.blueprint, string_name, string_names, string_name_offsets = ArkGameObject.read_name(uuid, binary_reader)
-                    ArkSaveLogger.parser_log(f"Read Blueprint: {self.blueprint} (String name: {string_name})")
+                    if ArkSaveLogger._parser_log_enabled:
+                        ArkSaveLogger.parser_log(f"Read Blueprint: {self.blueprint} (String name: {string_name})")
 
                     sContext : SaveContext = binary_reader.save_context
                     self.location = sContext.get_actor_transform(uuid) or None
-                    ArkSaveLogger.parser_log(f"Retrieved actor location: {('Success' if self.location else 'Failed')}")
+                    if ArkSaveLogger._parser_log_enabled:
+                        ArkSaveLogger.parser_log(f"Retrieved actor location: {('Success' if self.location else 'Failed')}")
                 else:
                     self.uuid = binary_reader.read_uuid()
                     self.blueprint = binary_reader.read_string()
-                    ArkSaveLogger.parser_log(f"Read UUID: {self.uuid}, Blueprint: {self.blueprint}")
+                    if ArkSaveLogger._parser_log_enabled:
+                        ArkSaveLogger.parser_log(f"Read UUID: {self.uuid}, Blueprint: {self.blueprint}")
                 
                 binary_reader.validate_uint32(0)
                 if string_name:
@@ -105,21 +109,24 @@ class ArkGameObject(ArkPropertyContainer):
 
             try:
                 if not (no_header or string_name):
-                    ArkSaveLogger.parser_log(f"Reading names for object {self.blueprint} ({self.uuid})")
+                    if ArkSaveLogger._parser_log_enabled:
+                        ArkSaveLogger.parser_log(f"Reading names for object {self.blueprint} ({self.uuid})")
                     offsets = []
                     if not from_custom_bytes:
                         nr_names = binary_reader.read_int()
                         self.names, offsets = binary_reader.read_names(nr_names)
                     else:
                         self.names = binary_reader.read_strings_array()
-                        ArkSaveLogger.parser_log(f"Read {len(self.names)} names from custom bytes")
+                        if ArkSaveLogger._parser_log_enabled:
+                            ArkSaveLogger.parser_log(f"Read {len(self.names)} names from custom bytes")
 
                     self.name_metadata = []
                     for i, offset in enumerate(offsets):
                         self.name_metadata.append(_NameMetadata(self.names[i], offset, binary_reader.save_context.is_read_names_as_strings()))
 
                     for name in self.names:
-                        ArkSaveLogger.parser_log(f"Name: {name}")
+                        if ArkSaveLogger._parser_log_enabled:
+                            ArkSaveLogger.parser_log(f"Name: {name}")
 
                     if "AnimSequence" in self.blueprint:
                         return
@@ -131,7 +138,8 @@ class ArkGameObject(ArkPropertyContainer):
                     else:
                         self.unknown = binary_reader.read_short()
 
-                    ArkSaveLogger.parser_log(f"Section: {self.section}, Unknown: {self.unknown}")
+                    if ArkSaveLogger._parser_log_enabled:
+                        ArkSaveLogger.parser_log(f"Section: {self.section}, Unknown: {self.unknown}")
                     
                     if from_custom_bytes:
                         binary_reader.validate_uint16(0)
@@ -141,11 +149,13 @@ class ArkGameObject(ArkPropertyContainer):
                             ArkRotator(binary_reader)  # Placeholder for rotation data
 
                         self.properties_offset = binary_reader.read_uint32()
-                        ArkSaveLogger.parser_log(f"Properties offset: {self.properties_offset}")
+                        if ArkSaveLogger._parser_log_enabled:
+                            ArkSaveLogger.parser_log(f"Properties offset: {self.properties_offset}")
                         binary_reader.validate_uint32(0)
 
                 if not from_custom_bytes:
-                    ArkSaveLogger.parser_log(f"Reading properties for object {self.blueprint} ({self.uuid})")
+                    if ArkSaveLogger._parser_log_enabled:
+                        ArkSaveLogger.parser_log(f"Reading properties for object {self.blueprint} ({self.uuid})")
                     self.read_properties(
                         binary_reader,
                         self.parser_type,
