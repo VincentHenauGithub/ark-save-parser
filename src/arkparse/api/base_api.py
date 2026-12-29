@@ -101,7 +101,9 @@ class BaseApi(StructureApi):
                     out.append(ImportFile(str(file_path)))
         return out, base_file
     
-    def import_base(self, path: Path, location: ActorTransform = None) -> Base:
+    def import_base(self, path: Path, location: ActorTransform = None, yaw: float = None) -> Base:
+        """Import an exported base, its keystone at `location` (where it was exported when
+        None), turned to face `yaw` degrees when given."""
         uuid_translation_map = {}
         # interconnection_properties = [
         #     "PlacedOnFloorStructure",
@@ -193,7 +195,7 @@ class BaseApi(StructureApi):
 
         # input(f"Imported base with {len(structures)} structures, keystone {base.keystone.object.uuid} at {base.keystone.location}")
         if location is not None:
-            base.move_to(location, self.save)
+            base.move_to(location, self.save, yaw=yaw)
 
         return base
     

@@ -1,8 +1,9 @@
 import copy
-from typing import Dict, List
+from typing import Dict, List, Optional
 from uuid import UUID, uuid4
 from pathlib import Path
 import json
+import struct
 from importlib.resources import files
 
 from arkparse import Classes
@@ -110,12 +111,20 @@ class Base:
             raise ValueError(f"Cannot {action}: {len(hibernated)} of its structures are in the hibernation store "
                              f"(read only), e.g. {hibernated[0]}")
 
-    def move_to(self, new_location: ActorTransform, save: AsaSave = None):
+    def move_to(self, new_location: ActorTransform, save: AsaSave = None, yaw: float = None):
+        """Move the base so its keystone (or centre) lands on `new_location`. With `yaw`
+        (degrees), it is also turned about that point until the keystone faces that way;
+        without it, it keeps its heading."""
+        from arkparse.basegen.geometry import Quat
+
         if save is not None:
             self._refuse_if_hibernated("move the base in the save")
-        offset_x = new_location.x - self.location.x
-        offset_y = new_location.y - self.location.y
-        offset_z = new_location.z - self.location.z
+
+        turn = None
+        if yaw is not None:
+            current = Quat.of(self.keystone.location).yaw if self.keystone is not None else 0.0
+            turn = Quat.from_yaw(yaw - current)
+        pivot = (self.location.x, self.location.y, self.location.z)
 
         for _, structure in self.structures.items():
             if structure.location is None:
@@ -123,7 +132,12 @@ class Base:
             # A new transform: the old one is shared with the save context (and,
             # after a reparse, possibly with the previous save).
             moved = copy.copy(structure.location)
-            moved.update(moved.x + offset_x, moved.y + offset_y, moved.z + offset_z)
+            offset = (moved.x - pivot[0], moved.y - pivot[1], moved.z - pivot[2])
+            if turn is not None:
+                offset = turn.rotate(offset)
+                rotated = turn * Quat.of(moved)
+                moved.pitch, moved.roll, moved.yaw = rotated.x, rotated.y, rotated.z
+            moved.update(new_location.x + offset[0], new_location.y + offset[1], new_location.z + offset[2])
             structure.location = moved
 
         if save is not None:
@@ -215,6 +229,63 @@ class Base:
 
         return len(generators)
     
+    def get_forcefields(self) -> list[StructureWithInventory]:
+        """The base's Tek forcefields (StorageBox_TekShield)."""
+        return [s for s in self.structures.values() if s.object.blueprint.endswith("StorageBox_TekShield_C")]
+
+    def set_fuel_in_forcefields(self, save: AsaSave, nr_of_element: int = 50, radius: Optional[int] = None) -> int:
+        """Fill every Tek forcefield with `nr_of_element` element and, with `radius`, set its
+        shield radius (UserShieldRadiusUnits, the in-game slider). Returns how many."""
+        from arkparse.parsing.object_properties import set_properties
+        shields = self.get_forcefields()
+        for shield in shields:
+            if shield.inventory is None:
+                raise Exception("Forcefields must have an inventory!")
+            self.__set_new_inventory(save, shield, Classes.resources.Basic.element, nr_of_element)
+            shield.update_binary()
+            shield.inventory.update_binary()
+            if radius is not None:
+                set_properties(save, shield.object.uuid, UserShieldRadiusUnits=int(radius))
+                shield._binary = None
+                shield.object = save.get_game_object_by_id(shield.object.uuid)
+        return len(shields)
+
+    def switch_on(self, save: AsaSave) -> int:
+        """Make the base's turrets, generators and Tek forcefields work from the moment the save loads, whatever
+        state the pieces they were made from were in: switched on, turrets on their default targeting and range with
+        their bullets counted, and no clock ahead of the save's (a turret that last fired in the future, or fuel
+        last checked there). Call it after the ammo and fuel are in. Returns how many it set."""
+        from arkparse.parsing.object_properties import encode_property, property_editor
+        now = save.save_context.game_time
+        turrets = {t.object.uuid for t in self.get_turrets()}
+        per_gun = {Classes.structures.placed.turrets.heavy, Classes.structures.placed.turrets.auto,
+                   Classes.structures.placed.turrets.tek}
+        devices = self.get_turrets() + self.get_generators() + self.get_forcefields() \
+            + [s for s in self.structures.values() if s.object.blueprint.endswith("StructureTurretPlant_C")]
+        for device in {d.object.uuid: d for d in devices}.values():
+            uuid = device.object.uuid
+            obj = save.get_game_object_by_id(uuid)
+            editor = property_editor(save, save.get_parser_for_game_object(uuid).byte_buffer)
+            props = {"bContainerActivated": True}
+            if uuid in turrets and obj.blueprint in per_gun and getattr(device, "inventory", None) is not None:
+                props["NumBullets"] = sum(i.quantity for i in device.inventory.items.values())
+            elif "TurretPlant" not in obj.blueprint:
+                props["bHasFuel"] = True
+            for name in ("LastCheckedFuelTime", "LastActivatedTime", "LastDeactivatedTime", "LastEnterStasisTime",
+                         "LastFireTime", "LastLongReloadStartTime"):
+                value = obj.get_property_value(name)
+                if isinstance(value, float) and value > now:
+                    props[name] = ("DoubleProperty", struct.pack("<d", now))
+            for name, value in props.items():
+                editor.put(name, encode_property(editor, name, value))
+            if uuid in turrets:
+                for name in ("AISetting", "RangeSetting"):
+                    editor.remove(name)
+            save.modify_game_obj(uuid, editor.data)
+            device._binary = None
+            device.object = save.get_game_object_by_id(uuid)
+        return len(devices)
+
     def get_turrets(self, types: TurretType = TurretType.ALL) -> list[StructureWithInventory]:
         turrets = []
         for _, structure in self.structures.items():
