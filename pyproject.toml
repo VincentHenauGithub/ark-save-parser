@@ -16,7 +16,7 @@ authors = [
 ]
 description = "A package to parse and modify ark save files"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 classifiers = [
     "Programming Language :: Python :: 3",
     # Add additional classifiers as needed
