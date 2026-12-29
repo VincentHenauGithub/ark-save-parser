@@ -10,6 +10,7 @@ from arkparse.utils.json_utils import DefaultJsonEncoder
 
 from .__equipment import Equipment
 from .__equipment_with_durability import EquipmentWithDurability
+from .__game_stats import game_scale, raw_value
 from arkparse.classes.equipment import Weapons
 
 # Tek weapons gain 0.3% damage per internal stat point instead of the usual 1%.
@@ -49,6 +50,9 @@ class Weapon(EquipmentWithDurability):
 
     @staticmethod
     def damage_multiplier(bp: str) -> float:
+        known = game_scale(bp, ArkEquipmentStat.DAMAGE.value)
+        if known is not None:
+            return known * 100
         return 0.003 if bp in TEK_DAMAGE_BPS else 0.01
 
     def _get_damage_multiplier(self) -> float:
@@ -57,8 +61,7 @@ class Weapon(EquipmentWithDurability):
 
     def get_internal_value(self, stat: ArkEquipmentStat) -> int:
         if stat == ArkEquipmentStat.DAMAGE:
-            value = int(round((self.damage - 100.0) / self._get_damage_multiplier()))
-            return value if value >= 100 else 100
+            return raw_value(self.damage, 100.0, self._get_damage_multiplier() / 100)
         else:
             return super().get_internal_value(stat)    
         

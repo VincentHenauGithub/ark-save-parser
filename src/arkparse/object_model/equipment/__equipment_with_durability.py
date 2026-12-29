@@ -7,11 +7,13 @@ from arkparse.enums import ArkEquipmentStat
 from arkparse.classes.equipment import Armor as ArmorBps, Shields as ShieldBps, Saddles as SaddleBps, Weapons, Tools, Mek, ArmaDoggoGear as Arma
 
 from .__equipment import Equipment
+from .__game_stats import game_base, game_scale, raw_value
 from ...utils.json_utils import DefaultJsonEncoder
 
 _LOGGED_WARNINGS = set()
 
-# Durability gained per internal stat point, as a fraction of the base durability.
+# Durability gained per internal stat point, as a fraction of the base durability. Only for classes missing from the
+# game's own table (__game_stats).
 DURABILITY_SCALE = 0.00025
 # Tek armor scales less (cursed tek gloves at 3947 show 462 durability, tek
 # pants at 2316 show 395, both from a base of 300).
@@ -23,12 +25,18 @@ class EquipmentWithDurability(Equipment):
 
     @staticmethod
     def durability_scale(bp: str) -> float:
+        known = game_scale(bp, ArkEquipmentStat.DURABILITY.value)
+        if known is not None:
+            return known
         if bp in ArmorBps.tek.all_bps or bp in ArmorBps.cursed_tek.all_bps:
             return TEK_ARMOR_DURABILITY_SCALE
         return DURABILITY_SCALE
 
     @staticmethod
     def get_default_dura(bp: str) -> float:
+        known = game_base(bp, ArkEquipmentStat.DURABILITY.value)
+        if known:
+            return known
         if bp in ArmorBps.chitin.all_bps:
             return 50
         elif bp in ArmorBps.ghillie.all_bps or bp in ArmorBps.leather.all_bps or bp in ArmorBps.desert.all_bps:
@@ -130,8 +138,7 @@ class EquipmentWithDurability(Equipment):
     def get_internal_value(self, stat: ArkEquipmentStat) -> int:
         if stat == ArkEquipmentStat.DURABILITY:
             d = EquipmentWithDurability.get_default_dura(self.object.blueprint)
-            value = int((self.durability - d)/(d*EquipmentWithDurability.durability_scale(self.object.blueprint)))
-            return value if value >= d else d
+            return raw_value(self.durability, d, EquipmentWithDurability.durability_scale(self.object.blueprint))
         else:
             raise ValueError(f"Stat {stat} is not valid for {self.class_name}")
         

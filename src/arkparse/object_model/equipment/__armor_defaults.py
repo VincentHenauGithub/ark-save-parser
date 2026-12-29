@@ -1,8 +1,12 @@
 from arkparse.classes.equipment import Armor as ArmorBps
 from arkparse.logging import ArkSaveLogger
+from .__game_stats import game_base
 _LOGGED_WARNINGS = set()
 
 def _get_default_hypoT(bp: str):
+    known = game_base(bp, 5)
+    if known is not None:
+        return known
     resistances = {
         ArmorBps.cloth.shirt: 8,
         ArmorBps.cloth.pants: 8,
@@ -92,6 +96,9 @@ def _get_default_hypoT(bp: str):
         return 0
 
 def _get_default_hyperT(bp: str):
+    known = game_base(bp, 7)
+    if known is not None:
+        return known
     resistances = {
         ArmorBps.cloth.shirt: 15,
         ArmorBps.cloth.pants: 15,

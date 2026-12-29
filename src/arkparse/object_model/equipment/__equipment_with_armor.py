@@ -12,6 +12,7 @@ from arkparse.classes.equipment import Mek as MekBps
 from arkparse.classes.equipment import ArmaDoggoGear as Arma
 
 from .__equipment_with_durability import EquipmentWithDurability
+from .__game_stats import game_base, game_scale, raw_value
 from ...utils.json_utils import DefaultJsonEncoder
 
 _LOGGED_WARNINGS = set()
@@ -28,12 +29,18 @@ class EquipmentWithArmor(EquipmentWithDurability):
 
     @staticmethod
     def armor_scale(bp: str) -> float:
+        known = game_scale(bp, ArkEquipmentStat.ARMOR.value)
+        if known is not None:
+            return known
         if bp in ArmorBps.tek.all_bps or bp in ArmorBps.cursed_tek.all_bps:
             return TEK_ARMOR_SCALE
         return ARMOR_SCALE
 
     @staticmethod
     def get_default_armor(bp: str):
+        known = game_base(bp, ArkEquipmentStat.ARMOR.value)
+        if known:            # 0 (scuba, gas mask) keeps the neutral 1 below
+            return known
         if bp in ArmorBps.chitin.all_bps:
             return 50
         elif bp in ArmorBps.ghillie.all_bps:
@@ -108,8 +115,7 @@ class EquipmentWithArmor(EquipmentWithDurability):
     def get_internal_value(self, stat: ArkEquipmentStat) -> int:
         if stat == ArkEquipmentStat.ARMOR:
             d = EquipmentWithArmor.get_default_armor(self.object.blueprint)
-            value = int((self.armor - d)/(d*EquipmentWithArmor.armor_scale(self.object.blueprint)))
-            return value if value >= d else d
+            return raw_value(self.armor, d, EquipmentWithArmor.armor_scale(self.object.blueprint))
         else:
             return super().get_internal_value(stat)
         

@@ -1,9 +1,11 @@
 """Equipment stats read from internal stat values, checked against what the game shows."""
 import pytest
 
-from arkparse.classes.equipment import Armor as ArmorBps, Weapons
+from arkparse.classes.equipment import Armor as ArmorBps, Saddles as SaddleBps, Weapons
 from arkparse.enums import ArkEquipmentStat
-from arkparse.object_model.equipment import Armor, Weapon
+from arkparse.object_model.equipment import Armor, Saddle, Weapon
+from arkparse.object_model.equipment.__equipment_with_armor import EquipmentWithArmor
+from arkparse.object_model.equipment.__equipment_with_durability import EquipmentWithDurability
 
 
 class _Item:
@@ -48,3 +50,30 @@ def test_tek_armor_shown_value_round_trips():
     durability = item.get_actual_value(ArkEquipmentStat.DURABILITY, item.get_internal_value(ArkEquipmentStat.DURABILITY))
     assert armor == item.armor
     assert int(durability) == int(item.durability)
+
+
+@pytest.mark.parametrize("blueprint, armor, durability, cold, heat", [
+    # A plain item (every raw stat 0) shows its class's own values, as read from the game (DevKit, 2026-12-22).
+    (ArmorBps.fur.helmet, 40, 120, 52, -25),
+    (ArmorBps.flak.shirt, 100, 120, 15, -7),
+])
+def test_a_plain_item_shows_the_defaults_of_its_class(blueprint, armor, durability, cold, heat):
+    item = Armor.from_object(_Item(blueprint, {}))
+    assert (item.armor, item.durability) == (armor, durability)
+    assert (item.hypothermal_insulation, item.hyperthermal_insulation) == (cold, heat)
+    assert all(item.get_internal_value(stat) == 0 for stat in item.get_implemented_stats())
+
+
+def test_a_wide_saddle_gains_armor_at_half_the_rate():
+    half = Saddle.from_object(_Item(SaddleBps.stego, _stats(ARMOR=5000)))
+    full = Saddle.from_object(_Item(SaddleBps.rex, _stats(ARMOR=5000)))
+    assert (half.armor, full.armor) == (37.5, 50)
+
+
+def test_every_known_class_reads_the_games_own_base():
+    from arkparse.object_model.equipment.__game_stats import _table
+    for blueprint, row in _table().items():
+        if row.get("1", [0])[0]:
+            assert EquipmentWithArmor.get_default_armor(blueprint) == row["1"][0], blueprint
+        if row.get("2", [0])[0]:
+            assert EquipmentWithDurability.get_default_dura(blueprint) == row["2"][0], blueprint

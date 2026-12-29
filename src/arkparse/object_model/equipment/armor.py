@@ -11,6 +11,7 @@ from arkparse.utils.json_utils import DefaultJsonEncoder
 from .__equipment import Equipment
 from .__equipment_with_armor import EquipmentWithArmor
 from .__armor_defaults import  _get_default_hypoT, _get_default_hyperT
+from .__game_stats import raw_value
 
 
 class Armor(EquipmentWithArmor):
@@ -46,29 +47,17 @@ class Armor(EquipmentWithArmor):
 
     def get_internal_value(self, stat: ArkEquipmentStat) -> int:
         if stat == ArkEquipmentStat.HYPOTHERMAL_RESISTANCE:
-            if self.hypothermal_insulation == 0:
-                return 0
-            d = _get_default_hypoT(self.object.blueprint)
-            value = int((self.hypothermal_insulation - d)/(d*0.0002))
-            return value if value >= d else d
+            return raw_value(self.hypothermal_insulation, _get_default_hypoT(self.object.blueprint), 0.0002)
         elif stat == ArkEquipmentStat.HYPERTHERMAL_RESISTANCE:
-            if self.hyperthermal_insulation == 0:
-                return 0
-            d = _get_default_hyperT(self.object.blueprint)
-            value = int((self.hyperthermal_insulation - d)/(d*0.0002))
-            return value if value >= d else d
+            return raw_value(self.hyperthermal_insulation, _get_default_hyperT(self.object.blueprint), 0.0002)
         else:
             return super().get_internal_value(stat)
         
     def get_actual_value(self, stat: ArkEquipmentStat, internal_value: int) -> float:
         if stat == ArkEquipmentStat.HYPOTHERMAL_RESISTANCE:
-            if internal_value == 0:
-                return 0
             d = _get_default_hypoT(self.object.blueprint)
             return round(d*(0.0002*internal_value + 1), 1)
         elif stat == ArkEquipmentStat.HYPERTHERMAL_RESISTANCE:
-            if internal_value == 0:
-                return 0
             d = _get_default_hyperT(self.object.blueprint)
             return round(d*(0.0002*internal_value + 1), 1)
         else:
