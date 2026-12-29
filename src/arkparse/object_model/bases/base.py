@@ -45,18 +45,24 @@ class Base:
         average_x = 0
         average_y = 0
         average_z = 0
+        located = 0
 
         for _, structure in self.structures.items():
             if structure.location is None:
                 ArkSaveLogger.warning_log(f"Structure {structure.uuid} has no location: {structure.location}")
                 continue
+            located += 1
             average_x += structure.location.x
             average_y += structure.location.y
             average_z += structure.location.z
 
-        average_x /= len(self.structures)
-        average_y /= len(self.structures)
-        average_z /= len(self.structures)
+        if located == 0:
+            self.location = None
+            return
+
+        average_x /= located
+        average_y /= located
+        average_z /= located
 
         self.location = structs.ActorTransform(vector=structs.ArkVector(x=average_x, y=average_y, z=average_z))
 

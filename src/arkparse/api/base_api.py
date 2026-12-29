@@ -1,8 +1,9 @@
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Set
 from uuid import UUID, uuid4
 from pathlib import Path
 import os
 import json
+from math import floor
 
 from arkparse.api.structure_api import StructureApi
 from arkparse.parsing.struct.actor_transform import MapCoords
@@ -17,6 +18,36 @@ from arkparse.object_model.ark_game_object import ArkGameObject
 from arkparse.utils import ImportFile
 from arkparse.logging import ArkSaveLogger
 
+class _Grid:
+    """Structures by place, for many searches with one radius: each looks at the squares around
+    it instead of at every structure. Finds what `StructureApi.get_at_location` finds, in the same order."""
+
+    def __init__(self, structures: Dict[UUID, Structure], map: ArkMap, radius: float):
+        self.radius = radius
+        self.size = max(radius, 0.01)
+        self.squares: Dict[tuple, list] = {}
+        for index, (key, structure) in enumerate(structures.items()):
+            if structure.location is None or structure.location.in_cryopod:
+                continue
+            coords = structure.location.as_map_coords(map)
+            self.squares.setdefault(self.__square_of(coords), []).append((index, key, structure, coords))
+
+    def __square_of(self, coords: MapCoords) -> tuple:
+        return coords.sub_map_name, floor(coords.lat / self.size), floor(coords.long / self.size)
+
+    def get(self, coords: MapCoords) -> Dict[UUID, Structure]:
+        sub_map, lat, long = self.__square_of(coords)
+        found = []
+        # Two squares each way: rounding can put what is exactly `radius` away one further.
+        for x in range(lat - 2, lat + 3):
+            for y in range(long - 2, long + 3):
+                for index, key, structure, other in self.squares.get((sub_map, x, y), ()):
+                    if abs(other.lat - coords.lat) <= self.radius and abs(other.long - coords.long) <= self.radius:
+                        found.append((index, key, structure))
+        found.sort(key=lambda item: item[0])
+        return {key: structure for _, key, structure in found}
+
+
 class BaseApi(StructureApi):
     def __init__(self, save, map: ArkMap = None):
         super().__init__(save)
@@ -27,6 +58,8 @@ class BaseApi(StructureApi):
         closest_dist = None
 
         for key, structure in structures.items():
+            if structure.location is None:
+                continue
             s_coords = structure.location.as_map_coords(self.map)
             dist = s_coords.distance_to(coords)
             if closest is None or dist < closest_dist:
@@ -36,19 +69,17 @@ class BaseApi(StructureApi):
         return closest
     
     def get_base_at(self, coords: MapCoords, radius: float = 0.3, owner_tribe_id = None, keystone: Structure = None, owner_tribe_name = None) -> Base:
-        structures = self.get_at_location(self.map, coords, radius)
+        return self.__base_of(self.get_at_location(self.map, coords, radius), coords, owner_tribe_id, keystone, owner_tribe_name)
+
+    def __base_of(self, structures: Dict[UUID, Structure], coords: MapCoords, owner_tribe_id = None, keystone: Structure = None, owner_tribe_name = None) -> Optional[Base]:
+        """The base that `structures`, those around `coords`, belong to."""
         if structures is None or len(structures) == 0:
             return None
         
-        all_structures: Dict[UUID, Structure] = {}
-        connected = self.get_connected_structures(structures)
-        for key, structure in structures.items():
-            all_structures[key] = structure
-            for key, conn_structure in connected.items():
-                if key not in all_structures:
-                    all_structures[key] = conn_structure
+        all_structures = self.get_connected_structures(structures)
 
         if owner_tribe_id is not None or owner_tribe_name is not None:
+            # Pieces without an owner stay in: they would become a base of their own, with everybody's pieces in it.
             all_structures = {k: v for k, v in all_structures.items() if (v.owner.tribe_id == owner_tribe_id or v.owner.tribe_name == owner_tribe_name)}
 
         if keystone is None:
@@ -168,34 +199,29 @@ class BaseApi(StructureApi):
     
     def get_all_bases(self, only_connected: bool = False, radius: float = 0.3, min_structures: int = 10) -> List[Base]:
         all_bases: List[Base] = []
-        all_structures: Dict[UUID, Structure] = super().get_all()
-        visited_structures: List[UUID] = []
+        all_structures: Dict[UUID, Structure] = dict(super().get_all())
+        visited_structures: Set[UUID] = set()
+        around = None if only_connected else _Grid(all_structures, self.map, radius)
 
         for key, structure in all_structures.items():
-            base = None
             if key in visited_structures:
                 continue
-    
+
             if only_connected:
                 connected = self.get_connected_structures({key: structure})
                 base = Base(structure.uuid, connected)
+            elif structure.location is None:
+                continue
             else:
-                base = self.get_base_at(structure.location.as_map_coords(self.map), radius, structure.owner.tribe_id, structure)
+                coords = structure.location.as_map_coords(self.map)
+                base = self.__base_of(around.get(coords), coords, structure.owner.tribe_id, structure)
 
-            for structure in base.structures.values():
-                visited_structures.append(structure.uuid)
+            if base is None:
+                continue
+            visited_structures.update(structure.uuid for structure in base.structures.values())
 
-            
-            if base is not None and len(base.structures) >= min_structures:
+            if len(base.structures) >= min_structures:
                 all_bases.append(base)
                 ArkSaveLogger.api_log(f"Parsed base at {'Unknown' if base.location is None else base.keystone.location.as_map_coords(self.map)} with {len(base.structures)} structures, owner: {base.owner}")
 
         return all_bases
-
-                
-
-        
-
-    
-
-        
