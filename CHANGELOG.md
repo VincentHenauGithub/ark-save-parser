@@ -18,6 +18,8 @@
 - `StackableApi` counts what is in dedicated storage boxes.
 - Wild dinos in version 10 hibernation stores are read.
 - Saves are read faster: opening one, everything that asks for certain classes, `BaseApi.get_all_bases` and the players of a server with many tribes.
+- `EquipmentApi` also gives harpoon launchers, Tek railguns, electric prods, climbing picks and Goo guns (weapons), and Mek backpacks and Doggo saddles (saddles).
+- `JsonApi.export_items(all_item_classes=True)` also exports structures as items, skins, costumes, dyes, trophies and every other item class.
 
 ### New: server settings and maps
 - `arkparse.config`: read and write Game.ini, GameUserSettings.ini and Engine.ini, with a catalogue of the settings and the game's loot tables.
