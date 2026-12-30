@@ -1061,7 +1061,10 @@ class BridgeClient:
             except BridgeTimeout:                       # it may be in the pod by now
                 raise
             except BridgeError:                         # refused, so it still stands there: it was only made for the pod
-                self.destroy(id=dino)
+                try:
+                    self.destroy(id=dino)
+                except (BridgeError, BridgeTimeout) as e:       # what the caller has to know is why there is no pod
+                    log.warning("dino %s got no cryopod and may still stand there: %s", dino, e)
                 raise
             for m in merged.values():
                 m["added"] += 1

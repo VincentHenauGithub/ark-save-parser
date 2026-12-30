@@ -823,6 +823,9 @@ class FakeMod:
         if args.get("clear") == "1":
             inv.clear()
         made, failed = self._make_items(args.get("items", ""))
+        if self.version >= (0, 35):                     # none asked for is a failure, not an item of 0
+            failed += [it["path"] for it in made if it["qty"] < 1]
+            made = [it for it in made if it["qty"] > 0]
         cap = self.slot_limit.get(label)                # a full inventory: the game refuses the item
         short: List[str] = []
         done = 0
