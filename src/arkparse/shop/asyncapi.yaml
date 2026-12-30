@@ -1,7 +1,7 @@
 asyncapi: 3.0.0
 info:
   title: ArkparseShop
-  version: 0.13.0
+  version: 0.14.0
   license:
     name: MIT
   description: |
@@ -328,9 +328,9 @@ components:
               line: {type: integer, description: Longest command without `ScriptCommand ` in front}
               chunk: {type: integer, description: Characters in one part of a long answer}
       examples:
-        - payload: {proto: 1, mod: 0.13.0, map: TheIsland_WP, verbs: [hello, order, state, done, reject, cache, log, open, alive], reply: log, limits: {line: 466, chunk: 700}}
+        - payload: {proto: 1, mod: 0.14.0, map: TheIsland_WP, verbs: [hello, order, state, done, reject, cache, log, open, alive], reply: log, limits: {line: 466, chunk: 700}}
       x-lines:
-        - '[SH] a1b2.1 ok {"proto":1,"mod":"0.13.0","map":"TheIsland_WP","verbs":["hello","order","state","done","reject","cache","log","open","alive"],"reply":"log","limits":{"line":466,"chunk":700}}'
+        - '[SH] a1b2.1 ok {"proto":1,"mod":"0.14.0","map":"TheIsland_WP","verbs":["hello","order","state","done","reject","cache","log","open","alive"],"reply":"log","limits":{"line":466,"chunk":700}}'
     alive:
       title: alive
       x-since: '0.6'
@@ -371,9 +371,9 @@ components:
             description: |
               The names on the tabs, `|` between, **in this order**; empty: the tab is hidden. When the whole field is missing, the panel shows every tab with its own name.
 
-              `resource` `weapon` `armor` `saddle` `kit` `dino` `wild` `locate` `service` `bounty` `me` `admin` `scanner` `market` `board` `bag` `trait` `repair` `extras`
+              `resource` `weapon` `armor` `saddle` `kit` `dino` `wild` `locate` `service` `bounty` `me` `admin` `scanner` `market` `board` `bag` `trait` `repair` `extras` `heads`
 
-              A mod before 0.10 knows the first 16, one before 0.9 the first 13.
+              A mod before 0.14 knows the first 19, one before 0.10 the first 16, one before 0.9 the first 13.
           qmul: {type: string, description: 'What the price of gear is multiplied by for each of the six qualities, commas between', pattern: '^[\d.]+(,[\d.]+){5}$'}
           bpmul: {type: string, description: What the price of gear is multiplied by for a blueprint, pattern: '^[\d.]+$'}
           ver: {type: string, description: 'Your mark for this catalogue. Another one makes the panels read all pages again'}
@@ -456,6 +456,8 @@ components:
         | Traits | `traits` | yes | |
         | Repair | `repair` | | yes |
         | Extras | `extras` | | yes |
+        | Recolor, opened from Dino services, from 0.14 | `recolor` | | yes |
+        | Active Bounties, from 0.14 | `heads` | yes | yes |
 
         Page 1 has `of` and `ver` and goes last. An empty page is `;`. The mod gives a player only their own book, whatever the panel asks for.
         Times left are in seconds: the panel counts down itself.
@@ -463,7 +465,7 @@ components:
         type: object
         required: [player, rows]
         properties:
-          player: {type: string, pattern: '^(g_(buy|week|wipe|traits|wanted|ask(:[^ \n\t"\\%=~;|,&]{0,24})?|dbuy)|(sell|deaths|week|wipe|repair|extras|wanted|ask|dsell)_\d+)_[1-9]\d*$'}
+          player: {type: string, pattern: '^(g_(buy|week|wipe|traits|wanted|ask(:[^ \n\t"\\%=~;|,&]{0,24})?|dbuy|heads)|(sell|deaths|week|wipe|repair|extras|wanted|ask|dsell|recolor|heads)_\d+)_[1-9]\d*$'}
           rows:
             description: Depends on the view
             anyOf:
@@ -478,6 +480,8 @@ components:
               - {$ref: '#/components/schemas/bookTraits'}
               - {$ref: '#/components/schemas/bookRepair'}
               - {$ref: '#/components/schemas/bookExtras'}
+              - {$ref: '#/components/schemas/bookRecolor'}
+              - {$ref: '#/components/schemas/bookHeads'}
           of: {type: integer, minimum: 1, description: 'Page 1 only: how many pages there are now'}
           ver: {type: integer, description: 'Page 1 only: a new number every time'}
         dependencies: {of: [ver], ver: [of]}
@@ -631,6 +635,7 @@ components:
           - {$ref: '#/components/schemas/orderTrait'}
           - {$ref: '#/components/schemas/orderRepair'}
           - {$ref: '#/components/schemas/orderExtras'}
+          - {$ref: '#/components/schemas/orderRecolor'}
           - {$ref: '#/components/schemas/orderItem'}
           - {$ref: '#/components/schemas/orderKit'}
           - {$ref: '#/components/schemas/orderDino'}
@@ -718,8 +723,8 @@ components:
         properties:
           proto: {const: 1}
           mod: {type: string, description: Version of the mod}
-      examples: [{payload: {proto: 1, mod: 0.13.0}}]
-      x-lines: ['[SH] ev * boot {"proto":1,"mod":"0.13.0"}']
+      examples: [{payload: {proto: 1, mod: 0.14.0}}]
+      x-lines: ['[SH] ev * boot {"proto":1,"mod":"0.14.0"}']
     openedEvent:
       name: opened
       title: opened
@@ -1334,6 +1339,88 @@ components:
             - {name: xp, means: Its experience, pattern: '\d+'}
             - {name: theirs, means: '1: their own chibi, 0: not', pattern: '[01]'}
           example: c~771~@P/Items/Armor/Skin/ChibiDinos/PrimalItemSkin_ChibiDino_Rex~Chibi-Rex~3~600000~1
+    bookRecolor:
+      type: string
+      title: 'recolor: the dino beside them'
+      x-since: '0.14'
+      description: 'Own. The panel opens it for a row of the tab `service` whose cell for the text field says `*recolor`.'
+      x-rows:
+        - kind: d
+          means: The dino
+          cells:
+            - {name: kind, means: '`d`', pattern: d}
+            - {name: dino, means: 'Its number, for the order', pattern: '\S+'}
+            - {name: name, means: Its name, pattern: '.*'}
+            - {name: species, means: What it is, pattern: '.+'}
+            - {name: level, means: Its level, pattern: '\d+'}
+            - {name: colours, means: 'The colour numbers of its six parts, dots between; 0 is none', pattern: '\d+(\.\d+){5}'}
+            - {name: unused, means: 'Parts this species shows no colour on, as digits 0 to 5', pattern: '[0-5]*'}
+            - {name: price, means: Points, pattern: '\d+'}
+          example: d~771~Fang~Direwolf~75~41.0.0.0.57.86~123~300
+        - kind: x
+          means: No dino
+          cells:
+            - {name: kind, means: '`x`', pattern: x}
+            - {name: why, means: What the window says, pattern: '.+'}
+          example: x~No dino near you
+    bookHeads:
+      type: string
+      title: 'heads: active bounties'
+      x-since: '0.14'
+      description: |
+        For everybody: the head, the players and the bosses in any order; the panel sorts them by the last cell. Own: `m`, by which the panel knows the row about themselves.
+        Who paid for a bounty is not in it.
+      x-rows:
+        - kind: c
+          means: Head, always first
+          cells:
+            - {name: kind, means: '`c`', pattern: c}
+            - {name: where, means: 'Number of the catalogue row that tells where a player is; empty: no button', pattern: '\d*'}
+            - {name: where price, means: Its price, pattern: '\d*'}
+            - {name: least, means: 'The least bounty; empty: no button to add one', pattern: '\d*'}
+            - {name: players, means: How many rows `h`, pattern: '\d+'}
+            - {name: bosses, means: How many rows `k`, pattern: '\d+'}
+          example: c~172~500~500~2~1
+        - kind: h
+          means: A player
+          cells:
+            - {name: kind, means: '`h`', pattern: h}
+            - {name: player, means: Their id, pattern: '\d+'}
+            - {name: online, means: '1: online', pattern: '1?'}
+            - {name: name, means: Their name, pattern: '.+'}
+            - {name: '', means: Empty, pattern: ''}
+            - {name: streak, means: Kills or deaths in a row, pattern: '.*'}
+            - {name: left, means: Until the first bounty on them ends, pattern: '.*'}
+            - {name: kill, means: Points for the kill, pattern: '\d+'}
+            - {name: shop, means: Points the shop adds, pattern: '\d+'}
+            - {name: players' bounties, means: Points players put on them, pattern: '\d+'}
+            - {name: how many, means: How many bounties those are, pattern: '\d+'}
+            - {name: '', means: Empty, pattern: ''}
+            - {name: sum, means: 'All points, to sort by', pattern: '\d+'}
+          example: h~7~1~Nova~~11 kills in a row~5 h~300~700~2600~3~~3600
+        - kind: k
+          means: A boss
+          cells:
+            - {name: kind, means: '`k`', pattern: k}
+            - {name: boss, means: Your number for it, pattern: '\S+'}
+            - {name: '', means: Empty, pattern: ''}
+            - {name: name, means: Its name, pattern: '.+'}
+            - {name: '', means: Empty, pattern: ''}
+            - {name: '', means: Empty, pattern: ''}
+            - {name: level, means: Its level, pattern: '\d+'}
+            - {name: lat, means: Where it was seen, pattern: '-?[\d.]*'}
+            - {name: lon, means: Where it was seen, pattern: '-?[\d.]*'}
+            - {name: map, means: The part of the map, pattern: '.*'}
+            - {name: seen, means: When, pattern: '.*'}
+            - {name: '', means: Empty, pattern: ''}
+            - {name: points, means: 'Points for killing it, to sort by', pattern: '\d+'}
+          example: k~1~~Old Scarface~~~480~44.1~61.8~~10 min ago~~8000
+        - kind: m
+          means: Who is looking
+          cells:
+            - {name: kind, means: '`m`', pattern: m}
+            - {name: player, means: Their id, pattern: '\d+'}
+          example: m~8
 
     # -- orders ------------------------------------------------------------------------------------------------------------
     orderPanel:
@@ -1349,6 +1436,7 @@ components:
         quality: {type: string, pattern: '^\d+$', description: '0 (Primitive) to 5 (Ascendant)'}
         bp: {type: string, enum: ['0', '1'], description: A blueprint}
         name: {type: string, description: 'What the player typed in the text field. Tabs `service`, `bounty` and `admin`'}
+        t: {type: string, pattern: '^\d+$', description: '*(0.14)* The button Where of the tab Active Bounties: `player` of a row `h`, in place of a typed name'}
         female: {type: string, enum: ['0', '1'], description: 'Tab `dino`: the sex; missing for any'}
         stats: {type: string, description: 'Tab `dino`: extra stats from `psplit`, such as `HEALTH:10,MELEE_DAMAGE:10`'}
     orderLook:
@@ -1362,7 +1450,7 @@ components:
         view:
           description: 'The view, or `none` when the player stops looking. From 0.13 `ask:` with what was typed in the search field'
           anyOf:
-            - {type: string, enum: [buy, sell, deaths, week, wipe, traits, repair, extras, wanted, ask, dbuy, dsell, none]}
+            - {type: string, enum: [buy, sell, deaths, week, wipe, traits, repair, extras, wanted, ask, dbuy, dsell, recolor, heads, none]}
             - {type: string, pattern: '^ask:[^ \n\t"\\%=~;|,&]{0,24}$'}
     orderMarket:
       type: object
@@ -1426,6 +1514,17 @@ components:
         player: *who
         what: {const: repair}
         all: {type: string, enum: ['0', '1'], description: '0: what is worn or on the hotbar, 1: everything'}
+        p: *shown
+    orderRecolor:
+      type: object
+      title: 'what=recolor: new colours for a dino'
+      x-since: '0.14'
+      required: [player, what, dino, c]
+      properties:
+        player: *who
+        what: {const: recolor}
+        dino: {type: string, description: '`dino` of the row `d`'}
+        c: {type: string, pattern: '^\d+(\.\d+){5}$', description: 'The colour numbers of all six parts, dots between'}
         p: *shown
     orderExtras:
       type: object

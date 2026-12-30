@@ -1,6 +1,6 @@
 # ArkparseShop
 
-Version 0.13.0
+Version 0.14.0
 
 **Contents:** [How it works](#how-it-works) · [Lines](#lines) · [Values](#values) · [Limits](#limits) · [After a server restart](#after-a-server-restart) · [Game log](#game-log) · [Commands](#commands) · [Events](#events) · [Shared parts](#shapes) · [Errors](#errors)
 
@@ -127,7 +127,7 @@ Version, map and commands of the mod.
 
 ```
 ScriptCommand SH a1b2.1 hello proto=1
-[SH] a1b2.1 ok {"proto":1,"mod":"0.13.0","map":"TheIsland_WP","verbs":["hello","order","state","done","reject","cache","log","open","alive"],"reply":"log","limits":{"line":466,"chunk":700}}
+[SH] a1b2.1 ok {"proto":1,"mod":"0.14.0","map":"TheIsland_WP","verbs":["hello","order","state","done","reject","cache","log","open","alive"],"reply":"log","limits":{"line":466,"chunk":700}}
 ```
 
 <a id="alive"></a>
@@ -193,7 +193,7 @@ Which tabs there are, their names and the numbers the panel counts with. `player
 | --- | --- | --- |
 | `player` *(required)* | `cat` |  |
 | `secs` *(required)* | text | `<tab>:<pages>` with commas between. A tab that is not in it has 1 page, so those can be left out to keep the line short |
-| `labs` *(required)* | text | The names on the tabs, `\|` between, **in this order**; empty: the tab is hidden. When the whole field is missing, the panel shows every tab with its own name.<br>`resource` `weapon` `armor` `saddle` `kit` `dino` `wild` `locate` `service` `bounty` `me` `admin` `scanner` `market` `board` `bag` `trait` `repair` `extras`<br>A mod before 0.10 knows the first 16, one before 0.9 the first 13. |
+| `labs` *(required)* | text | The names on the tabs, `\|` between, **in this order**; empty: the tab is hidden. When the whole field is missing, the panel shows every tab with its own name.<br>`resource` `weapon` `armor` `saddle` `kit` `dino` `wild` `locate` `service` `bounty` `me` `admin` `scanner` `market` `board` `bag` `trait` `repair` `extras` `heads`<br>A mod before 0.14 knows the first 19, one before 0.10 the first 16, one before 0.9 the first 13. |
 | `qmul` *(required)* | text | What the price of gear is multiplied by for each of the six qualities, commas between |
 | `bpmul` *(required)* | text | What the price of gear is multiplied by for a blueprint |
 | `ver` *(required)* | text | Your mark for this catalogue. Another one makes the panels read all pages again |
@@ -329,13 +329,15 @@ A window has two books, and the panel shows both together:
 | Traits | `traits` | yes |  |
 | Repair | `repair` |  | yes |
 | Extras | `extras` |  | yes |
+| Recolor, opened from Dino services, from 0.14 | `recolor` |  | yes |
+| Active Bounties, from 0.14 | `heads` | yes | yes |
 
 Page 1 has `of` and `ver` and goes last. An empty page is `;`. The mod gives a player only their own book, whatever the panel asks for. Times left are in seconds: the panel counts down itself.
 
 | Argument | Type | Meaning |
 | --- | --- | --- |
 | `player` *(required)* | text |  |
-| `rows` *(required)* | [buy: the market](#shape-bookbuy) or [sell: what a player can sell, and their offers](#shape-booksell) or [wanted: what players ask for](#shape-bookwanted) or [ask: what can be asked for](#shape-bookask) or [dbuy: dinos on the market](#shape-bookdinosbuy) or [dsell: the dinos a player can sell](#shape-bookdinossell) or [week, wipe: leaderboards](#shape-bookboard) or [deaths: last deaths](#shape-bookdeaths) or [traits: gene scanners with a trait of your choice](#shape-booktraits) or [repair: worn gear](#shape-bookrepair) or [extras: crafting switch and chibi](#shape-bookextras) | Depends on the view |
+| `rows` *(required)* | [buy: the market](#shape-bookbuy) or [sell: what a player can sell, and their offers](#shape-booksell) or [wanted: what players ask for](#shape-bookwanted) or [ask: what can be asked for](#shape-bookask) or [dbuy: dinos on the market](#shape-bookdinosbuy) or [dsell: the dinos a player can sell](#shape-bookdinossell) or [week, wipe: leaderboards](#shape-bookboard) or [deaths: last deaths](#shape-bookdeaths) or [traits: gene scanners with a trait of your choice](#shape-booktraits) or [repair: worn gear](#shape-bookrepair) or [extras: crafting switch and chibi](#shape-bookextras) or [recolor: the dino beside them](#shape-bookrecolor) or [heads: active bounties](#shape-bookheads) | Depends on the view |
 | `of` | whole number<br>1 or more | Page 1 only: how many pages there are now |
 | `ver` | whole number | Page 1 only: a new number every time |
 
@@ -585,6 +587,7 @@ One of these:
 - [what=trait: a gene scanner with one trait](#shape-ordertrait)
 - [what=repair: repair gear](#shape-orderrepair)
 - [what=extras: crafting switch and chibi](#shape-orderextras)
+- [what=recolor: new colours for a dino](#shape-orderrecolor)
 - [what=item: an item (not from the panel)](#shape-orderitem)
 - [what=kit: a kit (not from the panel)](#shape-orderkit)
 - [what=dino: a dino (not from the panel)](#shape-orderdino)
@@ -675,7 +678,7 @@ The server started and the mod remembers nothing.
 | `mod` | text | Version of the mod |
 
 ```
-[SH] ev * boot {"proto":1,"mod":"0.13.0"}
+[SH] ev * boot {"proto":1,"mod":"0.14.0"}
 ```
 
 <a id="event-onopened"></a>
@@ -716,6 +719,7 @@ One of these:
 - [what=trait: a gene scanner with one trait](#shape-ordertrait)
 - [what=repair: repair gear](#shape-orderrepair)
 - [what=extras: crafting switch and chibi](#shape-orderextras)
+- [what=recolor: new colours for a dino](#shape-orderrecolor)
 - [what=item: an item (not from the panel)](#shape-orderitem)
 - [what=kit: a kit (not from the panel)](#shape-orderkit)
 - [what=dino: a dino (not from the panel)](#shape-orderdino)
@@ -1697,6 +1701,132 @@ A chibi they carry
 c~771~@P/Items/Armor/Skin/ChibiDinos/PrimalItemSkin_ChibiDino_Rex~Chibi-Rex~3~600000~1
 ```
 
+<a id="shape-bookrecolor"></a>
+
+### recolor: the dino beside them
+
+Own. The panel opens it for a row of the tab `service` whose cell for the text field says `*recolor`.
+
+text
+
+##### d
+
+The dino
+
+| Cell | Meaning | Looks like |
+| --- | --- | --- |
+| `kind` | `d` | `d` |
+| `dino` | Its number, for the order | `\S+` |
+| `name` | Its name | `.*` |
+| `species` | What it is | `.+` |
+| `level` | Its level | `\d+` |
+| `colours` | The colour numbers of its six parts, dots between; 0 is none | `\d+(\.\d+){5}` |
+| `unused` | Parts this species shows no colour on, as digits 0 to 5 | `[0-5]*` |
+| `price` | Points | `\d+` |
+
+```
+d~771~Fang~Direwolf~75~41.0.0.0.57.86~123~300
+```
+
+##### x
+
+No dino
+
+| Cell | Meaning | Looks like |
+| --- | --- | --- |
+| `kind` | `x` | `x` |
+| `why` | What the window says | `.+` |
+
+```
+x~No dino near you
+```
+
+<a id="shape-bookheads"></a>
+
+### heads: active bounties
+
+For everybody: the head, the players and the bosses in any order; the panel sorts them by the last cell. Own: `m`, by which the panel knows the row about themselves. Who paid for a bounty is not in it.
+
+text
+
+##### c
+
+Head, always first
+
+| Cell | Meaning | Looks like |
+| --- | --- | --- |
+| `kind` | `c` | `c` |
+| `where` | Number of the catalogue row that tells where a player is; empty: no button | `\d*` |
+| `where price` | Its price | `\d*` |
+| `least` | The least bounty; empty: no button to add one | `\d*` |
+| `players` | How many rows `h` | `\d+` |
+| `bosses` | How many rows `k` | `\d+` |
+
+```
+c~172~500~500~2~1
+```
+
+##### h
+
+A player
+
+| Cell | Meaning | Looks like |
+| --- | --- | --- |
+| `kind` | `h` | `h` |
+| `player` | Their id | `\d+` |
+| `online` | 1: online | `1?` |
+| `name` | Their name | `.+` |
+|  | Empty |  |
+| `streak` | Kills or deaths in a row | `.*` |
+| `left` | Until the first bounty on them ends | `.*` |
+| `kill` | Points for the kill | `\d+` |
+| `shop` | Points the shop adds | `\d+` |
+| `players' bounties` | Points players put on them | `\d+` |
+| `how many` | How many bounties those are | `\d+` |
+|  | Empty |  |
+| `sum` | All points, to sort by | `\d+` |
+
+```
+h~7~1~Nova~~11 kills in a row~5 h~300~700~2600~3~~3600
+```
+
+##### k
+
+A boss
+
+| Cell | Meaning | Looks like |
+| --- | --- | --- |
+| `kind` | `k` | `k` |
+| `boss` | Your number for it | `\S+` |
+|  | Empty |  |
+| `name` | Its name | `.+` |
+|  | Empty |  |
+|  | Empty |  |
+| `level` | Its level | `\d+` |
+| `lat` | Where it was seen | `-?[\d.]*` |
+| `lon` | Where it was seen | `-?[\d.]*` |
+| `map` | The part of the map | `.*` |
+| `seen` | When | `.*` |
+|  | Empty |  |
+| `points` | Points for killing it, to sort by | `\d+` |
+
+```
+k~1~~Old Scarface~~~480~44.1~61.8~~10 min ago~~8000
+```
+
+##### m
+
+Who is looking
+
+| Cell | Meaning | Looks like |
+| --- | --- | --- |
+| `kind` | `m` | `m` |
+| `player` | Their id | `\d+` |
+
+```
+m~8
+```
+
 <a id="shape-orderpanel"></a>
 
 ### what=panel: Buy on a tab of the catalogue
@@ -1712,6 +1842,7 @@ The panel always sends `stacks`, `quality` and `bp`, also where they mean nothin
 | `quality` *(not always)* | text | 0 (Primitive) to 5 (Ascendant) |
 | `bp` *(not always)* | `0` \| `1` | A blueprint |
 | `name` *(not always)* | text | What the player typed in the text field. Tabs `service`, `bounty` and `admin` |
+| `t` *(not always)* | text | *(0.14)* The button Where of the tab Active Bounties: `player` of a row `h`, in place of a typed name |
 | `female` *(not always)* | `0` \| `1` | Tab `dino`: the sex; missing for any |
 | `stats` *(not always)* | text | Tab `dino`: extra stats from `psplit`, such as `HEALTH:10,MELEE_DAMAGE:10` |
 
@@ -1723,7 +1854,7 @@ The panel always sends `stacks`, `quality` and `bp`, also where they mean nothin
 | --- | --- | --- |
 | `player` | whole number<br>0 or more | The survivor's number on the server (LinkedPlayerID), not the platform account |
 | `what` | `look` |  |
-| `view` | `buy` \| `sell` \| `deaths` \| `week` \| `wipe` \| `traits` \| `repair` \| `extras` \| `wanted` \| `ask` \| `dbuy` \| `dsell` \| `none` or text | The view, or `none` when the player stops looking. From 0.13 `ask:` with what was typed in the search field |
+| `view` | `buy` \| `sell` \| `deaths` \| `week` \| `wipe` \| `traits` \| `repair` \| `extras` \| `wanted` \| `ask` \| `dbuy` \| `dsell` \| `recolor` \| `heads` \| `none` or text | The view, or `none` when the player stops looking. From 0.13 `ask:` with what was typed in the search field |
 
 <a id="shape-ordermarket"></a>
 
@@ -1790,6 +1921,18 @@ The panel always sends `stacks`, `quality` and `bp`, also where they mean nothin
 | `player` | whole number<br>0 or more | The survivor's number on the server (LinkedPlayerID), not the platform account |
 | `what` | `repair` |  |
 | `all` | `0` \| `1` | 0: what is worn or on the hotbar, 1: everything |
+| `p` *(not always)* | text | The price the panel showed. Refuse when yours is higher, never take it as the price |
+
+<a id="shape-orderrecolor"></a>
+
+### what=recolor: new colours for a dino
+
+| Name | Type | Meaning |
+| --- | --- | --- |
+| `player` | whole number<br>0 or more | The survivor's number on the server (LinkedPlayerID), not the platform account |
+| `what` | `recolor` |  |
+| `dino` | text | `dino` of the row `d` |
+| `c` | text | The colour numbers of all six parts, dots between |
 | `p` *(not always)* | text | The price the panel showed. Refuse when yours is higher, never take it as the price |
 
 <a id="shape-orderextras"></a>
