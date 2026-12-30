@@ -34,6 +34,7 @@
 - Map pictures for Astraeos, Extinction, Genesis 2, Ragnarok, Scorched Earth, The Center and Valguero.
 
 ### Fixed
+- Uploaded equipment (`PlayerApi.cluster_data`) shows the stats of its class; durability was far too low. An uploaded item trait, Thrall glider or saddle of a mod no longer stops the cluster file from being read.
 - Asking a dino in a cryopod for its location made the box it is in vanish from searches by place, and could crash `BaseApi.get_all_bases`.
 - `StructureApi.remove_at_location` with only a tribe name or only an id also removed structures that have none.
 - `StructureApi.filter_by_owner(invert=True)` gave everything instead of the others.
