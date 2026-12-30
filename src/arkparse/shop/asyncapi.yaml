@@ -1,7 +1,7 @@
 asyncapi: 3.0.0
 info:
   title: ArkparseShop
-  version: 0.12.0
+  version: 0.13.0
   license:
     name: MIT
   description: |
@@ -81,6 +81,7 @@ channels:
       statePictures: {$ref: '#/components/messages/statePictures'}
       stateStatement: {$ref: '#/components/messages/stateStatement'}
       stateBook: {$ref: '#/components/messages/stateBook'}
+      stateGone: {$ref: '#/components/messages/stateGone'}
       cache: {$ref: '#/components/messages/cache'}
       open: {$ref: '#/components/messages/open'}
       done: {$ref: '#/components/messages/done'}
@@ -142,7 +143,9 @@ operations:
       - Catalogue: all pages first, the index `cat` last. The panel takes the pages when the index changes, so give it a new `ver` each time.
       - Window: page 1 last, with a new `ver`. The panel reads the pages again when page 1 has another `ver`.
 
-      The mod reads no value but `rows`, `ver` and `of` itself. A field nobody knows is kept and shown nowhere.
+      The mod reads no value but `rows`, `ver`, `of` and `gone` itself. A field nobody knows is kept and shown nowhere.
+
+      `gone=1` *(0.13)* makes the mod forget the page `player`, for one that nobody needs any more. An older mod keeps it as a page with a field `gone`.
     tags: [{name: What the panel shows}]
     x-errors: [bad_args]
     channel: {$ref: '#/channels/commands'}
@@ -153,6 +156,7 @@ operations:
       - {$ref: '#/channels/commands/messages/statePictures'}
       - {$ref: '#/channels/commands/messages/stateStatement'}
       - {$ref: '#/channels/commands/messages/stateBook'}
+      - {$ref: '#/channels/commands/messages/stateGone'}
     reply:
       channel: {$ref: '#/channels/gameLog'}
       messages:
@@ -324,9 +328,9 @@ components:
               line: {type: integer, description: Longest command without `ScriptCommand ` in front}
               chunk: {type: integer, description: Characters in one part of a long answer}
       examples:
-        - payload: {proto: 1, mod: 0.12.0, map: TheIsland_WP, verbs: [hello, order, state, done, reject, cache, log, open, alive], reply: log, limits: {line: 466, chunk: 700}}
+        - payload: {proto: 1, mod: 0.13.0, map: TheIsland_WP, verbs: [hello, order, state, done, reject, cache, log, open, alive], reply: log, limits: {line: 466, chunk: 700}}
       x-lines:
-        - '[SH] a1b2.1 ok {"proto":1,"mod":"0.12.0","map":"TheIsland_WP","verbs":["hello","order","state","done","reject","cache","log","open","alive"],"reply":"log","limits":{"line":466,"chunk":700}}'
+        - '[SH] a1b2.1 ok {"proto":1,"mod":"0.13.0","map":"TheIsland_WP","verbs":["hello","order","state","done","reject","cache","log","open","alive"],"reply":"log","limits":{"line":466,"chunk":700}}'
     alive:
       title: alive
       x-since: '0.6'
@@ -444,7 +448,7 @@ components:
         | Market, Buy | `buy` | yes | |
         | Market, Sell | `sell` | | yes |
         | Market, Wanted | `wanted` | yes | yes |
-        | Market, asking for something | `ask` | yes | yes |
+        | Market, asking for something | `ask:<typed>` from 0.13, `ask` before | yes | yes, as `ask_<player>` |
         | Market, dinos: Buy | `dbuy` | yes | |
         | Market, dinos: Sell | `dsell` | | yes |
         | Leaderboards | `week`, `wipe` | yes | yes |
@@ -459,7 +463,7 @@ components:
         type: object
         required: [player, rows]
         properties:
-          player: {type: string, pattern: '^(g_(buy|week|wipe|traits|wanted|ask|dbuy)|(sell|deaths|week|wipe|repair|extras|wanted|ask|dsell)_\d+)_[1-9]\d*$'}
+          player: {type: string, pattern: '^(g_(buy|week|wipe|traits|wanted|ask(:[^\s"\\%=~;|,&]{0,24})?|dbuy)|(sell|deaths|week|wipe|repair|extras|wanted|ask|dsell)_\d+)_[1-9]\d*$'}
           rows:
             description: Depends on the view
             anyOf:
@@ -481,13 +485,26 @@ components:
         - payload: {player: g_buy_1, rows: 'b~m12~0~Metal Ingot x80~~Resource~~+8%~30~28~7 days~~0;', of: 1, ver: 1798000100}
       x-lines:
         - 'ScriptCommand SH a1b2.10 state player=g_buy_1 rows=b~m12~0~Metal%20Ingot%20x80~~Resource~~+8%25~30~28~7%20days~~0; of=1 ver=1798000100'
+    stateGone:
+      title: 'state: forget a page'
+      summary: The mod throws the page away.
+      x-since: '0.13'
+      payload:
+        type: object
+        required: [player, gone]
+        properties:
+          player: {type: string, description: The name of the page}
+          gone: {const: '1'}
+      examples:
+        - payload: {player: 'g_ask:rex_1', gone: '1'}
+      x-lines: ['ScriptCommand SH a1b2.11 state player=g_ask:rex_1 gone=1']
     stateOk:
       title: Answer to state
       payload:
         type: object
-        required: [player, cached]
         properties:
           player: {type: string, description: 'The `player` you sent, as text'}
+          gone: {type: string, description: 'After `gone=1`, and then alone: the page that was thrown away'}
           cached: {type: object, additionalProperties: {type: string}, description: 'All other fields, as text'}
       examples:
         - payload: {player: '123456789', cached: {points: '1250'}}
@@ -701,8 +718,8 @@ components:
         properties:
           proto: {const: 1}
           mod: {type: string, description: Version of the mod}
-      examples: [{payload: {proto: 1, mod: 0.12.0}}]
-      x-lines: ['[SH] ev * boot {"proto":1,"mod":"0.12.0"}']
+      examples: [{payload: {proto: 1, mod: 0.13.0}}]
+      x-lines: ['[SH] ev * boot {"proto":1,"mod":"0.13.0"}']
     openedEvent:
       name: opened
       title: opened
@@ -1022,9 +1039,22 @@ components:
       type: string
       title: 'ask: what can be asked for'
       x-since: '0.11'
-      description: '`x` and `i` for everybody, sorted by name, items first. Own: the rows `h` and `m` of `wanted`.'
+      description: |
+        Own: the rows `h` and `m` of `wanted`.
+
+        **From 0.13 the player searches.** The panel looks at `ask:<typed>`: what is in the search field, in small letters, with `_` for a space and without what means something in a line.
+        `ask:` means less than 3 letters: only the own rows count then. For everybody goes `g_ask:<typed>_<page>`: a row `q`, then the rows `i` of what was found. The panel shows them in your order, 24 a page.
+        Many searches make many pages: throw old ones away with `gone=1`.
+
+        Before 0.13 the panel looks at `ask` and searches itself: send `x` and `i` of everything, sorted by name, items first.
       x-rows:
         - *closed
+        - kind: q
+          means: 'What was searched for, from 0.13'
+          cells:
+            - {name: kind, means: '`q`', pattern: q}
+            - {name: typed, means: 'The part of the view after `ask:`', pattern: '[^~;]*'}
+          example: q~rex
         - kind: i
           means: Something that can be asked for
           cells:
@@ -1329,7 +1359,11 @@ components:
       properties:
         player: *who
         what: {const: look}
-        view: {type: string, enum: [buy, sell, deaths, week, wipe, traits, repair, extras, wanted, ask, dbuy, dsell, none], description: 'The view, or `none` when the player stops looking'}
+        view:
+          description: 'The view, or `none` when the player stops looking. From 0.13 `ask:` with what was typed in the search field'
+          anyOf:
+            - {type: string, enum: [buy, sell, deaths, week, wipe, traits, repair, extras, wanted, ask, dbuy, dsell, none]}
+            - {type: string, pattern: '^ask:[^\s"\\%=~;|,&]{0,24}$'}
     orderMarket:
       type: object
       title: 'what=market: the player market'

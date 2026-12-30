@@ -1,6 +1,6 @@
 # ArkparseShop
 
-Version 0.12.0
+Version 0.13.0
 
 **Contents:** [How it works](#how-it-works) · [Lines](#lines) · [Values](#values) · [Limits](#limits) · [After a server restart](#after-a-server-restart) · [Game log](#game-log) · [Commands](#commands) · [Events](#events) · [Shared parts](#shapes) · [Errors](#errors)
 
@@ -127,7 +127,7 @@ Version, map and commands of the mod.
 
 ```
 ScriptCommand SH a1b2.1 hello proto=1
-[SH] a1b2.1 ok {"proto":1,"mod":"0.12.0","map":"TheIsland_WP","verbs":["hello","order","state","done","reject","cache","log","open","alive"],"reply":"log","limits":{"line":466,"chunk":700}}
+[SH] a1b2.1 ok {"proto":1,"mod":"0.13.0","map":"TheIsland_WP","verbs":["hello","order","state","done","reject","cache","log","open","alive"],"reply":"log","limits":{"line":466,"chunk":700}}
 ```
 
 <a id="alive"></a>
@@ -167,7 +167,9 @@ Order counts:
 - Catalogue: all pages first, the index `cat` last. The panel takes the pages when the index changes, so give it a new `ver` each time.
 - Window: page 1 last, with a new `ver`. The panel reads the pages again when page 1 has another `ver`.
 
-The mod reads no value but `rows`, `ver` and `of` itself. A field nobody knows is kept and shown nowhere.
+The mod reads no value but `rows`, `ver`, `of` and `gone` itself. A field nobody knows is kept and shown nowhere.
+
+`gone=1` *(0.13)* makes the mod forget the page `player`, for one that nobody needs any more. An older mod keeps it as a page with a field `gone`.
 
 #### state: a player
 
@@ -190,7 +192,7 @@ Which tabs there are, their names and the numbers the panel counts with. `player
 | Argument | Type | Meaning |
 | --- | --- | --- |
 | `player` *(required)* | `cat` |  |
-| `secs` *(required)* | text | `<tab>:<pages>` with commas between. The windows and `me` have 1 |
+| `secs` *(required)* | text | `<tab>:<pages>` with commas between. A tab that is not in it has 1 page, so those can be left out to keep the line short |
 | `labs` *(required)* | text | The names on the tabs, `\|` between, **in this order**; empty: the tab is hidden. When the whole field is missing, the panel shows every tab with its own name.<br>`resource` `weapon` `armor` `saddle` `kit` `dino` `wild` `locate` `service` `bounty` `me` `admin` `scanner` `market` `board` `bag` `trait` `repair` `extras`<br>A mod before 0.10 knows the first 16, one before 0.9 the first 13. |
 | `qmul` *(required)* | text | What the price of gear is multiplied by for each of the six qualities, commas between |
 | `bpmul` *(required)* | text | What the price of gear is multiplied by for a blueprint |
@@ -319,7 +321,7 @@ A window has two books, and the panel shows both together:
 | Market, Buy | `buy` | yes |  |
 | Market, Sell | `sell` |  | yes |
 | Market, Wanted | `wanted` | yes | yes |
-| Market, asking for something | `ask` | yes | yes |
+| Market, asking for something | `ask:<typed>` from 0.13, `ask` before | yes | yes, as `ask_<player>` |
 | Market, dinos: Buy | `dbuy` | yes |  |
 | Market, dinos: Sell | `dsell` |  | yes |
 | Leaderboards | `week`, `wipe` | yes | yes |
@@ -337,12 +339,22 @@ Page 1 has `of` and `ver` and goes last. An empty page is `;`. The mod gives a p
 | `of` | whole number<br>1 or more | Page 1 only: how many pages there are now |
 | `ver` | whole number | Page 1 only: a new number every time |
 
+#### state: forget a page *(since 0.13)*
+
+The mod throws the page away.
+
+| Argument | Type | Meaning |
+| --- | --- | --- |
+| `player` *(required)* | text | The name of the page |
+| `gone` *(required)* | `1` |  |
+
 #### Answer to state
 
 | Name | Type | Meaning |
 | --- | --- | --- |
-| `player` | text | The `player` you sent, as text |
-| `cached` | object: name to text | All other fields, as text |
+| `player` *(not always)* | text | The `player` you sent, as text |
+| `gone` *(not always)* | text | After `gone=1`, and then alone: the page that was thrown away |
+| `cached` *(not always)* | object: name to text | All other fields, as text |
 
 **Errors:** [`bad_args`](#errors)
 
@@ -379,6 +391,10 @@ ScriptCommand SH a1b2.9 state player=cat_me_1_123456789 rows=#~Tue%2029%20Dec~~-
 
 ```
 ScriptCommand SH a1b2.10 state player=g_buy_1 rows=b~m12~0~Metal%20Ingot%20x80~~Resource~~+8%25~30~28~7%20days~~0; of=1 ver=1798000100
+```
+
+```
+ScriptCommand SH a1b2.11 state player=g_ask:rex_1 gone=1
 ```
 
 ### `cache`
@@ -659,7 +675,7 @@ The server started and the mod remembers nothing.
 | `mod` | text | Version of the mod |
 
 ```
-[SH] ev * boot {"proto":1,"mod":"0.12.0"}
+[SH] ev * boot {"proto":1,"mod":"0.13.0"}
 ```
 
 <a id="event-onopened"></a>
@@ -1132,7 +1148,11 @@ m~w7~0~Metal Ingot~~~180~0~500~640~6 days~o
 
 ### ask: what can be asked for
 
-`x` and `i` for everybody, sorted by name, items first. Own: the rows `h` and `m` of `wanted`.
+Own: the rows `h` and `m` of `wanted`.
+
+**From 0.13 the player searches.** The panel looks at `ask:<typed>`: what is in the search field, in small letters, with `_` for a space and without what means something in a line. `ask:` means less than 3 letters: only the own rows count then. For everybody goes `g_ask:<typed>_<page>`: a row `q`, then the rows `i` of what was found. The panel shows them in your order, 24 a page. Many searches make many pages: throw old ones away with `gone=1`.
+
+Before 0.13 the panel looks at `ask` and searches itself: send `x` and `i` of everything, sorted by name, items first.
 
 text
 
@@ -1147,6 +1167,19 @@ Nothing here. Alone in the book
 
 ```
 x~The market is closed right now.
+```
+
+##### q
+
+What was searched for, from 0.13
+
+| Cell | Meaning | Looks like |
+| --- | --- | --- |
+| `kind` | `q` | `q` |
+| `typed` | The part of the view after `ask:` | `[^~;]*` |
+
+```
+q~rex
 ```
 
 ##### i
@@ -1690,7 +1723,7 @@ The panel always sends `stacks`, `quality` and `bp`, also where they mean nothin
 | --- | --- | --- |
 | `player` | whole number<br>0 or more | The survivor's number on the server (LinkedPlayerID), not the platform account |
 | `what` | `look` |  |
-| `view` | `buy` \| `sell` \| `deaths` \| `week` \| `wipe` \| `traits` \| `repair` \| `extras` \| `wanted` \| `ask` \| `dbuy` \| `dsell` \| `none` | The view, or `none` when the player stops looking |
+| `view` | `buy` \| `sell` \| `deaths` \| `week` \| `wipe` \| `traits` \| `repair` \| `extras` \| `wanted` \| `ask` \| `dbuy` \| `dsell` \| `none` or text | The view, or `none` when the player stops looking. From 0.13 `ask:` with what was typed in the search field |
 
 <a id="shape-ordermarket"></a>
 

@@ -101,6 +101,9 @@ class FakeShop:
     def _v_state(self, req_id, args):          # state player= [fields]: kept as text, in the place of what was there
         if "player" not in args:
             return self._err(req_id, "bad_args", "need player")
+        if "gone" in args:                     # a page nobody needs any more
+            self.cache.pop(self._pkey(args["player"]), None)
+            return self._ok(req_id, {"gone": args["player"]})
         entry = self.cache[self._pkey(args["player"])] = {k: v for k, v in args.items() if k != "player"}
         return self._ok(req_id, {"player": args["player"], "cached": entry})
 

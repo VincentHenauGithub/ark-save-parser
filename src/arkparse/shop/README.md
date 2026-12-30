@@ -2,7 +2,7 @@
 
 ArkparseShop is a points shop inside ARK: Survival Ascended. Players type `/shop` in the chat, look through your goods and click Buy. **The mod is only the window.** A program of your own runs the shop: it keeps the points, decides about each order and delivers. This page shows how to write that program in Python.
 
-This page describes mod version **0.12.0**. Features that need a newer mod than the first ones say so, like *(0.9)*. Nothing here needs 0.12: what that version changes for you is under [Versions](#versions).
+This page describes mod version **0.13.0**. Features that need a newer mod than the first ones say so, like *(0.9)*. Nothing here needs 0.12: what that version changes for you is under [Versions](#versions).
 
 Not using Python? [asyncapi.md](asyncapi.md) describes every command, answer and event of the mod.
 
@@ -294,6 +294,7 @@ It answers as the mod does, but it doesn't close without a sign of life and does
 
 ## Versions
 
+- **0.13:** asking for something begins with a search: the panel looks at `ask:<typed>` and no longer at `ask`. `state` with `gone=1` throws a page away.
 - **0.12:** a player's points and pages go to that player's game only; before, players nearby received them too. `open` and `order` want a number as player.
 - **0.11:** the event `opened`, and the market's pages Wanted and dinos.
 - **0.9:** the windows.

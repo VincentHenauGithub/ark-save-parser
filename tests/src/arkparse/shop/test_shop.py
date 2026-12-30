@@ -39,7 +39,7 @@ def test_thin_mod_order_cache_and_outcome():
 
 
 def test_the_fake_answers_as_the_mod_does():
-    """As tools/shop_mod/build_shop.py of the workbench builds it (0.12.0)."""
+    """As tools/shop_mod/build_shop.py of the workbench builds it (0.13.0)."""
     fake = FakeShop(players=[7])
     c = _client(fake)
     for verb, args, text in (("state", {"points": 1}, "need player"), ("open", {}, "need player (a number)"), ("open", {"player": "Bob"}, "need player (a number)"), ("done", {}, "need order"), ("reject", {"reason": "x"}, "need order"),
@@ -55,6 +55,13 @@ def test_the_fake_answers_as_the_mod_does():
     for n in range(301):
         c.done(f"o9-{n}")
     assert c.outcome("o9-0") is None and c.outcome("o9-1") == {"order": "o9-1", "done": True, "reason": "", "msg": ""}
+
+
+def test_a_page_nobody_needs_is_thrown_away():
+    c = _client(FakeShop(players=[7]))
+    c.push_state("g_ask:rex_1", rows="q~rex;", of=1, ver=3)
+    assert c.cached_state("g_ask:rex_1")["rows"] == "q~rex;"
+    assert c.push_state("g_ask:rex_1", gone=1) == {"gone": "g_ask:rex_1"} and c.cached_state("g_ask:rex_1") == {}
 
 
 def test_a_long_answer_comes_in_parts():
