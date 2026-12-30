@@ -940,6 +940,8 @@ class FakeMod:
         return [wire.reply_line(req_id, {"taken": taken, "left": there - taken})]
 
     # -- can a base defend itself (v0.29) -----------------------------------------------------
+    NO_POWER = ("Ballista", "Catapult", "Minigun", "Rocket", "Cannon", "Flamethrower", "Plant")      # turrets that shoot without a generator
+
     def _powered(self, st: Dict[str, Any]) -> bool:
         """Linked, over any number of pieces, to a generator that runs."""
         seen, todo = {st["id"]}, [st["id"]]
@@ -977,11 +979,12 @@ class FakeMod:
                 row["on"] = bool(st.get("active"))
             if burns:
                 row["fuel"] = self._fuelled(st)
-            if turret or uses:
+            power = uses or turret and not any(w in cls for w in self.NO_POWER)
+            if power:                                   # as the mod: left out for what needs none
                 row["powered"] = self._powered(st)
             if turret:
                 row["ammo"] = sum(i["qty"] for i in st.get("items", []) if any(w in i["class"] for w in ("Bullet", "Ammo", "ElementShard")))
-                row.update(range=st.get("range", 2), targets=st.get("targets", 1), ready=row["ammo"] > 0 and row["powered"])
+                row.update(range=st.get("range", 2), targets=st.get("targets", 1), ready=row["ammo"] > 0 and (not power or row["powered"]))
             rows.append(row)
         a, k = int(args.get("from", 0)), int(args.get("limit", 40))
         return [wire.reply_line(req_id, {"n": len(rows), "next": a + k if a + k < len(rows) else None, "rows": rows[a:a + k]})]
