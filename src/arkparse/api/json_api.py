@@ -55,6 +55,22 @@ class JsonApi:
             return 0
 
     @staticmethod
+    def _add_usual_stats(json_obj: Dict[str, Any], obj: ArkGameObject):
+        if "/PrimalItemArmor_" in obj.blueprint:
+            armor = obj.get_property_value("ItemStatValues", position=ArkEquipmentStat.ARMOR.value, default=0)
+            json_obj["Armor"] = JsonApi.get_actual_value(obj, ArkEquipmentStat.ARMOR, armor)
+            dura = obj.get_property_value("ItemStatValues", position=ArkEquipmentStat.DURABILITY.value, default=0)
+            json_obj["Durability"] = JsonApi.get_actual_value(obj, ArkEquipmentStat.DURABILITY, dura)
+            if "Saddle" not in obj.blueprint:
+                hypo = obj.get_property_value("ItemStatValues", position=ArkEquipmentStat.HYPOTHERMAL_RESISTANCE.value, default=0)
+                json_obj["HypothermalResistance"] = JsonApi.get_actual_value(obj, ArkEquipmentStat.HYPOTHERMAL_RESISTANCE, hypo)
+                hyper = obj.get_property_value("ItemStatValues", position=ArkEquipmentStat.HYPERTHERMAL_RESISTANCE.value, default=0)
+                json_obj["HyperthermalResistance"] = JsonApi.get_actual_value(obj, ArkEquipmentStat.HYPERTHERMAL_RESISTANCE, hyper)
+        if "/PrimalItem_" in obj.blueprint:
+            damage = obj.get_property_value("ItemStatValues", position=ArkEquipmentStat.DAMAGE.value, default=0)
+            json_obj["Damage"] = JsonApi.get_actual_value(obj, ArkEquipmentStat.DAMAGE, damage)
+
+    @staticmethod
     def primal_item_to_json_obj(obj: ArkGameObject):
         # Grab already set properties
         json_obj: Dict[str, Any] = {"UUID": obj.uuid.__str__(),
@@ -75,19 +91,11 @@ class JsonApi:
 
         # Grab specific item stats
         if obj.has_property("ItemStatValues"):
-            if "/PrimalItemArmor_" in obj.blueprint:
-                armor = obj.get_property_value("ItemStatValues", position=ArkEquipmentStat.ARMOR.value, default=0)
-                json_obj["Armor"] = JsonApi.get_actual_value(obj, ArkEquipmentStat.ARMOR, armor)
-                dura = obj.get_property_value("ItemStatValues", position=ArkEquipmentStat.DURABILITY.value, default=0)
-                json_obj["Durability"] = JsonApi.get_actual_value(obj, ArkEquipmentStat.DURABILITY, dura)
-                if "Saddle" not in obj.blueprint:
-                    hypo = obj.get_property_value("ItemStatValues", position=ArkEquipmentStat.HYPOTHERMAL_RESISTANCE.value, default=0)
-                    json_obj["HypothermalResistance"] = JsonApi.get_actual_value(obj, ArkEquipmentStat.HYPOTHERMAL_RESISTANCE, hypo)
-                    hyper = obj.get_property_value("ItemStatValues", position=ArkEquipmentStat.HYPERTHERMAL_RESISTANCE.value, default=0)
-                    json_obj["HyperthermalResistance"] = JsonApi.get_actual_value(obj, ArkEquipmentStat.HYPERTHERMAL_RESISTANCE, hyper)
-            if "/PrimalItem_" in obj.blueprint:
-                damage = obj.get_property_value("ItemStatValues", position=ArkEquipmentStat.DAMAGE.value, default=0)
-                json_obj["Damage"] = JsonApi.get_actual_value(obj, ArkEquipmentStat.DAMAGE, damage)
+            kind = EquipmentApi.bp_to_class(obj.blueprint)
+            if kind in (EquipmentApi.Classes.COMPANION_GEAR, EquipmentApi.Classes.VEHICLE_PART):
+                json_obj.update(kind.json_stats(obj))
+            else:
+                JsonApi._add_usual_stats(json_obj, obj)
 
         # Grab remaining properties if any
         if obj.properties is not None and len(obj.properties) > 0:
