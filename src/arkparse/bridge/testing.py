@@ -91,6 +91,7 @@ class FakeMod:
         self._ids = itertools.count(1000)
         self.solid = False                   # True: `tp` refuses a place where a living player stands, as the game can
         self.once = self.version >= (0, 24)  # a resent line isn't run again
+        self.untameable: set = set()         # class names the game doesn't tame: before 0.35 it stayed wild behind an "ok"
         self.asleep_far: set = set()          # wild dinos far from every player: before 0.25 the game removes one that is moved
         self._leaving: set = set()
         self.drop_first = drop_first          # simulate lost replies
@@ -313,6 +314,7 @@ class FakeMod:
                                          **({"raids": True, "tame_death": True, "zones": True, "pages": True, "zone_rules": ["nobuild", "nowild"]} if self.version >= (0, 29) else {}),
                                          **({"made": True} if self.version >= (0, 30) else {}),
                                          **({"breeding": True, "pods": True, "loot": True} if self.version >= (0, 33) else {}),
+                                         **({"short_rows": True} if self.version >= (0, 35) else {}),
                                          "verbs": self.verbs, "limits": {"line": wire.MAX_LINE, "chunk": 700},
                                          "reply": "log", "unsupported_edit": ["sex", "pin"],
                                          "enabled": self.__dict__.get("sec", SEC_DEFAULTS)["enabled"] >= 0.5,
@@ -461,6 +463,10 @@ class FakeMod:
                              "pos": [float(args["x"]), float(args["y"]), float(args["z"])], "level": 1,
                              "health_pct": 100.0}
         self._apply(d, args)
+        if d["class"] in self.untameable and int(args.get("team", 0)) >= 50000 and args.get("wild") != "1":
+            if self.version >= (0, 35):          # it stayed wild: taken away, and said so
+                return [wire.error_line(req_id, "not_tamed", args["bp"])]
+            d["team"] = 0                        # before: a wild one behind an "ok" (AP-298)
         self.world[aid] = d
         if keep:
             self._keep(args["tag"], aid)
@@ -550,7 +556,7 @@ class FakeMod:
         if paged and "cursor" in args:
             if self._no_pages():
                 return [wire.error_line(req_id, "unsupported", "pages in this batch")]
-            return self._page(req_id, *args["cursor"].split("."), int(args.get("page", 40)))
+            return self._page(req_id, *args["cursor"].split("."), int(args.get("page", 40)), args)
         area = (float(args.get("x", 0)), float(args.get("y", 0)), float(args["r"])) if "r" in args else None
         rows = [self._state_of(d) for d in self.world.values()
                 if d["kind"] == args.get("kind", "dino")
@@ -566,19 +572,23 @@ class FakeMod:
             self.searches[key] = {"ids": [r["id"] for r in rows], "at": self.now}
             while len(self.searches) > 4:
                 self.searches.pop(next(iter(self.searches)))
-            return self._page(req_id, key, "0", int(args["page"]))
-        return [wire.reply_line(req_id, {"actors": rows[:int(args.get("limit", 1000))]})]
+            return self._page(req_id, key, "0", int(args["page"]), args)
+        return [wire.reply_line(req_id, {"actors": [self._short(r, args) for r in rows[:int(args.get("limit", 1000))]]})]
+
+    def _short(self, row: Dict[str, Any], args) -> Dict[str, Any]:
+        """v0.35 ids=1: only what is needed to pick from a list."""
+        return {k: row[k] for k in ("id", "kind", "class", "pos", "tamed", "team") if k in row} if args.get("ids") == "1" and self.version >= (0, 35) else row
 
     def _no_pages(self) -> bool:
         """A search in pages waits its turn: not in a batch within a batch, nor in any batch while nothing may wait (queue_ms=0)."""
         return self._deep > 1 or self._deep == 1 and self.__dict__.get("sec", SEC_DEFAULTS)["queue_ms"] <= 0
 
-    def _page(self, req_id: str, key: str, at: str, size: int) -> List[str]:
+    def _page(self, req_id: str, key: str, at: str, size: int, args) -> List[str]:
         found = self.searches.get(key)
         if found is None or self.now - found["at"] > 60:
             return [wire.error_line(req_id, "expired", "search again")]
         a, size = int(at), min(100, max(1, size))
-        return [wire.reply_line(req_id, {"actors": [self._state_of(self.world[i]) for i in found["ids"][a:a + size] if i in self.world],
+        return [wire.reply_line(req_id, {"actors": [self._short(self._state_of(self.world[i]), args) for i in found["ids"][a:a + size] if i in self.world],
                                          "n": len(found["ids"]), "next": f"{key}.{a + size}" if a + size < len(found["ids"]) else None})]
 
     # -- zones and orders (v0.29) ---------------------------------------------------------------
@@ -2000,6 +2010,7 @@ class FakeMod:
         d = self.world.get(args["id"])
         if d is None or d["kind"] != "dino":
             return [wire.error_line(req_id, "not_found", f"no dino {args['id']}")]
+        wild = int(d.get("team") or 0) < 50000
         if "player" in args:
             p = self.players.get(int(args["player"]))
             if p is None:
@@ -2012,10 +2023,12 @@ class FakeMod:
             inv, label = self._inventory_of(st), args["into"]
             if inv is None:
                 return [wire.error_line(req_id, "no_inventory", args["into"])]
+        if wild and self.version >= (0, 35):
+            return [wire.error_line(req_id, "not_tamed", d["id"])]
         pod = args.get("pod", "/Game/Extinction/CoreBlueprints/Weapons/PrimalItem_WeaponEmptyCryopod.PrimalItem_WeaponEmptyCryopod_C")
         inv.append({"id": _new_item_id(), "name": "", "crafter": "", "crafter_tribe": "", "durability": 2_592_000.0,      # its charge in seconds: 30 days
                     "class": pod.rsplit(".", 1)[-1], "qty": 1, "bp": False, "quality": 0, "rating": 0.0,
-                    "stats": [0] * 8, "equipped": False, "dino": self._podded(d)})
+                    "stats": [0] * 8, "equipped": False, **({} if wild else {"dino": self._podded(d)})})      # before 0.35 a wild one was lost: an empty pod
         self.world.pop(d["id"])
         return [wire.reply_line(req_id, {"id": d["id"], "target": label, "pod": pod.rsplit(".", 1)[-1]})]
 

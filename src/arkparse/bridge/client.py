@@ -524,7 +524,7 @@ class BridgeClient:
         what it gives goes on or beside what is there), ``broken`` and ``notify_area`` (v0.27),
         ``queue`` (v0.28: wall, destroy, fill, give, clear and batch take several ticks, at most `config(queue_ms=)` of work in each),
         ``raids`` (`watch` with "damaged" and `everywhere`), ``tame_death``, ``zones`` and ``pages`` (v0.29),
-        ``breeding`` and ``pods`` (v0.33: `breeding`, `pod`)."""
+        ``breeding`` and ``pods`` (v0.33: `breeding`, `pod`), ``short_rows`` (v0.35: `find` and `query` with `short`)."""
         if self.info is None:
             self.hello()
         return bool(self.info.raw.get(feature))
@@ -1061,7 +1061,8 @@ class BridgeClient:
     def cryo(self, dino_id: str, *, player: Optional[int] = None, into: Optional[str] = None,
              pod: Optional[str] = None) -> Dict[str, Any]:
         """Put a live dino into a cryopod in a player's inventory or a container (structure id),
-        with the game's own cryo data; the dino leaves the world. `pod` overrides the item class."""
+        with the game's own cryo data; the dino leaves the world. `pod` overrides the item class. A wild dino is refused
+        (``not_tamed``, mod 0.35); an older mod deleted it and gave an empty pod."""
         if (player is None) == (into is None):
             raise ValueError("give exactly one of player or into")
         return self.call("cryo", {"id": dino_id, "player": player, "into": into, "pod": pod and class_path(pod)})
@@ -1599,26 +1600,29 @@ class BridgeClient:
     # -- queries and cleanup (P1) -----------------------------------------------------
 
     def find(self, kind: str = "dino", cls: Optional[str] = None, team: Optional[int] = None, tag: Optional[str] = None,
-             area: Optional[Sequence[float]] = None, page: int = 40) -> Iterator[ActorRef]:
+             area: Optional[Sequence[float]] = None, page: int = 40, short: bool = False) -> Iterator[ActorRef]:
         """All that match, on the whole map or in `area` (x, y, r[, z]), read page by page: for searches with many answers. The list is made once,
-        so nothing comes twice; what is gone meanwhile is left out. Mod v0.29."""
+        so nothing comes twice; what is gone meanwhile is left out. Mod v0.29. `short`: only id, class, place, team and whether it is tamed, a
+        quarter of the text (mod 0.35; an older one gives whole rows)."""
         if not self.has("pages"):
             raise Unsupported("a search in pages needs mod 0.29")
-        got = self.call("query", {**(self._pick(None, "id", area) if area is not None else {}), "kind": kind, "class": cls, "team": team, "tag": tag, "page": page})
+        ids = 1 if short and self.has("short_rows") else None
+        got = self.call("query", {**(self._pick(None, "id", area) if area is not None else {}), "kind": kind, "class": cls, "team": team, "tag": tag, "page": page, "ids": ids})
         while True:
             for r in got["actors"]:
                 yield ActorRef.of(r)
             if got["next"] is None:
                 return
-            got = self.call("query", {"cursor": got["next"], "page": page})
+            got = self.call("query", {"cursor": got["next"], "page": page, "ids": ids})
 
     def query(self, x: float, y: float, r: float, kind: str = "dino", cls: Optional[str] = None,
               team: Optional[int] = None, tag: Optional[str] = None, limit: Optional[int] = None,
-              z: Optional[float] = None) -> List[ActorRef]:
+              z: Optional[float] = None, short: bool = False) -> List[ActorRef]:
         """What is within `r` cm of x, y. Give `z` when you know it: only what is within 100 m above or below counts then,
-        and mod 0.26 finds it by place. Without it the mod walks everything on the map in one server tick."""
+        and mod 0.26 finds it by place. Without it the mod walks everything on the map in one server tick. `short`: see `find`."""
         rows = self.call("query", {"x": x, "y": y, "z": z, "r": r, "kind": kind, "class": None if cls is None else cls,
-                                   "team": team, "tag": tag, "limit": limit})
+                                   "team": team, "tag": tag, "limit": limit,
+                                   "ids": 1 if short and self.has("short_rows") else None})
         return [ActorRef.of(r) for r in (rows.get("actors", []) if isinstance(rows, dict) else rows)]
 
     def destroy(self, *, id: Optional[str] = None, x: Optional[float] = None, y: Optional[float] = None,
