@@ -159,7 +159,7 @@ Ask this first. Go by the names of what it can do rather than by the version num
 
 ```
 ScriptCommand AB k3f9.1 hello proto=1
-[AB] k3f9.1 ok {"proto":1,"mod":"0.35.0","map":"TheIsland_WP","deny":"cheat","enabled":true,"verbs":["hello","spawn","dino"],"reply":"log","once":true,"fields":true,"stacks":true,"broken":true,"notify_area":true,"queue":true,"pages":true,"raids":true,"tame_death":true,"zones":true,"zone_rules":["nobuild","nowild"],"made":true,"breeding":true,"pods":true,"loot":true,"limits":{"line":466,"chunk":700},"unsupported_edit":["sex","pin"]}
+[AB] k3f9.1 ok {"proto":1,"mod":"0.35.0","map":"TheIsland_WP","deny":"cheat","enabled":true,"verbs":["hello","spawn","dino"],"reply":"log","once":true,"fields":true,"stacks":true,"broken":true,"notify_area":true,"queue":true,"pages":true,"short_rows":true,"raids":true,"tame_death":true,"zones":true,"zone_rules":["nobuild","nowild"],"made":true,"breeding":true,"pods":true,"loot":true,"limits":{"line":466,"chunk":700},"unsupported_edit":["sex","pin"]}
 ```
 
 <a id="config"></a>

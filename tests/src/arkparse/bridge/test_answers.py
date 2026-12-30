@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from arkparse.bridge import BridgeClient, BridgeError, BridgeTimeout, DinoSpec, Owner, Transform, wire
+from arkparse.bridge import BridgeClient, BridgeError, BridgeTimeout, DinoSpec, ItemSpec, Owner, Transform, wire
 from arkparse.bridge.testing import FakeMod
 
 
@@ -274,6 +274,29 @@ def test_a_dino_the_game_does_not_tame(version):
     with pytest.raises(BridgeError) as e:
         c.cryo(wild.id, player=1)
     assert e.value.code == "not_tamed" and wild.id in mod.world and len(mod.players[1]["items"]) == n
+
+
+def test_a_dino_that_gets_no_pod_doesnt_stay_behind():
+    """It was only made for the pod: refused, it goes again (AP-324)."""
+    mod = FakeMod(players=[1], version="0.35")
+    c = BridgeClient(mod, timeout=5, poll=0.01)
+    pod = lambda owner: ItemSpec("pod", cryopod=DinoSpec("/Game/PrimalEarth/Dinos/Raptor/Raptor_Character_BP.Raptor_Character_BP_C", Transform.at(0, 0, 0), level=5, owner=owner))
+    with pytest.raises(ValueError):
+        c.give(1, [pod(None)])                      # nothing is sent
+    with pytest.raises(BridgeError) as e:
+        c.give(1, [pod(Owner(1))])                  # no team of a player: it stays wild
+    assert e.value.code == "not_tamed" and not mod.world and not mod.players[1]["items"]
+    assert c.give(1, [pod(Owner(60000))])["added"] == 1 and not mod.world and "dino" in mod.players[1]["items"][-1]
+
+
+def test_no_pod_for_a_dead_player():
+    mod = FakeMod(players=[1], version="0.35")
+    c = BridgeClient(mod, timeout=5, poll=0.01)
+    rex = c.spawn_dino(DinoSpec("/Game/PrimalEarth/Dinos/Rex/Rex_Character_BP.Rex_Character_BP_C", Transform.at(0, 0, 0), level=5, owner=Owner(60000)))
+    mod.players[1]["dead"] = True
+    with pytest.raises(BridgeError) as e:
+        c.cryo(rex.id, player=1)
+    assert e.value.code == "no_inventory" and rex.id in mod.world
 
 
 @pytest.mark.parametrize("version, short", [("0.34", False), ("0.35", True)])
