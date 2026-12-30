@@ -11,19 +11,12 @@ from arkparse.object_model.ark_game_object import ArkGameObject
 from arkparse.object_model.misc.__parsed_object_base import ParsedObjectBase
 from arkparse.object_model.misc.object_owner import ObjectOwner
 from arkparse.parsing import ArkBinaryParser
-from arkparse.parsing.struct.object_reference import ObjectReference
+from arkparse.parsing.struct.object_reference import ObjectReference, class_path
 from arkparse.parsing.struct import ActorTransform, MapCoords
 from arkparse import AsaSave
 from arkparse.utils.json_utils import DefaultJsonEncoder
 
-_CLASS_PREFIX = "BlueprintGeneratedClass "
 _DOOR = re.compile(r"(door|gate)(?!way|frame)", re.IGNORECASE)     # not doorways and frames, they have no lock
-
-
-def class_path(reference: Optional[ObjectReference]) -> Optional[str]:
-    """The class a property refers to, None without one."""
-    value = getattr(reference, "value", None)
-    return value.removeprefix(_CLASS_PREFIX) if isinstance(value, str) else None
 
 
 @dataclass
@@ -135,6 +128,14 @@ class Structure(ParsedObjectBase):
         """When it was placed, by the clock of the server: the save doesn't hold the time zone."""
         stamp = self.object.get_property_value("OriginalPlacedTimeStamp")
         return datetime.strptime(stamp, "%Y.%m.%d-%H.%M.%S") if stamp else None
+
+    @property
+    def saddle_dino_uuid(self) -> Optional[UUID]:
+        """The dino whose platform saddle it stands on, None for a structure on the ground."""
+        dino = self.object.get_property_value("SaddleDino")
+        if dino is None or dino.type != ObjectReference.TYPE_UUID or not dino.value:
+            return None
+        return UUID(dino.value)
 
     def set_actor_transform(self, actor_transform: ActorTransform):
         self.location = actor_transform

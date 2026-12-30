@@ -162,7 +162,7 @@ for v in vaults_owned_by:
     print(v)
 ```
 
-Structures also tell what they are doing. Every one has `is_locked`, `is_pin_locked`, `is_powered`, `is_activated`, `skin`, `colors` and `placed_at`; a `Turret`, `Generator`, `CropPlot`, `Sign`, `Bed` or `DeathBag` has more:
+Structures also tell what they are doing. Every one has `is_locked`, `is_pin_locked`, `is_powered`, `is_activated`, `skin`, `colors`, `placed_at` and `saddle_dino_uuid` (the dino it is built on); a `Turret`, `Generator`, `CropPlot`, `Sign`, `Bed` or `DeathBag` has more:
 
 ```python
 from arkparse.object_model.structures import Generator, Turret
