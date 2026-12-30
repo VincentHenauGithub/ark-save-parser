@@ -9,7 +9,7 @@ shop = ShopClient(FakeShop(players=[PLAYER]))  # simulated server, see ex_01_sma
 
 # All tabs, in the mod's order
 TABS = ("resource weapon armor saddle kit dino wild locate service bounty me admin scanner market board bag trait repair "
-        "extras").split()
+        "extras heads").split()
 NAMES = {"resource": "Resources", "weapon": "Weapons", "me": "Points"}  # the tabs to show
 
 # number, name, price, amount in a stack, tier (its stars)

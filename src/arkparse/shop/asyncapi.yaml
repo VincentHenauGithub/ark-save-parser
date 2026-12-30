@@ -351,6 +351,7 @@ components:
           admin: {type: integer, const: 1, description: 'Shows the tab Admin. Leave it out for everybody else. It only shows the tab: check each order yourself'}
           offers: {type: integer, minimum: 1, x-since: '0.9', description: The player's offers on the market that stand or wait. Leave it out for none}
           bodies: {type: integer, minimum: 1, x-since: '0.9', description: 'Deaths with something left to fetch: the number on the tabs Me and Last deaths. Leave it out for none'}
+          cseq: {type: integer, minimum: 1, x-since: '0.14', description: 'How many orders of this player the program has seen. The card shows an order as waiting until this number changes, so send it with the first state after an order came in'}
           card:
             type: string
             x-since: '0.14'

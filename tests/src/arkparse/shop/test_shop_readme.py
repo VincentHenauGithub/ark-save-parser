@@ -31,7 +31,7 @@ def test_the_smallest_shop_in_the_readme_is_the_example():
 def test_the_list_of_tabs_is_the_same_everywhere():
     api = (Path(arkparse.shop.__file__).parent / "asyncapi.md").read_text(encoding="utf8")
     tabs = re.findall(r"`(\w+)`", re.search(r"with its own name\.<br>(.*?)<br>", api)[1])
-    assert len(tabs) == 19 and re.findall(r"`(\w+)`", re.search(r"The order of the tabs: (.*?)\. A mod", README)[1]) == tabs
+    assert len(tabs) == 20 and re.findall(r"`(\w+)`", re.search(r"The order of the tabs: (.*?)\. A mod", README)[1]) == tabs
     example = (EXAMPLES / "ex_02_catalogue_and_points.py").read_text(encoding="utf8")
     assert "".join(re.findall(r'"([^"]*)"', re.search(r"TABS = \((.*?)\)\.split", example, re.S)[1])).split() == tabs
 

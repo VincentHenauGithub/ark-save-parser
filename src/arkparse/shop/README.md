@@ -175,7 +175,7 @@ You send texts with `push_state(name, ...)`. The mod keeps one text per name, an
 | `maxq` | Most stacks in one order. Default 50 |
 | `want`, `dinos` *(0.11)* | `1` shows the market's pages Wanted and dinos |
 
-The order of the tabs: `resource`, `weapon`, `armor`, `saddle`, `kit`, `dino`, `wild`, `locate`, `service`, `bounty`, `me`, `admin`, `scanner`, `market`, `board`, `bag`, `trait`, `repair`, `extras`. A mod before 0.10 knows the first 16, one before 0.9 the first 13. What you sell on a tab is up to you; the tab decides what the player can choose, such as quality on `weapon`.
+The order of the tabs: `resource`, `weapon`, `armor`, `saddle`, `kit`, `dino`, `wild`, `locate`, `service`, `bounty`, `me`, `admin`, `scanner`, `market`, `board`, `bag`, `trait`, `repair`, `extras`, `heads`. A mod before 0.14 knows the first 19, one before 0.10 the first 16, one before 0.9 the first 13. What you sell on a tab is up to you; the tab decides what the player can choose, such as quality on `weapon`.
 
 ## Points and messages
 
