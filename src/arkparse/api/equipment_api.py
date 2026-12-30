@@ -2,7 +2,7 @@ from typing import Dict, List
 from uuid import UUID
 import random
 
-from arkparse.object_model.equipment import Armor, Saddle, Weapon, Shield
+from arkparse.object_model.equipment import Armor, Saddle, Weapon, Shield, CompanionGear, VehiclePart
 from arkparse.object_model.equipment.__equipment import Equipment
 from arkparse.object_model.misc.inventory_item import InventoryItem
 from arkparse.object_model.ark_game_object import ArkGameObject
@@ -12,6 +12,7 @@ from arkparse.object_model.misc.object_crafter import ObjectCrafter
 from arkparse.parsing import GameObjectReaderConfiguration
 from arkparse.enums import ArkItemQuality, ArkEquipmentStat
 from arkparse.classes.equipment import Equipment as EqClasses
+from arkparse.classes.items import VehicleParts
 from arkparse.classes.skins import Skins as SkClasses
 
 from .general_api import GeneralApi
@@ -23,7 +24,8 @@ class EquipmentApi(GeneralApi):
             blueprint_name_filter=lambda name: name is not None and \
                         (("Weapons" in name and ("PrimalItemAmmo" not in name) and ("PrimalItem_WeaponEmptyCryopod" not in name)) or \
                             "Armor" in name or \
-                            name in (EqClasses.weapons.all_bps + EqClasses.shield.all_bps + EqClasses.saddles.all_bps + EqClasses.armor.all_bps))
+                            name in (EqClasses.weapons.all_bps + EqClasses.shield.all_bps + EqClasses.saddles.all_bps + EqClasses.armor.all_bps + \
+                                     EqClasses.arma_doggo_gear.gear + VehicleParts.battle_rig))
     )
 
     _SKINS_CONFIG = GameObjectReaderConfiguration(
@@ -39,6 +41,8 @@ class EquipmentApi(GeneralApi):
         SADDLE = Saddle
         ARMOR = Armor
         SHIELD = Shield
+        COMPANION_GEAR = CompanionGear
+        VEHICLE_PART = VehiclePart
 
     class SkinClasses:
         SKIN = Skin
@@ -52,6 +56,10 @@ class EquipmentApi(GeneralApi):
     def bp_to_class(blueprint: str):
         if blueprint in SkClasses.all_bps or ("PrimalItemSkin_" in blueprint) or ("PrimalItemCostume_" in blueprint) or ("PrimalItemStructureSkin_" in blueprint):
             return EquipmentApi.SkinClasses.SKIN
+        elif blueprint in EqClasses.arma_doggo_gear.gear:       # before armor: it lies in an Armor folder
+            return EquipmentApi.Classes.COMPANION_GEAR
+        elif blueprint in VehicleParts.battle_rig:
+            return EquipmentApi.Classes.VEHICLE_PART
         elif blueprint in EqClasses.weapons.all_bps or ("/Weapons/" in blueprint) or ("/CursedWeapons/" in blueprint):
             return EquipmentApi.Classes.WEAPON
         elif blueprint in EqClasses.saddles.all_bps or ("/Saddles/" in blueprint) or ("/CursedSaddles/" in blueprint):
@@ -99,6 +107,10 @@ class EquipmentApi(GeneralApi):
             return EqClasses.armor.all_bps + create_cursed_variants(EqClasses.armor.all_bps)
         elif cls == self.Classes.SHIELD:
             return EqClasses.shield.all_bps + create_cursed_variants(EqClasses.shield.all_bps)
+        elif cls == self.Classes.COMPANION_GEAR:
+            return EqClasses.arma_doggo_gear.gear
+        elif cls == self.Classes.VEHICLE_PART:
+            return VehicleParts.battle_rig
         else:
             return None
     
@@ -207,6 +219,25 @@ class EquipmentApi(GeneralApi):
         
         return shields
     
+    def get_companion_gear(self, classes: List[str] = None, minimum_armor: int = None, minimum_durability: int = None) -> Dict[UUID, CompanionGear]:
+        """What Armadoggos wear next to their saddle. Only the extra armor has armor."""
+        gear: Dict[UUID, CompanionGear] = self.get_filtered(self.Classes.COMPANION_GEAR, classes=classes)
+
+        return self.__with_at_least(gear, armor=minimum_armor, durability=minimum_durability)
+
+    def get_vehicle_parts(self, classes: List[str] = None, minimum_damage: int = None, minimum_durability: int = None) -> Dict[UUID, VehiclePart]:
+        """The parts of BattleRigs. Only turrets have damage, and the chassis has no stats at all."""
+        parts: Dict[UUID, VehiclePart] = self.get_filtered(self.Classes.VEHICLE_PART, classes=classes)
+
+        return self.__with_at_least(parts, damage=minimum_damage, durability=minimum_durability)
+
+    @staticmethod
+    def __with_at_least(items: Dict[UUID, Equipment], **minimums: float) -> Dict[UUID, Equipment]:
+        """Without the items that have less of a stat, or don't have it."""
+        asked = {field: minimum for field, minimum in minimums.items() if minimum is not None}
+        return {uuid: item for uuid, item in items.items()
+                if all(getattr(item, field) is not None and getattr(item, field) >= minimum for field, minimum in asked.items())}
+
     def modify_equipment(self, eq_class_ : "EquipmentApi.Classes", equipment: Equipment, target_class: str = None, target_stat: ArkEquipmentStat = None, value: float = None, range: tuple[float, float] = None):
         if eq_class_ == self.Classes.WEAPON:
             equipment: Weapon
@@ -216,6 +247,10 @@ class EquipmentApi(GeneralApi):
             equipment: Armor
         elif eq_class_ == self.Classes.SHIELD:
             equipment: Shield
+        elif eq_class_ == self.Classes.COMPANION_GEAR:
+            equipment: CompanionGear
+        elif eq_class_ == self.Classes.VEHICLE_PART:
+            equipment: VehiclePart
         else:
             raise ValueError("Invalid class")
         
