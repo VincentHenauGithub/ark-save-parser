@@ -190,6 +190,15 @@ class VehicleParts:
     air_ship_ladder_side: str = "/Game/Dragontopia/Vehicles/Shared/Ladder/BP_AirShipLadder_Side.BP_AirShipLadder_Side_C"
     cryo_fridge_drop_ship: str = "/Game/GalaxyWars/Vehicles/Dropship/CryoFridge_DropShip.CryoFridge_DropShip_C"
 
+    # The BattleRig: these have durability, a quality and more, see EquipmentApi.Classes.VEHICLE_PART
+    battle_rig = [car_bed_racer, car_bed_rollcage, car_bed_truck, car_cab_racer, car_cab_rollcage, car_cab_truck,
+                  car_chassis_main, car_engine_racer, car_engine_rollcage, car_engine_truck,
+                  car_frontmod_armor, car_frontmod_buzzsaw, car_frontmod_cow_catcher,
+                  car_frontmod_spikes, car_rearmod_afterburner, car_rearmod_hook, car_rearmod_jump,
+                  car_rearmod_mines, car_rearmod_sludge, car_rearmod_smoke, car_turret_cannon,
+                  car_turret_flamethrower, car_turret_flight_seeker, car_turret_minigun,
+                  car_turret_shotgun, car_wheels_racer, car_wheels_rollcage, car_wheels_truck]
+
     all_bps = [train_car_platform, ship_craft_brig, ship_craft_galleon, ship_craft_sloop, car_bed_racer,
                car_bed_rollcage, car_bed_truck, car_cab_racer, car_cab_rollcage, car_cab_truck,
                car_chassis_main, car_engine_racer, car_engine_rollcage, car_engine_truck, car_frontmod_armor,

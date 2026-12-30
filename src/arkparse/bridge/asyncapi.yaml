@@ -7,7 +7,7 @@
 asyncapi: 3.0.0
 info:
   title: ArkparseBridge
-  version: 0.34.0
+  version: 0.35.0
   description: |
     ArkparseBridge lets your own program look at and change a running ARK: Survival Ascended server. The mod runs on the server only; players don't need it.
 
@@ -148,6 +148,7 @@ channels:
                 limit: {type: integer, minimum: 1, default: 1000, description: Most to list}
                 page: {type: integer, minimum: 1, maximum: 100, default: 40, x-since: '0.29', description: Read the list in pages of this size}
                 cursor: {type: string, x-since: '0.29', description: 'Goes on with a search: `next` of the page before'}
+                ids: {type: integer, enum: [0, 1], default: 0, x-since: '0.35', description: '1 gives short rows: only what is needed to pick from a list. Send it with every page'}
         traits:
           - {$ref: '#/components/messageTraits/command'}
         examples:
@@ -1108,6 +1109,7 @@ channels:
               x-since: '0.29'
             made: {type: boolean, const: true, x-since: '0.30'}
             breeding: {type: boolean, const: true, x-since: '0.33'}
+            short_rows: {type: boolean, const: true, x-since: '0.35', description: '`query` takes `ids=1`'}
             pods: {type: boolean, const: true, x-since: '0.33'}
             loot: {type: boolean, const: true, x-since: '0.33'}
             limits:
@@ -1150,7 +1152,7 @@ channels:
         examples:
           - payload:
               proto: 1
-              mod: 0.34.0
+              mod: 0.35.0
               map: TheIsland_WP
               deny: cheat
               enabled: true
@@ -1183,7 +1185,7 @@ channels:
                 - sex
                 - pin
         x-lines:
-          - '[AB] k3f9.1 ok {"proto":1,"mod":"0.34.0","map":"TheIsland_WP","deny":"cheat","enabled":true,"verbs":["hello","spawn","dino"],"reply":"log","once":true,"fields":true,"stacks":true,"broken":true,"notify_area":true,"queue":true,"pages":true,"raids":true,"tame_death":true,"zones":true,"zone_rules":["nobuild","nowild"],"made":true,"breeding":true,"pods":true,"loot":true,"limits":{"line":466,"chunk":700},"unsupported_edit":["sex","pin"]}'
+          - '[AB] k3f9.1 ok {"proto":1,"mod":"0.35.0","map":"TheIsland_WP","deny":"cheat","enabled":true,"verbs":["hello","spawn","dino"],"reply":"log","once":true,"fields":true,"stacks":true,"broken":true,"notify_area":true,"queue":true,"pages":true,"raids":true,"tame_death":true,"zones":true,"zone_rules":["nobuild","nowild"],"made":true,"breeding":true,"pods":true,"loot":true,"limits":{"line":466,"chunk":700},"unsupported_edit":["sex","pin"]}'
       config_ok:
         title: Answer
         traits:
@@ -1279,6 +1281,7 @@ channels:
                 oneOf:
                   - {$ref: '#/components/schemas/Dino'}
                   - {$ref: '#/components/schemas/Structure'}
+                  - {$ref: '#/components/schemas/ShortRow'}
               description: Empty when nothing fits
           required:
             - actors
@@ -1315,6 +1318,7 @@ channels:
                 oneOf:
                   - {$ref: '#/components/schemas/Dino'}
                   - {$ref: '#/components/schemas/Structure'}
+                  - {$ref: '#/components/schemas/ShortRow'}
             n: {type: integer, description: How many the search found}
             next: {type: [string, 'null'], description: 'Send it as `cursor` for the next page. null: this was the last'}
           required:
@@ -3880,9 +3884,9 @@ channels:
             - proto
             - mod
         examples:
-          - payload: {proto: 1, mod: 0.34.0}
+          - payload: {proto: 1, mod: 0.35.0}
         x-lines:
-          - '[AB] ev * boot {"proto":1,"mod":"0.34.0"}'
+          - '[AB] ev * boot {"proto":1,"mod":"0.35.0"}'
       ev_store:
         name: store
         title: store
@@ -4180,6 +4184,7 @@ operations:
       - bad_class
       - not_found
       - spawn_failed
+      - not_tamed
       - limit
   dino:
     action: receive
@@ -4249,7 +4254,7 @@ operations:
     action: receive
     summary: Puts a dino into a cryopod
     description: |
-      The dino leaves the world. The pod works as one that a player filled.
+      The dino leaves the world. The pod works as one that a player filled. Only tamed dinos. Before 0.35 a wild one was deleted and the pod was empty.
     tags:
       - {name: Dinos}
     channel: {$ref: '#/channels/commands'}
@@ -4266,6 +4271,8 @@ operations:
       - not_found
       - no_inventory
       - bad_class
+      - not_tamed
+      - empty_pod
   structure:
     action: receive
     summary: Changes structures
@@ -5257,6 +5264,30 @@ components:
         - tname
         - pid
         - pname
+    ShortRow:
+      title: Short row
+      description: A dino or structure in the answer to `query ids=1`.
+      type: object
+      additionalProperties: false
+      x-since: '0.35'
+      properties:
+        id: {type: string}
+        kind: {type: string, enum: [dino, structure]}
+        class: {type: string, description: Name of its class}
+        pos:
+          type: array
+          minItems: 3
+          maxItems: 3
+          items: {type: number}
+          description: x, y, z
+        tamed: {type: boolean, description: Only of a dino}
+        team: {type: integer}
+      required:
+        - id
+        - kind
+        - class
+        - pos
+        - team
     Item:
       title: Item
       description: An item in an inventory.
@@ -5594,3 +5625,5 @@ x-error-codes:
   with_you: The player has the chibi with them
   no_table: No table was begun. Send `begin` first
   incomplete: 'The numbers in `n` don''t fit what arrived. A line got lost: begin again'
+  not_tamed: The dino is wild. After `spawn` it is taken away again; with `cryo` it stays where it is
+  empty_pod: The game gave no data for this dino. It stays where it is

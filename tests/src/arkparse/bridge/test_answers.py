@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from arkparse.bridge import BridgeClient, BridgeError, BridgeTimeout, wire
+from arkparse.bridge import BridgeClient, BridgeError, BridgeTimeout, DinoSpec, Owner, Transform, wire
 from arkparse.bridge.testing import FakeMod
 
 
@@ -252,3 +252,36 @@ def test_records_setting_needs_034():
         c.track_config(records=0)
     with pytest.raises(Unsupported):
         c.track_config(forget=True)
+
+@pytest.mark.parametrize("version", ["0.34", "0.35"])
+def test_a_dino_the_game_does_not_tame(version):
+    mod = FakeMod(players=[1], version=version)
+    mod.untameable.add("Raptor_Character_BP_C")
+    c = BridgeClient(mod, timeout=5, poll=0.01)
+    spec = lambda **k: DinoSpec("/Game/PrimalEarth/Dinos/Raptor/Raptor_Character_BP.Raptor_Character_BP_C", Transform.at(0, 0, 0), level=1, **k)
+    owned = spec(owner=Owner(team=1300000001))
+    if version == "0.34":                     # it stood there wild, and a cryopod swallowed it
+        ref = c.spawn_dino(owned)
+        assert ref.raw["tamed"] is False
+        c.cryo(ref.id, player=1)
+        assert not mod.world and "dino" not in mod.players[1]["items"][-1]
+        return
+    with pytest.raises(BridgeError) as e:
+        c.spawn_dino(owned)
+    assert e.value.code == "not_tamed" and not mod.world
+    wild = c.spawn_dino(spec())
+    n = len(mod.players[1]["items"])
+    with pytest.raises(BridgeError) as e:
+        c.cryo(wild.id, player=1)
+    assert e.value.code == "not_tamed" and wild.id in mod.world and len(mod.players[1]["items"]) == n
+
+
+@pytest.mark.parametrize("version, short", [("0.34", False), ("0.35", True)])
+def test_short_rows(version, short):
+    mod = FakeMod(players=[1], version=version)
+    c = BridgeClient(mod, timeout=5, poll=0.01)
+    for i in range(5):
+        c.spawn_dino(DinoSpec("/Game/PrimalEarth/Dinos/Raptor/Raptor_Character_BP.Raptor_Character_BP_C", Transform.at(i, 0, 0), level=5))
+    for rows in (list(c.find(page=2, short=True)), c.query(0, 0, 100, short=True)):
+        assert len(rows) == 5 and all(("level" not in r.raw) == short and r.cls and r.position for r in rows)
+    assert all("level" in r.raw for r in c.find(page=2))

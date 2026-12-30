@@ -7,6 +7,7 @@
 - `StackableApi.get_all(AMMO)` gives only ammunition and `get_all(RESOURCE)` no longer does; `get_all()` gives all stacks. `get_by_class` is unchanged.
 - Python 3.11 or newer is needed. That was already so, because of numpy; now the package says it.
 - Armor, durability and insulation of equipment without a saved value now come from the game's own data, so some numbers differ from 0.7.1.
+- `JsonApi.export_items`: BattleRig parts and Armadoggo gear only have the stats they have in the game. Parts always had a `Damage`, gear always an `Armor` and insulation.
 
 ### New: live servers
 - `arkparse.bridge`: find, spawn and change things on a running server through the ArkparseBridge mod. See its [readme](src/arkparse/bridge/README.md), the [examples](examples/bridge) and, for other languages, the [API description](src/arkparse/bridge/asyncapi.md).
@@ -28,6 +29,7 @@
 - `arkparse.basegen` generates raid bases and floating hubs.
 - Saves are read faster: opening one, everything that asks for certain classes, `BaseApi.get_all_bases` and the players of a server with many tribes.
 - `EquipmentApi` also gives harpoon launchers, Tek railguns, electric prods, climbing picks and Goo guns (weapons), and Mek backpacks and Doggo saddles (saddles).
+- `EquipmentApi` has two new kinds: `COMPANION_GEAR` (`get_companion_gear`), what an Armadoggo wears next to its saddle, and `VEHICLE_PART` (`get_vehicle_parts`), the parts of a BattleRig. The quality of a part and the armor of the armor plate are given as they are saved.
 - `JsonApi.export_items(all_item_classes=True)` also exports structures as items, skins, costumes, dyes, trophies and every other item class.
 
 ### New: server settings and maps
@@ -38,6 +40,8 @@
 - Map pictures for Astraeos, Extinction, Genesis 2, Ragnarok, Scorched Earth, The Center and Valguero.
 
 ### Fixed
+- `from_inventory_item` of weapons, armor and saddles works; it always failed. Shields and the new kinds have it too.
+- Uploaded equipment (`PlayerApi.cluster_data`) shows the stats of its class; durability was far too low. An uploaded item trait, Thrall glider or saddle of a mod no longer stops the cluster file from being read.
 - Asking a dino in a cryopod for its location made the box it is in vanish from searches by place, and could crash `BaseApi.get_all_bases`.
 - `StructureApi.remove_at_location` with only a tribe name or only an id also removed structures that have none.
 - `StructureApi.filter_by_owner(invert=True)` gave everything instead of the others.

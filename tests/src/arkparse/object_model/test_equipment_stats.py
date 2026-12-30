@@ -1,9 +1,11 @@
 """Equipment stats read from internal stat values, checked against what the game shows."""
 import pytest
 
-from arkparse.classes.equipment import Armor as ArmorBps, Saddles as SaddleBps, Weapons
+from arkparse.api.json_api import JsonApi
+from arkparse.classes.equipment import ArmaDoggoGear, Armor as ArmorBps, Saddles as SaddleBps, Weapons
+from arkparse.classes.items import VehicleParts
 from arkparse.enums import ArkEquipmentStat
-from arkparse.object_model.equipment import Armor, Saddle, Weapon
+from arkparse.object_model.equipment import Armor, CompanionGear, Saddle, VehiclePart, Weapon
 from arkparse.object_model.equipment.__equipment_with_armor import EquipmentWithArmor
 from arkparse.object_model.equipment.__equipment_with_durability import EquipmentWithDurability
 
@@ -94,3 +96,37 @@ def test_every_known_class_reads_the_games_own_base():
             assert EquipmentWithArmor.get_default_armor(blueprint) == row["1"][0], blueprint
         if row.get("2", [0])[0]:
             assert EquipmentWithDurability.get_default_dura(blueprint) == row["2"][0], blueprint
+
+
+def test_companion_gear_has_durability_and_only_the_extra_armor_has_armor():
+    medpack = CompanionGear.from_object(_Item(ArmaDoggoGear.medpack, _stats(DURABILITY=4000)))
+    assert (medpack.durability, medpack.armor) == (80, None)
+    assert medpack.get_implemented_stats() == [ArkEquipmentStat.DURABILITY]
+    plate = CompanionGear.from_object(_Item(ArmaDoggoGear.extra_armor, _stats(DURABILITY=4000, ARMOR=5000)))
+    assert (plate.durability, plate.armor) == (80, 50)
+    with pytest.raises(ValueError):
+        medpack.set_stat(ArkEquipmentStat.ARMOR, 50)
+
+
+@pytest.mark.parametrize("blueprint, stats, durability, damage, quality, armor", [
+    (VehicleParts.car_wheels_truck, _stats(GENERIC_QUALITY=2298, DURABILITY=1166), 123.3, None, 2298, None),
+    (VehicleParts.car_wheels_truck, _stats(DURABILITY=65129), 800, None, 0, None),      # the game's own maximum
+    (VehicleParts.car_turret_minigun, _stats(GENERIC_QUALITY=5, DURABILITY=5000, DAMAGE=50000), 200, 200, 5, None),
+    (VehicleParts.car_turret_minigun, {}, 100, 100, 0, None),
+    (VehicleParts.car_frontmod_armor, _stats(ARMOR=1487, DURABILITY=130), 102.6, None, None, 1487),
+    (VehicleParts.car_chassis_main, {}, None, None, None, None),
+])
+def test_vehicle_parts_have_the_stats_of_their_class(blueprint, stats, durability, damage, quality, armor):
+    part = VehiclePart.from_object(_Item(blueprint, stats))
+    assert (part.durability, part.damage, part.raw_generic_quality, part.raw_armor) == (durability, damage, quality, armor)
+
+
+def test_a_shown_value_of_a_vehicle_part_gives_its_saved_number_back():
+    part = VehiclePart.from_object(_Item(VehicleParts.car_turret_cannon, _stats(DURABILITY=5000, DAMAGE=20000)))
+    assert part.get_internal_value(ArkEquipmentStat.DURABILITY) == 5000
+    assert part.get_internal_value(ArkEquipmentStat.DAMAGE) == 20000
+
+
+def test_every_part_and_all_gear_are_in_the_stats_of_the_game():
+    assert [bp for bp in VehicleParts.battle_rig if not VehiclePart.stats_of(bp)] == [VehicleParts.car_chassis_main]
+    assert all(CompanionGear.stats_of(bp) for bp in ArmaDoggoGear.gear)
