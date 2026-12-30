@@ -3,6 +3,7 @@ import random
 from uuid import uuid4
 from pathlib import Path
 from arkparse.api import EquipmentApi
+from arkparse.api.json_api import JsonApi
 from arkparse.classes.equipment import Equipment
 from arkparse import AsaSave
 from arkparse.enums import ArkMap, ArkEquipmentStat
@@ -154,6 +155,39 @@ def test_tool_weapons_and_gear_saddles_are_given(map_save):
     assert (len(found[0]), len(found[1])) == _TOOL_WEAPONS_AND_GEAR_SADDLES[map_name]
     assert all(w.durability >= Weapon.get_default_dura(w.object.blueprint) and w.damage >= 100 for w in found[0])
     assert all(s.durability >= Saddle.get_default_dura(s.object.blueprint) for s in found[1])
+
+# Of the first save of each map: what Armadoggos wear next to the saddle, and parts of BattleRigs.
+_COMPANION_GEAR_AND_VEHICLE_PARTS = {
+    ArkMap.RAGNAROK: (0, 26),
+    ArkMap.ABERRATION: (1, 0),
+    ArkMap.EXTINCTION: (160, 458),
+    ArkMap.THE_CENTER: (40, 84),
+    ArkMap.THE_ISLAND: (17, 12),
+    ArkMap.ASTRAEOS: (21, 265),
+    ArkMap.LOST_COLONY: (1, 0),
+    ArkMap.VALGUERO: (2, 18),
+}
+
+def test_companion_gear_and_vehicle_parts_are_given(map_save):
+    map_name, save = map_save
+    if map_name not in _COMPANION_GEAR_AND_VEHICLE_PARTS:
+        pytest.skip(f"No counts for {map_name}")
+    api = EquipmentApi(save)
+
+    gear, parts = api.get_companion_gear(), api.get_vehicle_parts()
+
+    assert (len(gear), len(parts)) == _COMPANION_GEAR_AND_VEHICLE_PARTS[map_name]
+    assert all(g.durability >= 40 for g in gear.values())
+    assert all(100 <= p.durability <= 800 for p in parts.values() if p.durability is not None)
+    turrets = api.get_vehicle_parts(minimum_damage=100)
+    assert all("_Turret_" in p.object.blueprint and p.damage <= 500 for p in turrets.values())
+    assert len(turrets) == sum("_Turret_" in p.object.blueprint for p in parts.values())
+    for item in [*gear.values(), *parts.values()]:
+        assert item.get_short_name() in str(item) and item.to_json_str()
+        if item.object.has_property("ItemStatValues"):
+            exported = JsonApi.primal_item_to_json_obj(item.object)
+            stats = {"Armor", "Durability", "Damage", "HypothermalResistance", "RawGenericQuality", "RawArmor"} & exported.keys()
+            assert {key: exported[key] for key in stats} == item.json_stats(item.object)
 
 def test_armor_generation_boundaries(eq_api: EquipmentApi):
     """

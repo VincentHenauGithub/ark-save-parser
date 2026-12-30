@@ -7,6 +7,7 @@
 - `StackableApi.get_all(AMMO)` gives only ammunition and `get_all(RESOURCE)` no longer does; `get_all()` gives all stacks. `get_by_class` is unchanged.
 - Python 3.11 or newer is needed. That was already so, because of numpy; now the package says it.
 - Armor, durability and insulation of equipment without a saved value now come from the game's own data, so some numbers differ from 0.7.1.
+- `JsonApi.export_items`: BattleRig parts and Armadoggo gear only have the stats they have in the game. Parts always had a `Damage`, gear always an `Armor` and insulation.
 
 ### New: live servers
 - An RCON client that keeps its connection open.
@@ -23,6 +24,7 @@
 - Wild dinos in version 10 hibernation stores are read.
 - Saves are read faster: opening one, everything that asks for certain classes, `BaseApi.get_all_bases` and the players of a server with many tribes.
 - `EquipmentApi` also gives harpoon launchers, Tek railguns, electric prods, climbing picks and Goo guns (weapons), and Mek backpacks and Doggo saddles (saddles).
+- `EquipmentApi` has two new kinds: `COMPANION_GEAR` (`get_companion_gear`), what an Armadoggo wears next to its saddle, and `VEHICLE_PART` (`get_vehicle_parts`), the parts of a BattleRig. The quality of a part and the armor of the armor plate are given as they are saved.
 - `JsonApi.export_items(all_item_classes=True)` also exports structures as items, skins, costumes, dyes, trophies and every other item class.
 
 ### New: server settings and maps
