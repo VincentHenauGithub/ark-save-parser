@@ -9,6 +9,7 @@ from arkparse import AsaSave
 from arkparse.enums import ArkMap, ArkEquipmentStat
 from arkparse.logging import ArkSaveLogger
 from arkparse.object_model.equipment import Armor, Saddle, Weapon, Shield
+from arkparse.object_model.misc.inventory_item import InventoryItem
 
 def diff(v1, v2, delta_percentage):
     delta = abs(v1 * delta_percentage)
@@ -188,6 +189,13 @@ def test_companion_gear_and_vehicle_parts_are_given(map_save):
             exported = JsonApi.primal_item_to_json_obj(item.object)
             stats = {"Armor", "Durability", "Damage", "HypothermalResistance", "RawGenericQuality", "RawArmor"} & exported.keys()
             assert {key: exported[key] for key in stats} == item.json_stats(item.object)
+
+def test_an_inventory_item_can_be_read_as_equipment(ragnarok_save):
+    api = EquipmentApi(ragnarok_save)
+    for kind in (Weapon, Armor, Saddle, Shield):
+        item = next(iter(api.get_all(kind).values()))
+        again = kind.from_inventory_item(InventoryItem(item.object.uuid, ragnarok_save), ragnarok_save)
+        assert type(again) is kind and again.to_json_str() == item.to_json_str()
 
 def test_armor_generation_boundaries(eq_api: EquipmentApi):
     """
