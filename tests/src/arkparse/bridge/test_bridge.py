@@ -1670,6 +1670,18 @@ def test_a_lost_answer_to_take_takes_once():
     assert client.take(INGOT, 50, player=1) == 50 and mod.players[1]["items"][0]["qty"] == 30
 
 
+@pytest.mark.parametrize("bp", ["/Game/PrimalEarth/Structures/BuildingBases/StructureTurretBallistaBaseBP.StructureTurretBallistaBaseBP_C",
+                                "/Game/PrimalEarth/Structures/StructureTurretPlant.StructureTurretPlant_C"])
+def test_a_turret_that_needs_no_power_only_lacks_ammo(bp):
+    mod = FakeMod(version="0.29")
+    client = _client(mod)
+    full, empty = (client.spawn_structure(StructureSpec(bp, Transform.at(x, 0, 0), owner=Owner(60000), tag="base")).id for x in (0, 300))
+    mod.world[full]["items"] = [{"class": "PrimalItemAmmo_BallistaArrow_C", "qty": 3}]
+    got = {r["id"]: r for r in client.state(area=(0, 0, 5000), team=60000)}
+    assert (got[full]["ammo"], got[full]["ready"], got[empty]["ammo"], got[empty]["ready"]) == (3, True, 0, False)
+    assert not any("powered" in r for r in got.values())
+
+
 def test_a_base_says_whether_it_can_defend_itself():
     mod = FakeMod(version="0.29")
     client = _client(mod)
