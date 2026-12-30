@@ -141,3 +141,14 @@ def test_generator_adds_nothing_on_a_second_run(tmp_path: Path, monkeypatch):
     changed = [p.name for p in sorted(copy.glob("*.py"))
                if p.read_text(encoding="utf-8") != (CLASSES_DIR / p.name).read_text(encoding="utf-8")]
     assert not changed, f"a second generator run changed {changed}"
+
+
+def test_vehicle_parts_and_companion_gear_are_kinds_of_their_own():
+    for bp in Classes.equipment.arma_doggo_gear.gear:
+        assert EquipmentApi.is_applicable_bp(bp)
+        assert EquipmentApi.bp_to_class(bp) is EquipmentApi.Classes.COMPANION_GEAR
+    for bp in Classes.items.vehicle_parts.battle_rig:
+        assert EquipmentApi.is_applicable_bp(bp)
+        assert EquipmentApi.bp_to_class(bp) is EquipmentApi.Classes.VEHICLE_PART
+    for tool in (Classes.equipment.misc.shovel, Classes.equipment.misc.gene_scanner):
+        assert tool not in Classes.equipment.weapons.all_bps
