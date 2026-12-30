@@ -1,7 +1,7 @@
 import struct
 from dataclasses import dataclass
 from uuid import UUID
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Optional
 from arkparse.logging import ArkSaveLogger
 
 if TYPE_CHECKING:
@@ -114,3 +114,9 @@ def get_uuid_reference_bytes(uuid: UUID) -> bytes:
     bytes_.extend(uuid.bytes)
     return bytes_
     
+
+
+def class_path(reference: Optional[ObjectReference]) -> Optional[str]:
+    """The class a property refers to, None without one."""
+    value = getattr(reference, "value", None)
+    return value.removeprefix("BlueprintGeneratedClass ") if isinstance(value, str) else None
