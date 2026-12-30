@@ -959,6 +959,8 @@ class BridgeClient:
         items = [it for it in items if it.cryopod is None]
         if pods and not ("player" in args or args.get("kind") == "structure" and "id" in args):
             raise Unsupported("cryopods with a dino go to a player or to one structure picked by id")
+        if any(p.cryopod.owner is None for p in pods):              # it would be a wild one, which no pod takes
+            raise ValueError("The dino in a cryopod needs an owner")
         joined: List[str] = []
         held: List[str] = []
         try:
@@ -1053,7 +1055,14 @@ class BridgeClient:
     def _with_pods(self, args: Dict[str, Any], pods: Sequence[ItemSpec], merged: Dict[str, Dict[str, Any]]) -> List[Dict[str, Any]]:
         for pod in pods:
             target = {"player": args["player"]} if "player" in args else {"into": args["id"]}
-            self.cryo(self.spawn_dino(pod.cryopod).id, **target)
+            dino = self.spawn_dino(pod.cryopod).id
+            try:
+                self.cryo(dino, **target)
+            except BridgeTimeout:                       # it may be in the pod by now
+                raise
+            except BridgeError:                         # refused, so it still stands there: it was only made for the pod
+                self.destroy(id=dino)
+                raise
             for m in merged.values():
                 m["added"] += 1
         return list(merged.values())
@@ -1603,7 +1612,7 @@ class BridgeClient:
              area: Optional[Sequence[float]] = None, page: int = 40, short: bool = False) -> Iterator[ActorRef]:
         """All that match, on the whole map or in `area` (x, y, r[, z]), read page by page: for searches with many answers. The list is made once,
         so nothing comes twice; what is gone meanwhile is left out. Mod v0.29. `short`: only id, class, place, team and whether it is tamed, a
-        quarter of the text (mod 0.35; an older one gives whole rows)."""
+        third of the text (mod 0.35; an older one gives whole rows)."""
         if not self.has("pages"):
             raise Unsupported("a search in pages needs mod 0.29")
         ids = 1 if short and self.has("short_rows") else None

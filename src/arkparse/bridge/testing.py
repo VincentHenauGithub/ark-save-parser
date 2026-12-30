@@ -2015,6 +2015,8 @@ class FakeMod:
             p = self.players.get(int(args["player"]))
             if p is None:
                 return [wire.error_line(req_id, "not_found", f"no player {args['player']}")]
+            if p["dead"] and self.version >= (0, 35):
+                return [wire.error_line(req_id, "no_inventory", f"p{args['player']}")]
             inv, label = p["items"], f"p{args['player']}"
         else:
             st = self.world.get(args["into"])
