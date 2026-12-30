@@ -1,6 +1,6 @@
 from typing import Optional
 
-from .structure import class_path
+from arkparse.parsing.struct.object_reference import class_path
 from .structure_with_inventory import StructureWithInventory
 
 
