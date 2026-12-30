@@ -184,6 +184,7 @@ Points, status line and numbers on the tabs of one player.
 | `admin` | `1` | Shows the tab Admin. Leave it out for everybody else. It only shows the tab: check each order yourself |
 | `offers` | whole number<br>1 or more | The player's offers on the market that stand or wait. Leave it out for none<br>*(since 0.9)* |
 | `bodies` | whole number<br>1 or more | Deaths with something left to fetch: the number on the tabs Me and Last deaths. Leave it out for none<br>*(since 0.9)* |
+| `card` | text | What is busy for the player and how it ended, on a small card at the top right of the screen. It shows with the shop closed; with the shop open the status line tells. Rows with `;` between them, the newest first, at most 3, `_` for a space, `~` between the cells:<br>• `b~2~<picture>~<name>~<step>~~`: busy<br>• `t~2~<picture>~<name>~~~<seconds>`: here in so many seconds, the card counts down<br>• `o~3~<picture>~<name>~Done~~<seconds since>`: done, shown for 6 seconds<br>• `n~3~<picture>~<name>~<step>~<why>~<seconds since>`: refused or paid back, shown for 15 seconds; `u` the same for what isn't confirmed<br>• `m~<number>`: so many more<br>The picture is written as in the statement (`*buy`) or is the number of a row of the catalogue.<br>*(since 0.14)* |
 
 #### state: the index of the catalogue
 
@@ -918,7 +919,7 @@ An entry
 
 The mod has these pictures of its own; write `*` in front where a cell asks for a picture or icon.
 
-`kill` \| `hurt` \| `died` \| `tame` \| `boss` \| `win` \| `bounty` \| `time` \| `login` \| `gift` \| `back` \| `aim` \| `find` \| `buy` \| `fire` \| `ratio` \| `earned` \| `drop` \| `hammer` \| `bolt` \| `shield` \| `wind` \| `heart` \| `cold` \| `heat` \| `food` \| `weight` \| `egg` \| `dna`
+`kill` \| `hurt` \| `died` \| `tame` \| `boss` \| `win` \| `bounty` \| `time` \| `login` \| `gift` \| `back` \| `aim` \| `find` \| `buy` \| `fire` \| `ratio` \| `earned` \| `drop` \| `hammer` \| `bolt` \| `shield` \| `wind` \| `heart` \| `cold` \| `heat` \| `food` \| `weight` \| `egg` \| `dna` \| `ok`
 
 <a id="shape-bookbuy"></a>
 

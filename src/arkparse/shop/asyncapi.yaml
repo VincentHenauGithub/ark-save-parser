@@ -351,6 +351,19 @@ components:
           admin: {type: integer, const: 1, description: 'Shows the tab Admin. Leave it out for everybody else. It only shows the tab: check each order yourself'}
           offers: {type: integer, minimum: 1, x-since: '0.9', description: The player's offers on the market that stand or wait. Leave it out for none}
           bodies: {type: integer, minimum: 1, x-since: '0.9', description: 'Deaths with something left to fetch: the number on the tabs Me and Last deaths. Leave it out for none'}
+          card:
+            type: string
+            x-since: '0.14'
+            description: |
+              What is busy for the player and how it ended, on a small card at the top right of the screen. It shows with the shop closed; with the shop open the status line tells.
+              Rows with `;` between them, the newest first, at most 3, `_` for a space, `~` between the cells:
+              - `b~2~<picture>~<name>~<step>~~`: busy
+              - `t~2~<picture>~<name>~~~<seconds>`: here in so many seconds, the card counts down
+              - `o~3~<picture>~<name>~Done~~<seconds since>`: done, shown for 6 seconds
+              - `n~3~<picture>~<name>~<step>~<why>~<seconds since>`: refused or paid back, shown for 15 seconds; `u` the same for what isn't confirmed
+              - `m~<number>`: so many more
+
+              The picture is written as in the statement (`*buy`) or is the number of a row of the catalogue.
       examples:
         - payload: {player: 123456789, points: 1250}
         - payload: {player: 123456789, points: 990, msg: Received 750 x Metal Ingot, mseq: 1798000012, bodies: 1}
@@ -888,7 +901,7 @@ components:
       type: string
       title: Icons
       description: 'The mod has these pictures of its own; write `*` in front where a cell asks for a picture or icon.'
-      enum: [kill, hurt, died, tame, boss, win, bounty, time, login, gift, back, aim, find, buy, fire, ratio, earned, drop, hammer, bolt, shield, wind, heart, cold, heat, food, weight, egg, dna]
+      enum: [kill, hurt, died, tame, boss, win, bounty, time, login, gift, back, aim, find, buy, fire, ratio, earned, drop, hammer, bolt, shield, wind, heart, cold, heat, food, weight, egg, dna, ok]
     bookBuy:
       type: string
       title: 'buy: the market'
