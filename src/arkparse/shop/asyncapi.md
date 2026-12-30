@@ -920,7 +920,7 @@ An entry
 
 The mod has these pictures of its own; write `*` in front where a cell asks for a picture or icon.
 
-`kill` \| `hurt` \| `died` \| `tame` \| `boss` \| `win` \| `bounty` \| `time` \| `login` \| `gift` \| `back` \| `aim` \| `find` \| `buy` \| `fire` \| `ratio` \| `earned` \| `drop` \| `hammer` \| `bolt` \| `shield` \| `wind` \| `heart` \| `cold` \| `heat` \| `food` \| `weight` \| `egg` \| `dna` \| `ok`
+`kill` \| `hurt` \| `died` \| `tame` \| `boss` \| `win` \| `bounty` \| `time` \| `login` \| `gift` \| `back` \| `aim` \| `find` \| `buy` \| `fire` \| `ratio` \| `earned` \| `drop` \| `hammer` \| `bolt` \| `shield` \| `wind` \| `heart` \| `cold` \| `heat` \| `food` \| `weight` \| `egg` \| `dna` \| `ok` \| `shop`
 
 <a id="shape-bookbuy"></a>
 
