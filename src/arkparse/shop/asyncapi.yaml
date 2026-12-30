@@ -463,7 +463,7 @@ components:
         type: object
         required: [player, rows]
         properties:
-          player: {type: string, pattern: '^(g_(buy|week|wipe|traits|wanted|ask(:[^\s"\\%=~;|,&]{0,24})?|dbuy)|(sell|deaths|week|wipe|repair|extras|wanted|ask|dsell)_\d+)_[1-9]\d*$'}
+          player: {type: string, pattern: '^(g_(buy|week|wipe|traits|wanted|ask(:[^ \n\t"\\%=~;|,&]{0,24})?|dbuy)|(sell|deaths|week|wipe|repair|extras|wanted|ask|dsell)_\d+)_[1-9]\d*$'}
           rows:
             description: Depends on the view
             anyOf:
@@ -1363,7 +1363,7 @@ components:
           description: 'The view, or `none` when the player stops looking. From 0.13 `ask:` with what was typed in the search field'
           anyOf:
             - {type: string, enum: [buy, sell, deaths, week, wipe, traits, repair, extras, wanted, ask, dbuy, dsell, none]}
-            - {type: string, pattern: '^ask:[^\s"\\%=~;|,&]{0,24}$'}
+            - {type: string, pattern: '^ask:[^ \n\t"\\%=~;|,&]{0,24}$'}
     orderMarket:
       type: object
       title: 'what=market: the player market'
