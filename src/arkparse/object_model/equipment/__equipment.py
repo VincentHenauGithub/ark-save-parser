@@ -7,7 +7,6 @@ from typing import TYPE_CHECKING
 from arkparse.ark_tribe import ArkTribe
 from arkparse.logging import ArkSaveLogger
 from arkparse.object_model.ark_game_object import ArkGameObject
-from arkparse.parsing import ArkBinaryParser
 from arkparse.object_model.misc.object_crafter import ObjectCrafter
 from arkparse.object_model.misc.inventory_item import InventoryItem
 from arkparse.enums import ArkItemQuality, ArkEquipmentStat
@@ -167,14 +166,11 @@ class Equipment(InventoryItem):
         if update:
             self.update_binary()
 
-    @staticmethod
-    def from_inventory_item(item: InventoryItem, save: AsaSave, cls: callable = None):
-        parser = ArkBinaryParser(item.binary.byte_buffer, save.save_context)
-        if cls == None:
-            cls = Equipment
+    @classmethod
+    def from_inventory_item(cls, item: InventoryItem, save: AsaSave):
+        """An item of a save as this kind of equipment, for instance `Weapon.from_inventory_item(item, save)`."""
+        return cls(item.object.uuid, save)
 
-        return cls(item.object.uuid, parser)
-    
     def __str__(self):
         return f" BP: {self.is_bp} - Quality: {ArkItemQuality(self.quality).name} - Rating: {self.rating:.2f} - Crafted: {self.is_crafted()} - Tribe: {self.tribe.name if self.tribe is not None else 'Unknown'}"
 
