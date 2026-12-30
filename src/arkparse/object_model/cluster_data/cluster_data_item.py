@@ -49,30 +49,27 @@ class ClusterDataItem:
         if DinoApi.is_applicable_bp(bp) and (len(cluster_item_data.get_property_value("CustomItemDatas", [])) > 0):
             ArkSaveLogger.objects_log(f"Parsed as dino item with archetype: {bp}")
             self.item_type = ClusterDataItemType.DINO
-            obj = ArkGameObject()
-            obj.properties = cluster_item_data.properties
-            self.item = Cryopod.from_object(obj, blueprint=bp)
+            self.item = Cryopod.from_object(self._object(bp), blueprint=bp)
         elif EquipmentApi.is_applicable_bp_skin(bp):
             ArkSaveLogger.objects_log(f"Parsed as skin item with archetype: {bp}")
             self.item_type = ClusterDataItemType.SKIN
-            obj = ArkGameObject()
-            obj.properties = cluster_item_data.properties
-            self.item = EquipmentApi.bp_to_class(bp).from_object(obj)
-        elif EquipmentApi.is_applicable_bp(bp):
+            self.item = EquipmentApi.bp_to_class(bp).from_object(self._object(bp))
+        elif EquipmentApi.is_applicable_bp(bp) and EquipmentApi.bp_to_class(bp) is not None:      # None: an item trait, or a mod's saddle
             ArkSaveLogger.objects_log(f"Parsed as equipment item with archetype: {bp}")
             self.item_type = ClusterDataItemType.EQUIPMENT
-            obj = ArkGameObject()
-            obj.properties = cluster_item_data.properties
-            self.item = EquipmentApi.bp_to_class(bp).from_object(obj)
+            self.item = EquipmentApi.bp_to_class(bp).from_object(self._object(bp))
         else:
             ArkSaveLogger.objects_log(f"Parsed as other item with archetype: {bp}")
             self.item_type = ClusterDataItemType.OTHER
-            obj = ArkGameObject()
-            obj.properties = cluster_item_data.properties
-            self.item: InventoryItem = InventoryItem.from_object(obj)
+            self.item: InventoryItem = InventoryItem.from_object(self._object(bp))
             if self.item.quantity == 0:
                 self.item.quantity = 1
-        self.item.object.blueprint = bp
+
+    def _object(self, bp: str) -> ArkGameObject:
+        """The item's properties as an object of its class: equipment works its stats out from the class."""
+        obj = ArkGameObject(blueprint=bp)
+        obj.properties = self._data.properties
+        return obj
 
     def __str__(self):
         return f"ClusterDataItem(type={self.item_type}, item={self.item})"

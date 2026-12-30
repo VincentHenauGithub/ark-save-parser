@@ -7,12 +7,13 @@ It has two halves:
 - **The mod**, ArkparseBridge, [CurseForge](https://www.curseforge.com/) project `1872293`. It runs on the server only.
 - **The Python client**, `arkparse.bridge`, described here.
 
-This page describes mod version **0.34.0**. Features that need a newer mod than the first ones say so, like *(0.22)*. `client.hello()` tells you which version a server runs.
+This page describes mod version **0.35.0**. Features that need a newer mod than the first ones say so, like *(0.22)*. `client.hello()` tells you which version a server runs.
 
 New since 0.32:
 
 - **0.33:** loot tables and bag chances without a restart (`loot`, `set_loot`), breeding and taming of living dinos (`breeding`), the dino in a cryopod (`pod`), and in `perf` when each longest run was.
 - **0.34:** `track_config(records=0)` keeps nothing about players.
+- **0.35:** dinos the game calls untameable can be spawned as tames, `cryo` never loses a dino to an empty pod (`not_tamed`, `empty_pod`), and `query(short=True)` gives short rows.
 
 Not using Python? [asyncapi.md](asyncapi.md) describes every command, answer and event of the mod.
 
@@ -419,6 +420,8 @@ The mod's codes, in `BridgeError.code`. They are also in `wire.ERROR_CODES`:
 | `bad_args` | Something is missing or wrong in the command |
 | `bad_class` | The blueprint path can't be loaded |
 | `spawn_failed` | The game didn't create it |
+| `not_tamed` | `spawn_dino` with an owner: the game didn't tame it, and nothing is left behind. `cryo`: the dino is wild. It stays where it is |
+| `empty_pod` | `cryo`: the game gave no data for this dino. It stays where it is |
 | `no_inventory` | The target can't hold items, or the item couldn't be added |
 | `dead` | The player has no living body |
 | `disabled`, `denied`, `limit` | Refused by the settings in `config`. `limit` is also a zone too many |

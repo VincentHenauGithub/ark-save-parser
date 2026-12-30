@@ -1,6 +1,6 @@
 # ArkparseBridge
 
-Version 0.34.0
+Version 0.35.0
 
 **Contents:** [How it works](#how-it-works) · [What to watch out for](#what-to-watch-out-for) · [Units](#units) · [Stats](#stats) · [Counters](#counters) · [Sending a command](#sending-a-command) · [Reading the answer](#reading-the-answer) · [Commands](#commands) · [Events](#events) · [Shared parts](#shapes) · [Errors](#errors)
 
@@ -147,6 +147,7 @@ Ask this first. Go by the names of what it can do rather than by the version num
 | `zone_rules` | list of text | *(since 0.29)* |
 | `made` | `true` | *(since 0.30)* |
 | `breeding` | `true` | *(since 0.33)* |
+| `short_rows` *(not always)* | `true` | `query` takes `ids=1`<br>*(since 0.35)* |
 | `pods` | `true` | *(since 0.33)* |
 | `loot` | `true` | *(since 0.33)* |
 | `limits` | object |  |
@@ -158,7 +159,7 @@ Ask this first. Go by the names of what it can do rather than by the version num
 
 ```
 ScriptCommand AB k3f9.1 hello proto=1
-[AB] k3f9.1 ok {"proto":1,"mod":"0.34.0","map":"TheIsland_WP","deny":"cheat","enabled":true,"verbs":["hello","spawn","dino"],"reply":"log","once":true,"fields":true,"stacks":true,"broken":true,"notify_area":true,"queue":true,"pages":true,"raids":true,"tame_death":true,"zones":true,"zone_rules":["nobuild","nowild"],"made":true,"breeding":true,"pods":true,"loot":true,"limits":{"line":466,"chunk":700},"unsupported_edit":["sex","pin"]}
+[AB] k3f9.1 ok {"proto":1,"mod":"0.35.0","map":"TheIsland_WP","deny":"cheat","enabled":true,"verbs":["hello","spawn","dino"],"reply":"log","once":true,"fields":true,"stacks":true,"broken":true,"notify_area":true,"queue":true,"pages":true,"raids":true,"tame_death":true,"zones":true,"zone_rules":["nobuild","nowild"],"made":true,"breeding":true,"pods":true,"loot":true,"limits":{"line":466,"chunk":700},"unsupported_edit":["sex","pin"]}
 ```
 
 <a id="config"></a>
@@ -302,18 +303,19 @@ With `page` the list is made once, so nothing comes twice; what is gone meanwhil
 | `limit` | whole number<br>1 or more, default `1000` | Most to list |
 | `page` | whole number<br>1 to 100, default `40` | Read the list in pages of this size<br>*(since 0.29)* |
 | `cursor` | text | Goes on with a search: `next` of the page before<br>*(since 0.29)* |
+| `ids` | `0` \| `1`<br>default `0` | 1 gives short rows: only what is needed to pick from a list. Send it with every page<br>*(since 0.35)* |
 
 #### Answer
 
 | Name | Type | Meaning |
 | --- | --- | --- |
-| `actors` | list of [Dino](#shape-dino) or [Structure](#shape-structure) | Empty when nothing fits |
+| `actors` | list of [Dino](#shape-dino) or [Structure](#shape-structure) or [Short row](#shape-shortrow) | Empty when nothing fits |
 
 #### Answer with page or cursor *(since 0.29)*
 
 | Name | Type | Meaning |
 | --- | --- | --- |
-| `actors` | list of [Dino](#shape-dino) or [Structure](#shape-structure) |  |
+| `actors` | list of [Dino](#shape-dino) or [Structure](#shape-structure) or [Short row](#shape-shortrow) |  |
 | `n` | whole number | How many the search found |
 | `next` | text or null | Send it as `cursor` for the next page. null: this was the last |
 
@@ -642,7 +644,7 @@ With `keep=1`. Nothing was made.
 | `removed` | number or null | When the bridge took it away. null: it didn't |
 | `existed` | `true` |  |
 
-**Errors:** [`bad_args`](#errors), [`bad_class`](#errors), [`not_found`](#errors), [`spawn_failed`](#errors), [`limit`](#errors)
+**Errors:** [`bad_args`](#errors), [`bad_class`](#errors), [`not_found`](#errors), [`spawn_failed`](#errors), [`not_tamed`](#errors), [`limit`](#errors)
 
 #### Examples
 
@@ -829,7 +831,7 @@ ScriptCommand AB k3f9.15 made tag=order-5512
 
 Puts a dino into a cryopod
 
-The dino leaves the world. The pod works as one that a player filled.
+The dino leaves the world. The pod works as one that a player filled. Only tamed dinos. Before 0.35 a wild one was deleted and the pod was empty.
 
 #### Arguments
 
@@ -850,7 +852,7 @@ Needs `player` or `into`.
 | `target` | text | `p` and the player's number, or the structure |
 | `pod` | anything | The pod that was made |
 
-**Errors:** [`bad_args`](#errors), [`not_found`](#errors), [`no_inventory`](#errors), [`bad_class`](#errors)
+**Errors:** [`bad_args`](#errors), [`not_found`](#errors), [`no_inventory`](#errors), [`bad_class`](#errors), [`not_tamed`](#errors), [`empty_pod`](#errors)
 
 #### Example
 
@@ -2842,7 +2844,7 @@ Watches, zones, `track` and tags are gone. Send them again.
 | `mod` | text | Version of the mod |
 
 ```
-[AB] ev * boot {"proto":1,"mod":"0.34.0"}
+[AB] ev * boot {"proto":1,"mod":"0.35.0"}
 ```
 
 <a id="event-ev-store"></a>
@@ -2987,6 +2989,21 @@ A structure as the bridge tells it.
 | `tname` | text | Name of the tribe |
 | `pid` | whole number | Number of the player who placed it |
 | `pname` | text | Name of the player who placed it |
+
+<a id="shape-shortrow"></a>
+
+### Short row
+
+A dino or structure in the answer to `query ids=1`.
+
+| Name | Type | Meaning |
+| --- | --- | --- |
+| `id` | text |  |
+| `kind` | `dino` \| `structure` |  |
+| `class` | text | Name of its class |
+| `pos` | list of 3 numbers | x, y, z |
+| `tamed` *(not always)* | true or false | Only of a dino |
+| `team` | whole number |  |
 
 <a id="shape-item"></a>
 
@@ -3157,3 +3174,5 @@ Who was killed: a player (`player`, `name`) or a dino (all the others).
 | `with_you` | The player has the chibi with them |
 | `no_table` | No table was begun. Send `begin` first |
 | `incomplete` | The numbers in `n` don't fit what arrived. A line got lost: begin again |
+| `not_tamed` | The dino is wild. After `spawn` it is taken away again; with `cryo` it stays where it is |
+| `empty_pod` | The game gave no data for this dino. It stays where it is |

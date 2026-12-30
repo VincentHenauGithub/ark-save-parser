@@ -4,7 +4,6 @@ from uuid import UUID
 from arkparse import AsaSave
 from arkparse.object_model.ark_game_object import ArkGameObject
 from arkparse.enums import ArkEquipmentStat
-from arkparse.object_model.misc.inventory_item import InventoryItem
 from arkparse.utils.json_utils import DefaultJsonEncoder
 
 from .__equipment import Equipment
@@ -30,10 +29,6 @@ class Saddle(EquipmentWithArmor):
     def get_stat_for_rating(self, stat: ArkEquipmentStat, rating: float) -> float:
         value = super()._get_stat_for_rating(stat, rating, 0.000926)
         return self.get_actual_value(stat, value)
-
-    @staticmethod
-    def from_inventory_item(item: InventoryItem, save: AsaSave):
-        return Equipment.from_inventory_item(item, save, Saddle)
 
     @staticmethod
     def from_object(obj: ArkGameObject):

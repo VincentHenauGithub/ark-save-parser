@@ -37,7 +37,7 @@ _SAFE = '!#$&()*+,-./0123456789:;<>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghij
 # Every code of an ``err`` line of the bridge; asyncapi.yaml says what each means. A newer mod may have more.
 ERROR_CODES = ("unknown_verb", "bad_args", "bad_class", "not_found", "unsupported", "disabled", "denied", "limit", "dead",
                "no_inventory", "spawn_failed", "exists", "expired", "short", "no_bag", "no_item", "bad_amount", "spoils",
-               "kept", "taken", "no_key", "full", "refused", "too_many", "none_marked", "with_you", "no_table", "incomplete")
+               "kept", "taken", "no_key", "full", "refused", "too_many", "none_marked", "with_you", "no_table", "incomplete", "not_tamed", "empty_pod")
 
 
 class WireError(ValueError):
