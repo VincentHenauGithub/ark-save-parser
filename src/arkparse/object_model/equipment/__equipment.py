@@ -105,6 +105,11 @@ class Equipment(InventoryItem):
     def is_rated(self) -> bool:
         return self.rating != 1  
 
+    @property
+    def crafted_skill_bonus(self) -> float:
+        """What the crafting skill of its maker added, 0.25 for 25 %. 0 without a bonus."""
+        return self.object.get_property_value("CraftedSkillBonus", 0.0)
+
     def is_crafted(self) -> bool:
         return False if self.crafter is None else self.crafter.is_valid()
     

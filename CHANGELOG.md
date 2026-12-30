@@ -15,8 +15,10 @@
 ### New: save files
 - Dinos: breeding state, mating, pregnancy, cuddles and gene traits. Mutation points, imprint, age and inventory can be set.
 - Dinos carry the game's own names (Bloodstalker for the class BogSpider): `Dino.get_game_name()`, `dino_name` and `dinos_named` in `arkparse.classes`, and `GameName` in the JSON export. `IsGameNameKnown` is false where the name comes from the class, as for mods.
+- Tamed dinos: `taming_effectiveness` (also in the JSON export) and `downloaded_at`, when a dino arrived from another server.
+- Items: `skin`, and `crafted_skill_bonus` for equipment.
 - Fertilized eggs and embryos, with species, stats, mutations and parents (`EggApi`).
-- Structures: locks, power, skins and colors; more for turrets, generators, crop plots, signs, beds and death bags.
+- Structures: locks, power, skins, colors and the dino they are built on; more for turrets, generators, crop plots, signs, beds and death bags.
 - Tribes: admins, alliances, rank groups and a log you can search.
 - `StackableApi` counts what is in dedicated storage boxes.
 - `ObjectOwner.matches_or_unknown` says by name what `==` does: a missing tribe or player fits everybody.

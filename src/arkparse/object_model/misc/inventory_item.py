@@ -9,7 +9,7 @@ from arkparse.parsing import ArkBinaryParser
 from arkparse.saves.asa_save import AsaSave
 
 from arkparse.object_model.misc.__parsed_object_base import ParsedObjectBase
-from arkparse.parsing.struct.object_reference import ObjectReference
+from arkparse.parsing.struct.object_reference import ObjectReference, class_path
 from arkparse.parsing.struct.ark_item_net_id import ArkItemNetId
 from arkparse.logging import ArkSaveLogger
 from ...utils.json_utils import DefaultJsonEncoder
@@ -44,6 +44,11 @@ class InventoryItem(ParsedObjectBase):
 
     def __str__(self):
         return f"InventoryItem(item={self.object.blueprint.split('/')[-1].split('.')[0]}, quantity={self.quantity})"
+
+    @property
+    def skin(self) -> Optional[str]:
+        """The class of the skin on it, None without one."""
+        return class_path(self.object.get_property_value("ItemSkinTemplate"))
 
     def reidentify(self, new_uuid: UUID = None, new_class: str = None, update=True):
         self.id_.replace(self.binary)
