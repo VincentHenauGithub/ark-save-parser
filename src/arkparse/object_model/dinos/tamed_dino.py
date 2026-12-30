@@ -157,6 +157,21 @@ class TamedDino(Dino):
         return not self.is_cryopodded and team is not None and (team == PLACEHOLDER_TEAM or team < FIRST_TRIBE_TEAM)
 
     @property
+    def taming_effectiveness(self) -> Optional[float]:
+        """How well it was tamed, 0 to 1. The save only holds what was lost, so a dino without a loss
+        gives 1. None when the save has no status of the dino."""
+        if self.stats is None or self.stats.object is None:
+            return None
+        return 1 / (1 + self.stats.object.get_property_value("TamedIneffectivenessModifier", 0.0))
+
+    @property
+    def downloaded_at(self) -> Optional[float]:
+        """When it last arrived from another server, in game time (the clock of `save.save_context.game_time`).
+        None if it never did, but also for some that did: `get_uploaded_from_server_name` knows more of them.
+        A dino in a cryopod can carry the time of the server it came from, which may lie ahead."""
+        return self.object.get_property_value("DinoDownloadedAtTime")
+
+    @property
     def mating_enabled(self) -> bool:
         """Whether mating is switched on in the dino's menu. A cryopod doesn't keep it: False there."""
         return self.object.get_property_value("bEnableTamedMating", False)
@@ -249,6 +264,7 @@ class TamedDino(Dino):
         json_obj = super().to_json_obj()
         if self.cryopod is not None and self.cryopod.object is not None and self.cryopod.object.uuid is not None:
             json_obj["CryopodUUID"] = self.cryopod.object.uuid.__str__()
+        json_obj["TamingEffectiveness"] = self.taming_effectiveness
         json_obj["CanMate"] = self.can_mate(utc_now)
         json_obj["MatingReadyIn"] = self.mating_ready_in(utc_now)
         pregnancy = self.pregnancy
