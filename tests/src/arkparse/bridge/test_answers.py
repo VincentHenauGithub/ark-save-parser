@@ -289,6 +289,25 @@ def test_a_dino_that_gets_no_pod_doesnt_stay_behind():
     assert c.give(1, [pod(Owner(60000))])["added"] == 1 and not mod.world and "dino" in mod.players[1]["items"][-1]
 
 
+def test_why_there_is_no_pod_counts_more_than_the_dino_that_stayed(monkeypatch):
+    c = BridgeClient(FakeMod(players=[1], version="0.35"), timeout=5, poll=0.01)
+
+    def gone(**kw):
+        raise BridgeTimeout("destroy", "no answer")
+    monkeypatch.setattr(c, "destroy", gone)
+    with pytest.raises(BridgeError) as e:
+        c.give(1, [ItemSpec("pod", cryopod=DinoSpec("/Game/PrimalEarth/Dinos/Raptor/Raptor_Character_BP.Raptor_Character_BP_C", Transform.at(0, 0, 0), level=5, owner=Owner(1)))])
+    assert e.value.code == "not_tamed"
+
+
+@pytest.mark.parametrize("path", ["Resources/PrimalItemResource_MetalIngot", "Items/Armor/Metal/PrimalItemArmor_MetalHelmet"])
+def test_none_of_an_item_is_a_failure(path):
+    mod = FakeMod(players=[1], version="0.35")
+    name = path.rsplit("/", 1)[-1]
+    got = BridgeClient(mod, timeout=5, poll=0.01).call("give", {"player": 1, "items": f"/Game/PrimalEarth/CoreBlueprints/{path}.{name}_C,0,0,0,0,"})["targets"][0]
+    assert got["added"] == 0 and name in got["failed"] and not mod.players[1]["items"]
+
+
 def test_no_pod_for_a_dead_player():
     mod = FakeMod(players=[1], version="0.35")
     c = BridgeClient(mod, timeout=5, poll=0.01)
