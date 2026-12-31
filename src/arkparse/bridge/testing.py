@@ -317,7 +317,7 @@ class FakeMod:
                                          **({"made": True} if self.version >= (0, 30) else {}),
                                          **({"breeding": True, "pods": True, "loot": True} if self.version >= (0, 33) else {}),
                                          **({"short_rows": True} if self.version >= (0, 35) else {}), **({"eggs": True, "hide_engrams": True, "imprinter_id": True} if self.version >= (0, 37) else {}),
-                                         **({"loot_shared": True} if self.version >= (0, 38) else {}),
+                                         **({"loot_shared": True, "drop_engrams": True} if self.version >= (0, 38) else {}),
                                          "verbs": self.verbs, "limits": {"line": wire.MAX_LINE, "chunk": 700},
                                          "reply": "log", "unsupported_edit": ["sex", "pin"],
                                          "enabled": self.__dict__.get("sec", SEC_DEFAULTS)["enabled"] >= 0.5,
@@ -1804,7 +1804,7 @@ class FakeMod:
                                          "points": list(pts), "now": [round(v, 3) for v in now], "max": [round(top(k), 3) for k in range(12)], "per": list(per)})]
 
     def _v_engram(self, req_id, args):
-        """engram player= [from=] | give=<path>[,<path>] [force=1] [quiet=1]. "engrams" of a player is the list of class names; `engram_levels` (class name: level, a test
+        """engram player= [from=] | give=<path>[,<path>] [force=1] [quiet=1] | drop=<path>[,<path>] (0.38). "engrams" of a player is the list of class names; `engram_levels` (class name: level, a test
         sets it) is what the game asks for, 1 for all others. engram hide= | show= [more=1] | hidden=1: of the whole server, `engram_names` (a test sets it) are the ones the
         mod knows, None: any; `engrams_shown` is what the players see, None: what Game.ini says; `engrams_moved` (a test sets it): the game has another list by now, so others are hidden."""
         if self.version >= (0, 37) and {"hide", "show", "hidden"} & set(args):
@@ -1836,6 +1836,15 @@ class FakeMod:
         if err:
             return err
         pid, mine = int(args["player"]), p.setdefault("engrams", [])
+        if "drop" in args and self.version >= (0, 38):
+            out = {"taken": [], "without": [], "refused": []}
+            for path in filter(None, args["drop"].split(",")):
+                name = path.rsplit(".", 1)[-1]
+                fine = path.startswith("/") and name.endswith("_C") and "PrimalItem" in name
+                out["refused" if not fine else "taken" if name in mine else "without"].append(name if fine else path)
+                if fine and name in mine:
+                    mine.remove(name)
+            return [wire.reply_line(req_id, {"player": pid, **out, "left": len(mine)})]
         if "give" not in args:
             at = max(0, int(args.get("from", 0)))
             return [wire.reply_line(req_id, {"player": pid, "all": len(mine), "from": at, "has": mine[at:at + 200]})]
