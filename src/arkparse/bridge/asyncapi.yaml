@@ -812,7 +812,7 @@ channels:
             give: {type: string, description: 'Classes of items to unlock, with commas between them'}
             force: {type: integer, enum: [0, 1], default: 0, description: '1 with `give`: whatever the level, the points and the engrams before it. The points are taken all the same, below zero too'}
             quiet: {type: integer, enum: [0, 1], default: 0, description: '1 with `give`: no message on the player''s screen'}
-            hide: {type: string, x-since: '0.37', description: 'Engrams nobody can learn any more, with commas between them: `Campfire` for `EngramEntry_Campfire_C`'}
+            hide: {type: string, x-since: '0.37', description: 'Engrams nobody can learn any more, with commas between them: `Campfire` for `EngramEntry_Campfire_C`. With over 800 hidden, players who are online see a change at their next login only'}
             show: {type: string, x-since: '0.37', description: 'Engrams to show again, or `all`. Done before `hide`'}
             more: {type: integer, enum: [0, 1], default: 0, x-since: '0.37', description: '1 with `hide` or `show`: more lines follow, and nothing changes before the last one. Needs `set`'}
             set: {type: string, x-since: '0.37', description: 'A word of your own that all lines of one list share; the first of them has `show=all`. A line whose beginning the mod doesn''t have is refused'}
@@ -836,7 +836,7 @@ channels:
           properties:
             player: {type: integer}
             extra: {type: integer, minimum: 0, description: Levels above 1}
-            points: {type: string, description: 'Points of all 12 stats, with commas between them, in the order of [Stats](#stats). Health and the like keep their number'}
+            points: {type: string, description: 'Points of all 12 stats, with commas between them, in the order of [Stats](#stats). Health and the like keep their number. They stay after a death, but a stat put on 0 comes back with its old points, and with fewer `extra` levels than stats that have points only the living body has them'}
             xp: {type: number, minimum: 0, description: Experience}
             epoints: {type: integer, description: Free engram points}
             hexagons: {type: integer, minimum: 0, description: Their hexagons}
