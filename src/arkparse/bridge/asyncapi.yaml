@@ -7,7 +7,7 @@
 asyncapi: 3.0.0
 info:
   title: ArkparseBridge
-  version: 0.35.0
+  version: 0.36.0
   description: |
     ArkparseBridge lets your own program look at and change a running ARK: Survival Ascended server. The mod runs on the server only; players don't need it.
 
@@ -799,6 +799,27 @@ channels:
           - payload: {as: 1001, cmd: 'cheat SetTimeOfDay 12:00'}
         x-lines:
           - ScriptCommand AB k3f9.38 cheat as=1001 cmd=cheat%20SetTimeOfDay%2012:00
+      engram:
+        title: engram
+        payload:
+          type: object
+          properties:
+            player: {type: integer, description: Number of a player who is online}
+            from: {type: integer, minimum: 0, default: 0, description: Where in the list to start}
+            give: {type: string, description: 'Classes of items to unlock, with commas between them'}
+            force: {type: integer, enum: [0, 1], default: 0, description: '1 with `give`: whatever the level, the points and the engrams before it. The points are taken all the same, below zero too'}
+            quiet: {type: integer, enum: [0, 1], default: 0, description: '1 with `give`: no message on the player''s screen'}
+          required:
+            - player
+        x-since: '0.36'
+        traits:
+          - {$ref: '#/components/messageTraits/command'}
+        examples:
+          - payload: {player: 1001}
+          - payload: {player: 1001, give: /Game/PrimalEarth/CoreBlueprints/Items/Structures/Misc/PrimalItemStructure_Campfire.PrimalItemStructure_Campfire_C}
+        x-lines:
+          - ScriptCommand AB k3f9.75 engram player=1001
+          - ScriptCommand AB k3f9.76 engram player=1001 give=/Game/PrimalEarth/CoreBlueprints/Items/Structures/Misc/PrimalItemStructure_Campfire.PrimalItemStructure_Campfire_C
       statpoints:
         title: statpoints
         payload:
@@ -2500,6 +2521,58 @@ channels:
           - payload: {sent: true}
         x-lines:
           - '[AB] k3f9.38 ok {"sent":true}'
+      engram_ok:
+        title: Answer
+        traits:
+          - {$ref: '#/components/messageTraits/answer'}
+        payload:
+          type: object
+          properties:
+            player: {type: integer}
+            all: {type: integer, description: How many engrams the player has}
+            from: {type: integer, description: Where this part of the list starts}
+            has:
+              type: array
+              items: {type: string}
+              description: Class names of items, 200 at most. Ask again with `from` for the rest
+          required:
+            - player
+            - all
+            - from
+            - has
+        examples:
+          - payload: {player: 1001, all: 1, from: 0, has: [PrimalItemStructure_Campfire_C]}
+        x-lines:
+          - '[AB] k3f9.75 ok {"player":1001,"all":1,"from":0,"has":["PrimalItemStructure_Campfire_C"]}'
+      engram_ok_give:
+        title: Answer with give
+        traits:
+          - {$ref: '#/components/messageTraits/answer'}
+        payload:
+          type: object
+          properties:
+            player: {type: integer}
+            done:
+              type: array
+              items: {type: string}
+              description: Class names that are new to the player
+            had:
+              type: array
+              items: {type: string}
+              description: Class names the player had already
+            refused:
+              type: array
+              items: {type: string}
+              description: Class names the game refused, and what isn't an item class, as it was sent
+          required:
+            - player
+            - done
+            - had
+            - refused
+        examples:
+          - payload: {player: 1001, done: [PrimalItemStructure_Campfire_C], had: [], refused: []}
+        x-lines:
+          - '[AB] k3f9.76 ok {"player":1001,"done":["PrimalItemStructure_Campfire_C"],"had":[],"refused":[]}'
       statpoints_ok:
         title: Answer
         traits:
@@ -4683,6 +4756,27 @@ operations:
       - bad_args
       - not_found
       - denied
+  engram:
+    action: receive
+    summary: Tells which engrams a player has, and unlocks more
+    description: |
+      Without `give` it only tells. The game saves the player at each engram it unlocks, so send a few at a time. An engram can't be taken away.
+    tags:
+      - {name: Players}
+    channel: {$ref: '#/channels/commands'}
+    messages:
+      - {$ref: '#/channels/commands/messages/engram'}
+    reply:
+      channel: {$ref: '#/channels/gameLog'}
+      messages:
+        - {$ref: '#/channels/gameLog/messages/engram_ok'}
+        - {$ref: '#/channels/gameLog/messages/engram_ok_give'}
+        - {$ref: '#/channels/gameLog/messages/err'}
+        - {$ref: '#/channels/gameLog/messages/part'}
+    x-errors:
+      - bad_args
+      - not_found
+      - no_data
   statpoints:
     action: receive
     summary: Moves a player's level points into crafting, and back
@@ -5628,3 +5722,4 @@ x-error-codes:
   incomplete: 'The numbers in `n` don''t fit what arrived. A line got lost: begin again'
   not_tamed: The dino is wild. After `spawn` it is taken away again; with `cryo` it stays where it is
   empty_pod: The game gave no data for this dino. It stays where it is
+  no_data: The game hasn't loaded the player's data yet
