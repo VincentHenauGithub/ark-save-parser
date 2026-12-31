@@ -2233,6 +2233,20 @@ def test_engrams_are_read_in_parts_and_unlocked_by_the_rules_or_forced():
     assert len(client.unlock_engrams(1, many)["done"]) == 25 and len(client.engrams(1)) == 27
 
 
+def test_engrams_are_taken_away():
+    path = lambda n: f"/Game/PrimalEarth/CoreBlueprints/Items/Structures/Misc/PrimalItemStructure_{n}.PrimalItemStructure_{n}_C"
+    name = lambda n: f"PrimalItemStructure_{n}_C"
+    mod = FakeMod(players=[1], version="0.38")
+    client = BridgeClient(mod, timeout=5, poll=0.01)
+    mod.players[1]["engrams"] = [name(f"Thing{k}") for k in range(30)]
+    got = client.drop_engrams(1, [path("Thing3"), path("Forge"), "nonsense"])
+    assert got == {"player": 1, "taken": [name("Thing3")], "without": [name("Forge")], "refused": ["nonsense"], "left": 29}
+    got = client.drop_engrams(1, [path(f"Thing{k}") for k in range(5, 30)])        # more than one command holds
+    assert len(got["taken"]) == 25 and got["left"] == 4 and client.engrams(1) == [name(f"Thing{k}") for k in (0, 1, 2, 4)]
+    with pytest.raises(Unsupported):
+        BridgeClient(FakeMod(players=[1], version="0.37")).drop_engrams(1, [path("Forge")])
+
+
 def test_engrams_are_hidden_for_the_whole_server():
     mod = FakeMod(players=[1], version="0.37")
     client = BridgeClient(mod)

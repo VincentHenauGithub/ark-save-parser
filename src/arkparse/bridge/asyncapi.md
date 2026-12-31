@@ -154,6 +154,7 @@ Ask this first. Go by the names of what it can do rather than by the version num
 | `imprinter_id` *(not always)* | `true` | `dino` and `spawn` take `imprinter_id`, `get` of a dino tells it, also with `fields=breeding`<br>*(since 0.37)* |
 | `loot` | `true` | *(since 0.33)* |
 | `loot_shared` *(not always)* | `true` | `loot` takes the shared sets of the hexagon crates<br>*(since 0.38)* |
+| `drop_engrams` *(not always)* | `true` | `engram` takes `drop`<br>*(since 0.38)* |
 | `limits` | object |  |
 | `limits.line` | whole number | Longest line it takes, from `AB` on |
 | `limits.chunk` | whole number | Length of the parts of a long answer |
@@ -1551,7 +1552,7 @@ ScriptCommand AB k3f9.32 chibi player=1001 mine=219034412_-88120345
 | [`hurt`](#hurt) | Takes health from a player |
 | [`buff`](#buff) | Adds or removes a buff |
 | [`cheat`](#cheat) | Runs a console command as an admin who is online |
-| [`engram`](#engram) | Tells which engrams a player has, unlocks more, and hides engrams for everybody |
+| [`engram`](#engram) | Tells which engrams a player has, unlocks more or takes them away, and hides engrams for everybody |
 | [`char`](#char) | Tells and changes a player's level, points, experience and what they have of each stat |
 | [`statpoints`](#statpoints) | Moves a player's level points into crafting, and back |
 
@@ -1751,9 +1752,11 @@ ScriptCommand AB k3f9.38 cheat as=1001 cmd=cheat%20SetTimeOfDay%2012:00
 
 ### `engram` *(since 0.36)*
 
-Tells which engrams a player has, unlocks more, and hides engrams for everybody
+Tells which engrams a player has, unlocks more or takes them away, and hides engrams for everybody
 
-Without `give` it only tells. The game saves the player at each engram it unlocks, so send a few at a time. An engram can't be taken away.
+Without `give` it only tells. The game saves the player at each engram it unlocks, so send a few at a time.
+
+`drop` takes engrams away, and the list leaves them out at once, but the player can use them until they have a new body, after a death. Whether a new login does it too hasn't been seen yet. Their points don't come back.
 
 `hide` and `show` are about the whole server, at once and until it restarts. Who has a hidden engram keeps it and can still make it. The first of them replaces the lines `OverrideNamedEngramEntries` of Game.ini until the restart, so send what is hidden there as well. The engrams of other mods aren't known. A list that changes nothing, or has only unknown names, isn't told to the players.
 
@@ -1768,6 +1771,7 @@ A long list goes in several lines: `show=all set=a1 more=1 hide=..`, `set=a1 mor
 | `give` | text | Classes of items to unlock, with commas between them |
 | `force` | `0` \| `1`<br>default `0` | 1 with `give`: whatever the level, the points and the engrams before it. The points are taken all the same, below zero too |
 | `quiet` | `0` \| `1`<br>default `0` | 1 with `give`: no message on the player's screen |
+| `drop` | text | Classes of items whose engrams the player loses, with commas between them. They can use them until they have a new body<br>*(since 0.38)* |
 | `hide` | text | Engrams nobody can learn any more, with commas between them: `Campfire` for `EngramEntry_Campfire_C`. With over 700 hidden, players who are online see a change at their next login only<br>*(since 0.37)* |
 | `show` | text | Engrams to show again, or `all`. Done before `hide`<br>*(since 0.37)* |
 | `more` | `0` \| `1`<br>default `0` | 1 with `hide` or `show`: more lines follow, and nothing changes before the last one. Needs `set`<br>*(since 0.37)* |
@@ -1792,6 +1796,16 @@ A long list goes in several lines: `show=all set=a1 more=1 hide=..`, `set=a1 mor
 | `done` | list of text | Class names that are new to the player |
 | `had` | list of text | Class names the player had already |
 | `refused` | list of text | Class names the game refused, and what isn't an item class, as it was sent |
+
+#### Answer with drop *(since 0.38)*
+
+| Name | Type | Meaning |
+| --- | --- | --- |
+| `player` | whole number |  |
+| `taken` | list of text | Class names taken away |
+| `without` | list of text | Class names the player didn't have |
+| `refused` | list of text | What isn't an item class, as it was sent |
+| `left` | whole number | How many engrams the player keeps |
 
 #### Answer with hide or show *(since 0.37)*
 
@@ -1825,6 +1839,11 @@ ScriptCommand AB k3f9.76 engram player=1001 give=/Game/PrimalEarth/CoreBlueprint
 ```
 ScriptCommand AB k3f9.78 engram hide=Campfire,StandingTorch
 [AB] k3f9.78 ok {"hidden":2,"unknown":[]}
+```
+
+```
+ScriptCommand AB k3f9.80 engram player=1001 drop=/Game/PrimalEarth/CoreBlueprints/Items/Structures/Misc/PrimalItemStructure_Campfire.PrimalItemStructure_Campfire_C
+[AB] k3f9.80 ok {"player":1001,"taken":["PrimalItemStructure_Campfire_C"],"without":[],"refused":[],"left":41}
 ```
 
 #### Example answers
