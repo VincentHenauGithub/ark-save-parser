@@ -1369,12 +1369,13 @@ class BridgeClient:
             raise Unsupported("hiding engrams while the server runs needs mod 0.37")
         return self.engrams_now()["hidden"]
 
-    def engrams_now(self) -> Dict[str, Any]:
+    def engrams_now(self, item: Optional[str] = None) -> Dict[str, Any]:
         """``{"hidden": [names], "used": bool}``: `hidden_engrams`, and whether `hide_engrams` has replaced the list of Game.ini since the server started. An empty list with
-        "used" shows every engram; without it Game.ini's still counts. From mod 0.37."""
+        "used" shows every engram; without it Game.ini's still counts. With `item`, the class path of what an engram makes, also "item": whether the game
+        hides that one now. The mod names engrams by their place in the game's list of when it was built, so ask this once after a game update. From mod 0.37."""
         if not self.has("hide_engrams"):
             raise Unsupported("hiding engrams while the server runs needs mod 0.37")
-        return self.call("engram", {"hidden": 1})
+        return self.call("engram", {"hidden": 1, "item": item})
 
     def chibis(self, player: int) -> List[Dict[str, Any]]:
         """The chibis an online player carries or wears: ``[{"id","class","level","xp","worn","mine"}]``; "mine" is the one they marked (`mark_chibi`). From mod 0.32."""
