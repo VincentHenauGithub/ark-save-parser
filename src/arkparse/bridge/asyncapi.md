@@ -1767,7 +1767,7 @@ A long list goes in several lines: `show=all set=a1 more=1 hide=..`, `set=a1 mor
 | `give` | text | Classes of items to unlock, with commas between them |
 | `force` | `0` \| `1`<br>default `0` | 1 with `give`: whatever the level, the points and the engrams before it. The points are taken all the same, below zero too |
 | `quiet` | `0` \| `1`<br>default `0` | 1 with `give`: no message on the player's screen |
-| `hide` | text | Engrams nobody can learn any more, with commas between them: `Campfire` for `EngramEntry_Campfire_C`. With over 800 hidden, players who are online see a change at their next login only<br>*(since 0.37)* |
+| `hide` | text | Engrams nobody can learn any more, with commas between them: `Campfire` for `EngramEntry_Campfire_C`. With over 700 hidden, players who are online see a change at their next login only<br>*(since 0.37)* |
 | `show` | text | Engrams to show again, or `all`. Done before `hide`<br>*(since 0.37)* |
 | `more` | `0` \| `1`<br>default `0` | 1 with `hide` or `show`: more lines follow, and nothing changes before the last one. Needs `set`<br>*(since 0.37)* |
 | `set` | text | A word of your own that all lines of one list share; the first of them has `show=all`. A line whose beginning the mod doesn't have is refused<br>*(since 0.37)* |

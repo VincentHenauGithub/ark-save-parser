@@ -1372,7 +1372,7 @@ class BridgeClient:
         """These engrams, and no others, are hidden for everybody: nobody can learn them, who has one keeps it and can still make it. Counts at once and until the server
         restarts. ``{"hidden": how many, "unknown": [names]}``. A name is the engram's class, `EngramEntry_Campfire_C`, or only `Campfire`; the engrams of other mods
         aren't known. **This replaces the lines `OverrideNamedEngramEntries` of Game.ini** until the restart, so give what is hidden there as well. An empty list shows all again.
-        Up to some 800 at once: with more (the game has about 900) players who are online see the change at their next login only; the server goes by it at once.
+        Up to 700 at once: with more (the game has about 900) players who are online see the change at their next login only; the server goes by it at once.
         Without an answer (BridgeTimeout) the list of before still counts, or the new one if only the last answer was lost: send the whole list again. From mod 0.37."""
         if not self.has("hide_engrams"):
             raise Unsupported("hiding engrams while the server runs needs mod 0.37")
