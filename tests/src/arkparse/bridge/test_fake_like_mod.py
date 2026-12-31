@@ -184,3 +184,16 @@ def test_cheat_is_refused_until_it_is_allowed():
     client.cheat(1, "fly")
     assert client_of(FakeMod(store=mod.save())).hello().deny == []        # saved with the settings
     assert client_of(FakeMod(version="0.22")).hello().deny == []
+
+
+def test_one_trait_more_than_once(mod):
+    """Play mode, bridge 0.36: a trait counts whatever its level, how often is up to the trait, and one more is refused without a word."""
+    client = client_of(mod)
+    rex = rex_of(client, 1_300_000_007)
+    has = lambda: client.get(rex, kind="dino").get("traits") or []                        # noqa: E731
+    client.dino(rex, add_traits=["Cold[0]", "Cold[0]", "Cold[2]", "Cold[1]"])
+    assert has() == ["Cold[0]", "Cold[0]", "Cold[2]"]
+    client.dino(rex, remove_traits=["Cold[0]"])
+    assert has() == ["Cold[0]", "Cold[2]"]
+    client.dino(rex, add_traits=["Aggressive[0]"] * 3)
+    assert has()[2:] == ["Aggressive[0]"] * 2
