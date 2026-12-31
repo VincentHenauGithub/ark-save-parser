@@ -156,7 +156,7 @@ def literal_names(function):
 METHODS = {
     "config": ("config", ()), "perf": ("perf", ("since", "rows")), "structure": ("structure", ()), "state": ("state", ()), "take": ("take", ()), "cryo": ("cryo", ()),
     "gene_scanner": ("scanner", ()), "inventory": ("inv", ()), "track_config": ("track", ()), "history": ("history", ("rows",)), "deathcaches": ("deathcache", ()),
-    "gear": ("gear", ()), "repair": ("gear", ("repaired",)), "stat_points": ("statpoints", ()), "craft_points": ("statpoints", ()), "engrams": ("engram", ()), "unlock_engrams": ("engram", ("done", "refused")), "move_chibi_xp": ("chibi", ()), "set_chibi_xp": ("chibi", ()),
+    "gear": ("gear", ()), "repair": ("gear", ("repaired",)), "stat_points": ("statpoints", ()), "craft_points": ("statpoints", ()), "engrams": ("engram", ()), "unlock_engrams": ("engram", ("done", "had", "refused")), "move_chibi_xp": ("chibi", ()), "set_chibi_xp": ("chibi", ()),
     "mark_chibi": ("chibi", ()), "bring_chibi": ("chibi", ()), "bags": ("bag", ()), "bring_bag": ("bag", ()), "safe_put": ("safe", ()), "safe_give": ("safe", ()), "safe_list": ("safe", ("rows",)),
     "get": ("get", ()), "set_bag_chance": ("loot", ()), "reset_loot": ("loot", ()), "pod": ("get", ("class", "owner", "dino", "saddle")), "reset_stats": ("stats", ()), "tp": ("tp", ()), "notify": ("notify", ()),
     "hurt": ("hurt", ()), "buff": ("buff", ()), "cheat": ("cheat", ()), "clear": ("clear", ()), "find": ("query", ()), "query": ("query", ()), "destroy": ("destroy", ()), "destroy_count": ("destroy", ("cls",)),

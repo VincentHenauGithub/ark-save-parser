@@ -2554,7 +2554,11 @@ channels:
             done:
               type: array
               items: {type: string}
-              description: Class names the player has now, also those they had already
+              description: Class names that are new to the player
+            had:
+              type: array
+              items: {type: string}
+              description: Class names the player had already
             refused:
               type: array
               items: {type: string}
@@ -2562,11 +2566,12 @@ channels:
           required:
             - player
             - done
+            - had
             - refused
         examples:
-          - payload: {player: 1001, done: [PrimalItemStructure_Campfire_C], refused: []}
+          - payload: {player: 1001, done: [PrimalItemStructure_Campfire_C], had: [], refused: []}
         x-lines:
-          - '[AB] k3f9.76 ok {"player":1001,"done":["PrimalItemStructure_Campfire_C"],"refused":[]}'
+          - '[AB] k3f9.76 ok {"player":1001,"done":["PrimalItemStructure_Campfire_C"],"had":[],"refused":[]}'
       statpoints_ok:
         title: Answer
         traits:

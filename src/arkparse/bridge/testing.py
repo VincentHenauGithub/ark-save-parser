@@ -1764,17 +1764,19 @@ class FakeMod:
         if "give" not in args:
             at = max(0, int(args.get("from", 0)))
             return [wire.reply_line(req_id, {"player": pid, "all": len(mine), "from": at, "has": mine[at:at + 200]})]
-        done, refused = [], []
+        done, had, refused = [], [], []
         for path in args["give"].split(","):
             name = path.rsplit(".", 1)[-1]
             if not (path.startswith("/") and name.endswith("_C") and "PrimalItem" in name):
                 refused.append(path)
-            elif name in mine or args.get("force") == "1" or p["level"] >= self.__dict__.setdefault("engram_levels", {}).get(name, 1):
-                mine += [name] if name not in mine else []
+            elif name in mine:
+                had.append(name)
+            elif args.get("force") == "1" or p["level"] >= self.__dict__.setdefault("engram_levels", {}).get(name, 1):
+                mine.append(name)
                 done.append(name)
             else:
                 refused.append(name)
-        return [wire.reply_line(req_id, {"player": pid, "done": done, "refused": refused})]
+        return [wire.reply_line(req_id, {"player": pid, "done": done, "had": had, "refused": refused})]
 
     def _v_loot(self, req_id, args):
         """loot begin= | items= | add= | commit= | chance= | reset= ; none: what is changed. `loot_tables` holds the tables as read back (test helper)."""

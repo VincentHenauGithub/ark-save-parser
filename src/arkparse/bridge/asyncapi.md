@@ -1764,7 +1764,8 @@ Without `give` it only tells. The game saves the player at each engram it unlock
 | Name | Type | Meaning |
 | --- | --- | --- |
 | `player` | whole number |  |
-| `done` | list of text | Class names the player has now, also those they had already |
+| `done` | list of text | Class names that are new to the player |
+| `had` | list of text | Class names the player had already |
 | `refused` | list of text | Class names the game refused, and what isn't an item class, as it was sent |
 
 **Errors:** [`bad_args`](#errors), [`not_found`](#errors), [`no_data`](#errors)
@@ -1778,7 +1779,7 @@ ScriptCommand AB k3f9.75 engram player=1001
 
 ```
 ScriptCommand AB k3f9.76 engram player=1001 give=/Game/PrimalEarth/CoreBlueprints/Items/Structures/Misc/PrimalItemStructure_Campfire.PrimalItemStructure_Campfire_C
-[AB] k3f9.76 ok {"player":1001,"done":["PrimalItemStructure_Campfire_C"],"refused":[]}
+[AB] k3f9.76 ok {"player":1001,"done":["PrimalItemStructure_Campfire_C"],"had":[],"refused":[]}
 ```
 
 <a id="statpoints"></a>

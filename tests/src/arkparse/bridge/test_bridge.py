@@ -2205,7 +2205,8 @@ def test_engrams_are_read_in_parts_and_unlocked_by_the_rules_or_forced():
     mod.engram_levels = {name("Forge"): mod.players[1]["level"] + 1}
     assert client.engrams(1) == []
     got = client.unlock_engrams(1, [path("Campfire"), path("Forge"), "nonsense"])
-    assert got == {"player": 1, "done": [name("Campfire")], "refused": [name("Forge"), "nonsense"]}
+    assert got == {"player": 1, "done": [name("Campfire")], "had": [], "refused": [name("Forge"), "nonsense"]}
+    assert client.unlock_engrams(1, [path("Campfire")])["had"] == [name("Campfire")]
     assert client.unlock_engrams(1, [path("Forge")], force=True)["done"] == [name("Forge")]
     assert client.engrams(1) == [name("Campfire"), name("Forge")]
     many = [path(f"Thing{k}") for k in range(25)]      # more than one command holds
