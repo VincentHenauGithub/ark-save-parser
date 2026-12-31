@@ -7,7 +7,7 @@ It has two halves:
 - **The mod**, ArkparseBridge, [CurseForge](https://www.curseforge.com/) project `1872293`. It runs on the server only.
 - **The Python client**, `arkparse.bridge`, described here.
 
-This page describes mod version **0.37.0**. Features that need a newer mod than the first ones say so, like *(0.22)*. `client.hello()` tells you which version a server runs.
+This page describes mod version **0.39.0**. Features that need a newer mod than the first ones say so, like *(0.22)*. `client.hello()` tells you which version a server runs.
 
 New since 0.32:
 
