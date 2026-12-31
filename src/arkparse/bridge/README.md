@@ -443,6 +443,7 @@ The mod's codes, in `BridgeError.code`. They are also in `wire.ERROR_CODES`:
 | `none_marked`, `with_you` | `bring_chibi`: the player has no chibi of their own; they have it with them |
 | `too_many` | `craft_points`: a stat would get over 254 points |
 | `no_data` | `engrams`: the game hasn't loaded the player's data yet |
+| `no_set` | The beginning of this list of engrams isn't there any more, or another list came in between. Send all of it again |
 | `no_table`, `incomplete` | `set_loot`: a line of the table got lost. Send it again |
 | `unsupported` | It can't be done on a live server. Comes as `Unsupported` |
 
