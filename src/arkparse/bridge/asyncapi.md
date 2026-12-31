@@ -302,7 +302,8 @@ With `page` the list is made once, so nothing comes twice; what is gone meanwhil
 | `r` | number<br>0 or more | Radius of the circle. Height doesn't count |
 | `z` | number | With `x`, `y` and `r`: only within 10,000 above or below. **Give it when you can:** the search is much faster then<br>*(since 0.26)* |
 | `team` | whole number | Only this tribe's |
-| `kind` | `dino` \| `structure` \| `egg`<br>default `dino` | `egg` (since 0.37): fertilized eggs on the ground. Only `class` (of the item), `team`, `x` `y` `r` and `limit` count then |
+| `kind` | `dino` \| `structure` \| `egg`<br>default `dino` | `egg` (since 0.37): fertilized eggs on the ground. Only `class` (of the item), `team`, `x` `y` `r`, `wild` and `limit` count then |
+| `wild` | `0` \| `1`<br>default `0` | 1 with `kind=egg`: without those a player or a tame dropped. `team` doesn't tell them apart<br>*(since 0.37)* |
 | `limit` | whole number<br>1 or more, default `1000` | Most to list; 100 for eggs |
 | `page` | whole number<br>1 to 100, default `40` | Read the list in pages of this size<br>*(since 0.29)* |
 | `cursor` | text | Goes on with a search: `next` of the page before<br>*(since 0.29)* |
@@ -1752,7 +1753,9 @@ Tells which engrams a player has, unlocks more, and hides engrams for everybody
 
 Without `give` it only tells. The game saves the player at each engram it unlocks, so send a few at a time. An engram can't be taken away.
 
-`hide` and `show` are about the whole server, at once and until it restarts. Who has a hidden engram keeps it and can still make it. The first of them replaces the lines `OverrideNamedEngramEntries` of Game.ini until the restart, so send what is hidden there as well. The engrams of other mods aren't known.
+`hide` and `show` are about the whole server, at once and until it restarts. Who has a hidden engram keeps it and can still make it. The first of them replaces the lines `OverrideNamedEngramEntries` of Game.ini until the restart, so send what is hidden there as well. The engrams of other mods aren't known. A list that changes nothing, or has only unknown names, isn't told to the players.
+
+A long list goes in several lines: `show=all set=a1 more=1 hide=..`, `set=a1 more=1 hide=..`, `set=a1 hide=..`. It counts with the last one.
 
 #### Arguments
 
@@ -1765,7 +1768,8 @@ Without `give` it only tells. The game saves the player at each engram it unlock
 | `quiet` | `0` \| `1`<br>default `0` | 1 with `give`: no message on the player's screen |
 | `hide` | text | Engrams nobody can learn any more, with commas between them: `Campfire` for `EngramEntry_Campfire_C`<br>*(since 0.37)* |
 | `show` | text | Engrams to show again, or `all`. Done before `hide`<br>*(since 0.37)* |
-| `more` | `0` \| `1`<br>default `0` | 1 with `hide` or `show`: more lines follow, so the players see nothing of it yet<br>*(since 0.37)* |
+| `more` | `0` \| `1`<br>default `0` | 1 with `hide` or `show`: more lines follow, and nothing changes before the last one. Needs `set`<br>*(since 0.37)* |
+| `set` | text | A word of your own that all lines of one list share; the first of them has `show=all`. A line whose beginning the mod doesn't have is refused<br>*(since 0.37)* |
 | `hidden` | `1` | Tells which ones were hidden this way<br>*(since 0.37)* |
 
 #### Answer
@@ -1798,8 +1802,9 @@ Without `give` it only tells. The game saves the player at each engram it unlock
 | Name | Type | Meaning |
 | --- | --- | --- |
 | `hidden` | list of text |  |
+| `used` | true or false | The list of Game.ini was replaced since the server started. Without it that one still counts |
 
-**Errors:** [`bad_args`](#errors), [`not_found`](#errors), [`no_data`](#errors)
+**Errors:** [`bad_args`](#errors), [`not_found`](#errors), [`no_data`](#errors), [`no_set`](#errors)
 
 #### Examples
 
@@ -1821,7 +1826,7 @@ ScriptCommand AB k3f9.78 engram hide=Campfire,StandingTorch
 #### Example answers
 
 ```
-[AB] k3f9.79 ok {"hidden":["Campfire","StandingTorch"]}
+[AB] k3f9.79 ok {"hidden":["Campfire","StandingTorch"],"used":true}
 ```
 
 <a id="statpoints"></a>
@@ -3269,3 +3274,4 @@ Who was killed: a player (`player`, `name`) or a dino (all the others).
 | `not_tamed` | The dino is wild. After `spawn` it is taken away again; with `cryo` it stays where it is |
 | `empty_pod` | The game gave no data for this dino. It stays where it is |
 | `no_data` | The game hasn't loaded the player's data yet |
+| `no_set` | The first line of this list isn't there any more, or another list came in between. Send all of it again |
