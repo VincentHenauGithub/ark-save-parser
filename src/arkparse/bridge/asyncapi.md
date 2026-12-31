@@ -1771,6 +1771,7 @@ A long list goes in several lines: `show=all set=a1 more=1 hide=..`, `set=a1 mor
 | `more` | `0` \| `1`<br>default `0` | 1 with `hide` or `show`: more lines follow, and nothing changes before the last one. Needs `set`<br>*(since 0.37)* |
 | `set` | text | A word of your own that all lines of one list share; the first of them has `show=all`. A line whose beginning the mod doesn't have is refused<br>*(since 0.37)* |
 | `hidden` | `1` | Tells which ones were hidden this way<br>*(since 0.37)* |
+| `item` | text | With `hidden`: class path of what an engram makes, to ask whether the game hides that one now<br>*(since 0.37)* |
 
 #### Answer
 
@@ -1803,8 +1804,9 @@ A long list goes in several lines: `show=all set=a1 more=1 hide=..`, `set=a1 mor
 | --- | --- | --- |
 | `hidden` | list of text |  |
 | `used` | true or false | The list of Game.ini was replaced since the server started. Without it that one still counts |
+| `item` *(not always)* | true or false | With `item`: the game hides this one now, whoever asked for it |
 
-**Errors:** [`bad_args`](#errors), [`not_found`](#errors), [`no_data`](#errors), [`no_set`](#errors)
+**Errors:** [`bad_args`](#errors), [`not_found`](#errors), [`no_data`](#errors), [`no_set`](#errors), [`bad_class`](#errors)
 
 #### Examples
 

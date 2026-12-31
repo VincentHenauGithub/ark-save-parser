@@ -817,6 +817,7 @@ channels:
             more: {type: integer, enum: [0, 1], default: 0, x-since: '0.37', description: '1 with `hide` or `show`: more lines follow, and nothing changes before the last one. Needs `set`'}
             set: {type: string, x-since: '0.37', description: 'A word of your own that all lines of one list share; the first of them has `show=all`. A line whose beginning the mod doesn''t have is refused'}
             hidden: {type: integer, const: 1, x-since: '0.37', description: Tells which ones were hidden this way}
+            item: {type: string, x-since: '0.37', description: 'With `hidden`: class path of what an engram makes, to ask whether the game hides that one now'}
         x-since: '0.36'
         traits:
           - {$ref: '#/components/messageTraits/command'}
@@ -2590,6 +2591,7 @@ channels:
               type: array
               items: {type: string}
             used: {type: boolean, description: 'The list of Game.ini was replaced since the server started. Without it that one still counts'}
+            item: {type: boolean, description: 'With `item`: the game hides this one now, whoever asked for it'}
           required:
             - hidden
             - used
@@ -4837,6 +4839,7 @@ operations:
       - not_found
       - no_data
       - no_set
+      - bad_class
   statpoints:
     action: receive
     summary: Moves a player's level points into crafting, and back

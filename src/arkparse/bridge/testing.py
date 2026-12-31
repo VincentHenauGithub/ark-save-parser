@@ -1772,11 +1772,12 @@ class FakeMod:
     def _v_engram(self, req_id, args):
         """engram player= [from=] | give=<path>[,<path>] [force=1] [quiet=1]. "engrams" of a player is the list of class names; `engram_levels` (class name: level, a test
         sets it) is what the game asks for, 1 for all others. engram hide= | show= [more=1] | hidden=1: of the whole server, `engram_names` (a test sets it) are the ones the
-        mod knows, None: any; `engrams_shown` is what the players see, None: what Game.ini says."""
+        mod knows, None: any; `engrams_shown` is what the players see, None: what Game.ini says; `engrams_moved` (a test sets it): the game has another list by now, so others are hidden."""
         if self.version >= (0, 37) and {"hide", "show", "hidden"} & set(args):
             now, known, odd = self.__dict__.get("engrams_shown"), self.__dict__.get("engram_names"), []
             if "hidden" in args:
-                return [wire.reply_line(req_id, {"hidden": list(now or []), "used": now is not None})]
+                return [wire.reply_line(req_id, {"hidden": list(now or []), "used": now is not None, **({"item": self.__dict__.get("engrams_moved") is None and args["item"].rsplit("PrimalItemStructure_", 1)[-1].rsplit("_C", 1)[0].split(".")[0] in (now or [])}
+                                                                                                       if "item" in args else {})})]
             if args.get("more") == "1" and "set" not in args:
                 return [wire.error_line(req_id, "bad_args", "more needs set")]
             if "set" in args and args.get("show") != "all":
