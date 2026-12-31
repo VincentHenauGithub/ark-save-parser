@@ -1,0 +1,398 @@
+{
+ "Broodmother Lysrix": {
+  "Gamma": [
+   "PrimalItemStructure_TekReplicator_C",
+   "PrimalItemStructure_TekFloor_C",
+   "PrimalItemStructure_TriFoundation_Tek_C",
+   "PrimalItemStructure_TriCeiling_Tek_C",
+   "PrimalItemStructure_TriRoof_Tek_C"
+  ],
+  "Beta": [
+   "PrimalItemStructure_TekReplicator_C",
+   "PrimalItemArmor_TekBoots_C",
+   "PrimalItemStructure_TekFloor_C",
+   "PrimalItemStructure_TekWall_C",
+   "PrimalItemStructure_TekCeiling_C",
+   "PrimalItemStructure_TekPillar_C",
+   "PrimalItemStructure_TekRailing_C",
+   "PrimalItemStructure_TekFenceFoundation_C",
+   "PrimalItemStructure_TekWall_Sloped_Left_C",
+   "PrimalItemStructure_TekLadder_C",
+   "PrimalItemStructure_Ramp_Tek_C",
+   "PrimalItemStructure_TriFoundation_Tek_C",
+   "PrimalItemStructure_TriCeiling_Tek_C",
+   "PrimalItemStructure_TriRoof_Tek_C"
+  ],
+  "Alpha": [
+   "PrimalItemStructure_TekReplicator_C",
+   "PrimalItemArmor_TekBoots_C",
+   "PrimalItemStructure_TekFloor_C",
+   "PrimalItemStructure_TekWall_C",
+   "PrimalItemStructure_TekCeiling_C",
+   "PrimalItemStructure_TekPillar_C",
+   "PrimalItemStructure_TekRailing_C",
+   "PrimalItemStructure_TekFenceFoundation_C",
+   "PrimalItemStructure_TekWall_Sloped_Left_C",
+   "PrimalItemStructure_TekLadder_C",
+   "PrimalItemStructure_Ramp_Tek_C",
+   "PrimalItemArmor_TekHelmet_C",
+   "PrimalItemArmor_MosaSaddle_Tek_C",
+   "PrimalItemStructure_TurretTek_C",
+   "PrimalItemStructure_TriFoundation_Tek_C",
+   "PrimalItemStructure_TriCeiling_Tek_C",
+   "PrimalItemStructure_TriRoof_Tek_C"
+  ]
+ },
+ "Megapithecus": {
+  "Gamma": [
+   "PrimalItemStructure_TekReplicator_C",
+   "PrimalItemArmor_TekGloves_C",
+   "PrimalItemStructure_TekDoor_C"
+  ],
+  "Beta": [
+   "PrimalItemStructure_TekReplicator_C",
+   "PrimalItemArmor_TekGloves_C",
+   "PrimalItem_TekRifle_C",
+   "PrimalItemStructure_TekGate_C",
+   "PrimalItemStructure_TekGateframe_C",
+   "PrimalItemStructure_TekCeilingDoor_Giant_C",
+   "PrimalItemStructure_TekDoor_C",
+   "PrimalItemStructure_TekGenerator_C",
+   "PrimalItemStructure_TekTrough_C"
+  ],
+  "Alpha": [
+   "PrimalItemStructure_TekReplicator_C",
+   "PrimalItemArmor_TekGloves_C",
+   "PrimalItem_TekRifle_C",
+   "PrimalItemStructure_TekGate_C",
+   "PrimalItemStructure_TekGateframe_C",
+   "PrimalItemStructure_TekCeilingDoor_Giant_C",
+   "PrimalItemStructure_TekDoor_C",
+   "PrimalItemArmor_RexSaddle_Tek_C",
+   "PrimalItemStructure_TekGenerator_C",
+   "PrimalItem_TekGrenade_C",
+   "PrimalItemStructure_TekTrough_C",
+   "PrimalItemStructure_LargeWall_Tek_C"
+  ]
+ },
+ "Dragon": {
+  "Gamma": [
+   "PrimalItemStructure_TekReplicator_C",
+   "PrimalItemArmor_TekPants_C",
+   "PrimalItemStructure_TekGate_Large_C",
+   "PrimalItemStructure_TekGateframe_Large_C",
+   "PrimalItemStructure_Ceiling_Door_XL_Tek_C",
+   "PrimalItemArmor_MegalodonSaddle_Tek_C",
+   "PrimalItemArmor_Tapejara_Tek_C",
+   "PrimalItemStructure_TekTeleporterMini_C"
+  ],
+  "Beta": [
+   "PrimalItemStructure_TekReplicator_C",
+   "PrimalItemArmor_TekPants_C",
+   "PrimalItemStructure_TekTransmitter_C",
+   "PrimalItemStructure_TekGateframe_Large_C",
+   "PrimalItemStructure_TekGate_Large_C",
+   "PrimalItemStructure_Ceiling_Door_XL_Tek_C",
+   "PrimalItemStructure_TekShield_C",
+   "PrimalItemStructure_UnderwaterBase_C",
+   "PrimalItemArmor_MegalodonSaddle_Tek_C",
+   "PrimalItemArmor_Tapejara_Tek_C",
+   "PrimalItemStructure_DedicatedStorage_C",
+   "PrimalItemStructure_TekFenceFoundation_C",
+   "PrimalItemStructure_Ramp_Tek_C",
+   "PrimalItemStructure_TekDoor_C",
+   "PrimalItemStructure_TekTeleporterMini_C",
+   "PrimalItemStructure_TekTeleporterSmall_C"
+  ],
+  "Alpha": [
+   "PrimalItemStructure_TekReplicator_C",
+   "PrimalItemArmor_TekPants_C",
+   "PrimalItemStructure_TekTransmitter_C",
+   "PrimalItemArmor_TekShirt_C",
+   "PrimalItemStructure_TekGate_Large_C",
+   "PrimalItemStructure_TekGateframe_Large_C",
+   "PrimalItemStructure_Ceiling_Door_XL_Tek_C",
+   "PrimalItemStructure_TekShield_C",
+   "PrimalItemStructure_UnderwaterBase_C",
+   "PrimalItemStructure_TekTeleporter_C",
+   "PrimalItemStructure_TekTeleporterSmall_C",
+   "PrimalItemStructure_TekTeleporterMini_C",
+   "PrimalItemArmor_MegalodonSaddle_Tek_C",
+   "PrimalItemStructure_TekCloningChamber_C",
+   "PrimalItemArmor_Tapejara_Tek_C",
+   "PrimalItemStructure_DedicatedStorage_C",
+   "PrimalItemStructure_TekFenceFoundation_C",
+   "PrimalItemStructure_Ramp_Tek_C",
+   "PrimalItemStructure_TekDoor_C"
+  ]
+ },
+ "Manticore": {
+  "Gamma": [
+   "PrimalItemStructure_TekReplicator_C",
+   "PrimalItemArmor_TekPants_C",
+   "PrimalItemArmor_TekGloves_C",
+   "PrimalItemStructure_TekGenerator_C",
+   "PrimalItemStructure_TekTrough_C",
+   "PrimalItemStructure_TekTeleporterMini_C"
+  ],
+  "Beta": [
+   "PrimalItemStructure_TekReplicator_C",
+   "PrimalItemArmor_TekPants_C",
+   "PrimalItemArmor_TekGloves_C",
+   "PrimalItemStructure_TekGenerator_C",
+   "PrimalItemStructure_TekTrough_C",
+   "PrimalItem_TekRifle_C",
+   "PrimalItemArmor_Tapejara_Tek_C",
+   "PrimalItemStructure_DedicatedStorage_C",
+   "PrimalItemStructure_TekTeleporterMini_C",
+   "PrimalItemStructure_TekTeleporterSmall_C"
+  ],
+  "Alpha": [
+   "PrimalItemStructure_TekReplicator_C",
+   "PrimalItemArmor_TekPants_C",
+   "PrimalItemArmor_TekGloves_C",
+   "PrimalItemStructure_TekGenerator_C",
+   "PrimalItemStructure_TekTrough_C",
+   "PrimalItem_TekRifle_C",
+   "PrimalItemArmor_RexSaddle_Tek_C",
+   "PrimalItem_TekGrenade_C",
+   "PrimalItemArmor_Tapejara_Tek_C",
+   "PrimalItemStructure_DedicatedStorage_C",
+   "PrimalItemStructure_TekTeleporter_C",
+   "PrimalItemStructure_TekTeleporterSmall_C",
+   "PrimalItemStructure_TekTeleporterMini_C",
+   "PrimalItemStructure_TekCloningChamber_C",
+   "PrimalItemStructure_TekShield_C"
+  ]
+ },
+ "Overseer": {
+  "Alpha": [
+   "PrimalItem_WeaponElectronicBinoculars_C"
+  ]
+ },
+ "Rockwell": {
+  "Gamma": [
+   "PrimalItemStructure_Bed_Tek_C",
+   "PrimalItemStructure_TekReplicator_C",
+   "PrimalItemStructure_TekTrough_C",
+   "PrimalItemArmor_TekPants_C",
+   "PrimalItemArmor_TekGloves_C",
+   "PrimalItemStructure_TekGenerator_C",
+   "PrimalItemStructure_TekTeleporterMini_C"
+  ],
+  "Beta": [
+   "PrimalItemStructure_Bed_Tek_C",
+   "PrimalItemArmor_RockDrakeSaddle_Tek_C",
+   "PrimalItemStructure_TekReplicator_C",
+   "PrimalItemStructure_TekTrough_C",
+   "PrimalItemArmor_TekPants_C",
+   "PrimalItemArmor_TekGloves_C",
+   "PrimalItemStructure_DedicatedStorage_C",
+   "PrimalItemArmor_TekHelmet_C",
+   "PrimalItemArmor_TekShirt_C",
+   "PrimalItemArmor_TekBoots_C",
+   "PrimalItem_TekRifle_C",
+   "PrimalItemStructure_TekGenerator_C",
+   "PrimalItemStructure_TekTeleporterMini_C",
+   "PrimalItemStructure_TekTeleporterSmall_C"
+  ],
+  "Alpha": [
+   "PrimalItemStructure_Bed_Tek_C",
+   "PrimalItemArmor_RockDrakeSaddle_Tek_C",
+   "PrimalItem_TekSniper_C",
+   "PrimalItemStructure_TekReplicator_C",
+   "PrimalItemStructure_TekTrough_C",
+   "PrimalItemArmor_TekPants_C",
+   "PrimalItemArmor_TekGloves_C",
+   "PrimalItemStructure_DedicatedStorage_C",
+   "PrimalItemArmor_TekHelmet_C",
+   "PrimalItemArmor_TekShirt_C",
+   "PrimalItemArmor_TekBoots_C",
+   "PrimalItemStructure_TekCloningChamber_C",
+   "PrimalItemArmor_RexSaddle_Tek_C",
+   "PrimalItemStructure_TekTeleporter_C",
+   "PrimalItemStructure_TekGenerator_C",
+   "PrimalItemStructure_TekShield_C",
+   "PrimalItem_TekRifle_C",
+   "PrimalItemStructure_TekTeleporterSmall_C",
+   "PrimalItemStructure_TekTeleporterMini_C"
+  ]
+ },
+ "Corrupted Master Controller": {
+  "Gamma": [
+   "PrimalItemStructure_TekReplicator_C",
+   "PrimalItem_Spawner_HoverSkiff_C",
+   "PrimalItemStructure_DedicatedStorage_C",
+   "PrimalItem_WeaponTekClaws_C"
+  ],
+  "Beta": [
+   "PrimalItemStructure_TekReplicator_C",
+   "PrimalItem_Spawner_HoverSkiff_C",
+   "PrimalItemStructure_DedicatedStorage_C",
+   "PrimalItem_WeaponTekClaws_C",
+   "PrimalItemArmor_ShoulderCannon_C",
+   "PrimalItemArmor_SpaceWhaleSaddle_Tek_C",
+   "PrimalItemArmor_TekPants_C"
+  ],
+  "Alpha": [
+   "PrimalItemStructure_TekReplicator_C",
+   "PrimalItem_Spawner_HoverSkiff_C",
+   "PrimalItemStructure_DedicatedStorage_C",
+   "PrimalItem_WeaponTekClaws_C",
+   "PrimalItemArmor_ShoulderCannon_C",
+   "PrimalItemArmor_SpaceWhaleSaddle_Tek_C",
+   "PrimalItemArmor_TekPants_C",
+   "PrimalItem_WeaponTekCruiseMissile_C",
+   "PrimalItemArmor_TekShirt_C"
+  ]
+ },
+ "Rockwell Prime": {
+  "Gamma": [
+   "PrimalItem_Spawner_Exosuit_C",
+   "PrimalItemStructure_TekGenerator_C",
+   "PrimalItemStructure_TekTrough_C",
+   "PrimalItemStructure_TekReplicator_C",
+   "PrimalItemArmor_TekGloves_C",
+   "PrimalItemArmor_TekPants_C",
+   "PrimalItemArmor_TekBoots_C",
+   "PrimalItemStructure_DedicatedStorage_C",
+   "PrimalItemStructure_TekTeleporterMini_C"
+  ],
+  "Beta": [
+   "PrimalItem_Spawner_Exosuit_C",
+   "PrimalItemStructure_TekGenerator_C",
+   "PrimalItemStructure_TekTrough_C",
+   "PrimalItemStructure_TekReplicator_C",
+   "PrimalItemArmor_TekGloves_C",
+   "PrimalItemArmor_TekPants_C",
+   "PrimalItemArmor_TekBoots_C",
+   "PrimalItemStructure_DedicatedStorage_C",
+   "PrimalItem_TekRifle_C",
+   "PrimalItemStructure_TurretTek_C",
+   "PrimalItemArmor_TekHelmet_C",
+   "PrimalItemStructure_TekTeleporter_C",
+   "PrimalItemStructure_TekTeleporterSmall_C",
+   "PrimalItemStructure_TekTeleporterMini_C",
+   "PrimalItemArmor_TekShirt_C",
+   "PrimalItemStructure_TekShield_C"
+  ],
+  "Alpha": [
+   "PrimalItem_Spawner_Exosuit_C",
+   "PrimalItemStructure_TekGenerator_C",
+   "PrimalItemStructure_TekTrough_C",
+   "PrimalItemStructure_TekReplicator_C",
+   "PrimalItemArmor_TekGloves_C",
+   "PrimalItemArmor_TekPants_C",
+   "PrimalItemArmor_TekBoots_C",
+   "PrimalItemStructure_DedicatedStorage_C",
+   "PrimalItem_TekRifle_C",
+   "PrimalItemStructure_TurretTek_C",
+   "PrimalItemArmor_TekHelmet_C",
+   "PrimalItemStructure_TekTeleporter_C",
+   "PrimalItemStructure_TekTeleporterSmall_C",
+   "PrimalItemStructure_TekTeleporterMini_C",
+   "PrimalItemArmor_TekShirt_C",
+   "PrimalItemStructure_TekShield_C"
+  ]
+ },
+ "Lost Queen": {
+  "Gamma": [
+   "PrimalItemStructure_Bed_Tek_C",
+   "PrimalItemStructure_TekReplicator_C",
+   "PrimalItemStructure_TekTrough_C",
+   "PrimalItemArmor_TekPants_C",
+   "PrimalItemArmor_TekGloves_C",
+   "PrimalItemStructure_TekGenerator_C",
+   "PrimalItemStructure_TekTeleporterMini_C",
+   "PrimalItem_WeaponSpear_Tek_C",
+   "PrimalItemArmor_BossBatSaddle_C",
+   "PrimalItemArmor_BossBatSaddle_Platform_C"
+  ],
+  "Beta": [
+   "PrimalItemStructure_Bed_Tek_C",
+   "PrimalItemStructure_TekReplicator_C",
+   "PrimalItemStructure_TekTrough_C",
+   "PrimalItemArmor_TekPants_C",
+   "PrimalItemArmor_TekGloves_C",
+   "PrimalItemStructure_TekGenerator_C",
+   "PrimalItemStructure_TekTeleporterMini_C",
+   "PrimalItem_WeaponSpear_Tek_C",
+   "PrimalItemArmor_BossBatSaddle_C",
+   "PrimalItemArmor_BossBatSaddle_Platform_C",
+   "PrimalItemStructure_DedicatedStorage_C",
+   "PrimalItemArmor_TekHelmet_C",
+   "PrimalItemArmor_TekShirt_C",
+   "PrimalItemArmor_TekBoots_C",
+   "PrimalItem_TekRifle_C",
+   "PrimalItemStructure_TekTeleporterSmall_C"
+  ],
+  "Alpha": [
+   "PrimalItemStructure_Bed_Tek_C",
+   "PrimalItemStructure_TekReplicator_C",
+   "PrimalItemStructure_TekTrough_C",
+   "PrimalItemArmor_TekPants_C",
+   "PrimalItemArmor_TekGloves_C",
+   "PrimalItemStructure_TekGenerator_C",
+   "PrimalItemStructure_TekTeleporterMini_C",
+   "PrimalItem_WeaponSpear_Tek_C",
+   "PrimalItemArmor_BossBatSaddle_C",
+   "PrimalItemArmor_BossBatSaddle_Platform_C",
+   "PrimalItemStructure_DedicatedStorage_C",
+   "PrimalItemArmor_TekHelmet_C",
+   "PrimalItemArmor_TekShirt_C",
+   "PrimalItemArmor_TekBoots_C",
+   "PrimalItem_TekRifle_C",
+   "PrimalItemStructure_TekTeleporterSmall_C",
+   "PrimalItem_TekSniper_C",
+   "PrimalItemStructure_TekCloningChamber_C",
+   "PrimalItemArmor_RexSaddle_Tek_C",
+   "PrimalItemStructure_TekTeleporter_C",
+   "PrimalItemStructure_TekShield_C",
+   "PrimalItemArmor_ShieldTek_C"
+  ]
+ },
+ "Titan Dragon": {
+  "Gamma": [
+   "PrimalItemStructure_TekGenerator_C",
+   "PrimalItemStructure_TekTrough_C",
+   "PrimalItemStructure_TekReplicator_C",
+   "PrimalItemArmor_TekGloves_C",
+   "PrimalItemArmor_TekPants_C",
+   "PrimalItemArmor_TekBoots_C",
+   "PrimalItemStructure_DedicatedStorage_C",
+   "PrimalItemStructure_TekTeleporterMini_C"
+  ],
+  "Beta": [
+   "PrimalItemStructure_TekGenerator_C",
+   "PrimalItemStructure_TekTrough_C",
+   "PrimalItemStructure_TekReplicator_C",
+   "PrimalItemArmor_TekGloves_C",
+   "PrimalItemArmor_TekPants_C",
+   "PrimalItemArmor_TekBoots_C",
+   "PrimalItemStructure_DedicatedStorage_C",
+   "PrimalItem_TekRifle_C",
+   "PrimalItemStructure_TurretTek_C",
+   "PrimalItemArmor_TekHelmet_C",
+   "PrimalItemStructure_TekTeleporterSmall_C",
+   "PrimalItemStructure_TekTeleporterMini_C",
+   "PrimalItemArmor_TekShirt_C"
+  ],
+  "Alpha": [
+   "PrimalItemStructure_TekGenerator_C",
+   "PrimalItemStructure_TekTrough_C",
+   "PrimalItemStructure_TekReplicator_C",
+   "PrimalItemArmor_TekGloves_C",
+   "PrimalItemArmor_TekPants_C",
+   "PrimalItemArmor_TekBoots_C",
+   "PrimalItemStructure_DedicatedStorage_C",
+   "PrimalItem_TekRifle_C",
+   "PrimalItemStructure_TurretTek_C",
+   "PrimalItemArmor_TekHelmet_C",
+   "PrimalItemStructure_TekTeleporter_C",
+   "PrimalItemStructure_TekTeleporterSmall_C",
+   "PrimalItemStructure_TekTeleporterMini_C",
+   "PrimalItemArmor_TekShirt_C",
+   "PrimalItemStructure_TekShield_C"
+  ]
+ }
+}

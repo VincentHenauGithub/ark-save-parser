@@ -18,6 +18,7 @@
 ### New: save files
 - Dinos: breeding state, mating, pregnancy, cuddles and gene traits. Mutation points, imprint, age and inventory can be set.
 - Dinos carry the game's own names (Bloodstalker for the class BogSpider): `Dino.get_game_name()`, `dino_name` and `dinos_named` in `arkparse.classes`, and `GameName` in the JSON export. `IsGameNameKnown` is false where the name comes from the class, as for mods.
+- Which engrams a boss unlocks, per difficulty: `boss_engrams()` and `bosses_of(engram)` in `arkparse.classes.boss_engrams`.
 - Tamed dinos: `taming_effectiveness` (also in the JSON export) and `downloaded_at`, when a dino arrived from another server.
 - Items: `skin`, and `crafted_skill_bonus` for equipment.
 - Fertilized eggs and embryos, with species, stats, mutations and parents (`EggApi`).
