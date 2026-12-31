@@ -530,7 +530,7 @@ class BridgeClient:
         ``queue`` (v0.28: wall, destroy, fill, give, clear and batch take several ticks, at most `config(queue_ms=)` of work in each),
         ``raids`` (`watch` with "damaged" and `everywhere`), ``tame_death``, ``zones`` and ``pages`` (v0.29),
         ``breeding`` and ``pods`` (v0.33: `breeding`, `pod`), ``short_rows`` (v0.35: `find` and `query` with `short`),
-        ``eggs``, ``hide_engrams`` and ``imprinter_id`` (v0.37)."""
+        ``eggs``, ``hide_engrams`` and ``imprinter_id`` (v0.37), ``loot_shared`` (v0.38)."""
         if self.info is None:
             self.hello()
         return bool(self.info.raw.get(feature))
@@ -1536,7 +1536,9 @@ class BridgeClient:
         """Change what a kind of dino drops or a kind of supply crate holds, now and until the server restarts: ``{"class","mark"}``.
         `table` is a `CrateLoot`, as in a ``ConfigOverrideSupplyCrateItems`` line. `path` (asset path) and `own` (the game's own table, needed when
         `table` appends to it) come from arkparse's loot repository unless given; `paths` are items arkparse doesn't know. Crates that stand there already keep
-        what they have. Bags of dinos killed from now on have the new table. ValueError: something the mod can't set; nothing was sent then. From mod 0.33."""
+        what they have. Bags of dinos killed from now on have the new table. ValueError: something the mod can't set; nothing was sent then. From mod 0.33.
+        The loot crates that hexagons buy take theirs from shared sets (``/Game/Genesis/CoreBlueprints/LootSets/LootItemSets_LootCrate_lvl1`` and others): give their `path`, from mod 0.38.
+        Their number of sets stands in the crate itself, so that of the table does nothing; a crate opened from now on has the new loot, whenever it was bought."""
         from ..config.loot.repository import default_repository
         from . import loot as lootlines
         self._needs("loot", "changing loot")
@@ -1544,6 +1546,8 @@ class BridgeClient:
         path = (path or (known.path if known else "")).split(".")[0]
         if not path:
             raise ValueError(f"no path known for {table.crate}")
+        if path.rsplit("/", 1)[-1].startswith("LootItemSets_") and not self.has("loot_shared"):
+            raise Unsupported(f"changing the loot of hexagon crates needs mod 0.38 or later; this server runs {self.info.mod}")
         got: Dict[str, Any] = {}
         for args in lootlines.lines(table, path, lambda a: self._fits("loot", a), own or (known.loot if known else None), paths):
             got = self.call("loot", args)

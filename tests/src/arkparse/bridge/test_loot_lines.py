@@ -3,7 +3,7 @@ import pytest
 
 from arkparse.bridge import BridgeClient, wire
 from arkparse.bridge import loot as L
-from arkparse.bridge.client import BridgeError
+from arkparse.bridge.client import BridgeError, Unsupported
 from arkparse.bridge.testing import FakeMod
 from arkparse.config.loot.model import CrateLoot, ItemEntry, ItemSet
 from arkparse.config.loot.repository import default_repository
@@ -85,3 +85,17 @@ def test_a_table_that_lost_a_line_changes_nothing():
     with pytest.raises(BridgeError) as e:
         b.call("loot", sent[-1])
     assert e.value.code == "incomplete" and b.loot()["tables"] == []
+
+
+def test_the_shared_sets_of_a_hexagon_crate():
+    """Known by their path alone, and only by a mod from 0.38."""
+    path = "/Game/Genesis/CoreBlueprints/LootSets/LootItemSets_LootCrate_lvl1"
+    table = CrateLoot("LootItemSets_LootCrate_lvl1_C", [ItemSet([ItemEntry(["PrimalItemResource_BlackPearl_C"], min_quantity=7, max_quantity=7)])])
+    old = FakeMod(version="0.37")
+    with pytest.raises(Unsupported):
+        BridgeClient(old, timeout=2, poll=0.001).set_loot(table, path=path)
+    assert not old.__dict__.get("loot_tables")
+    b = BridgeClient(FakeMod(version="0.38"), timeout=2, poll=0.001)
+    b.set_loot(table, path=path)
+    assert [(t["mark"], t["crate"]) for t in b.loot()["tables"]] == [(L.mark(table), False)]
+    assert b.reset_loot(path) == 1 and not b.loot()["tables"]
