@@ -144,7 +144,8 @@ channels:
             - {$ref: '#/components/schemas/Team'}
             - type: object
               properties:
-                kind: {type: string, enum: [dino, structure, egg], default: dino, description: '`egg` (since 0.37): fertilized eggs on the ground. Only `class` (of the item), `team`, `x` `y` `r` and `limit` count then'}
+                kind: {type: string, enum: [dino, structure, egg], default: dino, description: '`egg` (since 0.37): fertilized eggs on the ground. Only `class` (of the item), `team`, `x` `y` `r`, `wild` and `limit` count then'}
+                wild: {type: integer, enum: [0, 1], default: 0, x-since: '0.37', description: '1 with `kind=egg`: without those a player or a tame dropped. `team` doesn''t tell them apart'}
                 limit: {type: integer, minimum: 1, default: 1000, description: 'Most to list; 100 for eggs'}
                 page: {type: integer, minimum: 1, maximum: 100, default: 40, x-since: '0.29', description: Read the list in pages of this size}
                 cursor: {type: string, x-since: '0.29', description: 'Goes on with a search: `next` of the page before'}
@@ -813,7 +814,8 @@ channels:
             quiet: {type: integer, enum: [0, 1], default: 0, description: '1 with `give`: no message on the player''s screen'}
             hide: {type: string, x-since: '0.37', description: 'Engrams nobody can learn any more, with commas between them: `Campfire` for `EngramEntry_Campfire_C`'}
             show: {type: string, x-since: '0.37', description: 'Engrams to show again, or `all`. Done before `hide`'}
-            more: {type: integer, enum: [0, 1], default: 0, x-since: '0.37', description: '1 with `hide` or `show`: more lines follow, so the players see nothing of it yet'}
+            more: {type: integer, enum: [0, 1], default: 0, x-since: '0.37', description: '1 with `hide` or `show`: more lines follow, and nothing changes before the last one. Needs `set`'}
+            set: {type: string, x-since: '0.37', description: 'A word of your own that all lines of one list share; the first of them has `show=all`. A line whose beginning the mod doesn''t have is refused'}
             hidden: {type: integer, const: 1, x-since: '0.37', description: Tells which ones were hidden this way}
         x-since: '0.36'
         traits:
@@ -2587,12 +2589,14 @@ channels:
             hidden:
               type: array
               items: {type: string}
+            used: {type: boolean, description: 'The list of Game.ini was replaced since the server started. Without it that one still counts'}
           required:
             - hidden
+            - used
         examples:
-          - payload: {hidden: [Campfire, StandingTorch]}
+          - payload: {hidden: [Campfire, StandingTorch], used: true}
         x-lines:
-          - '[AB] k3f9.79 ok {"hidden":["Campfire","StandingTorch"]}'
+          - '[AB] k3f9.79 ok {"hidden":["Campfire","StandingTorch"],"used":true}'
       engram_ok_give:
         title: Answer with give
         traits:
@@ -4811,7 +4815,9 @@ operations:
     description: |
       Without `give` it only tells. The game saves the player at each engram it unlocks, so send a few at a time. An engram can't be taken away.
 
-      `hide` and `show` are about the whole server, at once and until it restarts. Who has a hidden engram keeps it and can still make it. The first of them replaces the lines `OverrideNamedEngramEntries` of Game.ini until the restart, so send what is hidden there as well. The engrams of other mods aren't known.
+      `hide` and `show` are about the whole server, at once and until it restarts. Who has a hidden engram keeps it and can still make it. The first of them replaces the lines `OverrideNamedEngramEntries` of Game.ini until the restart, so send what is hidden there as well. The engrams of other mods aren't known. A list that changes nothing, or has only unknown names, isn't told to the players.
+
+      A long list goes in several lines: `show=all set=a1 more=1 hide=..`, `set=a1 more=1 hide=..`, `set=a1 hide=..`. It counts with the last one.
     tags:
       - {name: Players}
     channel: {$ref: '#/channels/commands'}
@@ -4830,6 +4836,7 @@ operations:
       - bad_args
       - not_found
       - no_data
+      - no_set
   statpoints:
     action: receive
     summary: Moves a player's level points into crafting, and back
@@ -5809,3 +5816,4 @@ x-error-codes:
   not_tamed: The dino is wild. After `spawn` it is taken away again; with `cryo` it stays where it is
   empty_pod: The game gave no data for this dino. It stays where it is
   no_data: The game hasn't loaded the player's data yet
+  no_set: The first line of this list isn't there any more, or another list came in between. Send all of it again

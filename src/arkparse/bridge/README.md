@@ -176,7 +176,7 @@ These settings guard against mistakes, not against people: anyone with the RCON 
 | Method | Does |
 |---|---|
 | `query(x, y, r, kind="dino", cls=, team=, tag=, limit=, z=)` | Dinos or structures (`kind="structure"`) in a circle, as `ActorRef`s with `id`, `cls`, `position` and the full state in `raw`. `cls` is the exact class name, like `Rex_Character_BP_C` |
-| `eggs(cls=, team=, area=, limit=100)` *(0.37)* | The fertilized eggs on the ground, of nests and of players: `class` (of the item), `pos`, `level`, points per stat (`base`, `mutated`), `colors`, `traits`, `hatch_s` and `by`, who dropped it (empty for a nest's). The nest itself is a structure |
+| `eggs(cls=, team=, area=, limit=100, wild=False)` *(0.37)* | The fertilized eggs on the ground, of nests and of players: `class` (of the item), `pos`, `level`, points per stat (`base`, `mutated`), `colors`, `traits`, `hatch_s` and `by`, who dropped it (empty for a nest's). `wild` leaves out those of players and tames, `.total` counts them all. The nest itself is a structure |
 | `find(kind="dino", cls=, team=, tag=, area=)` *(0.29)* | The same for searches with many results, on the whole map or in an `area`. It reads them page by page while you loop over it, so the server never has to send them all at once. What disappears meanwhile is left out. Don't wait over a minute between two pages |
 | `get(what, kind=)` *(0.12)* | Everything about one thing. `what` is an id with `kind` `"dino"`, `"structure"`, `"player"`, `"item"` or `"tribe"`, or an object arkparse read from a save |
 | `breeding(dino)` *(0.33)* | A living dino as `dino` gives it, plus `breeding` (`can_mate`, `mating_ready_in` in seconds, `pregnancy` with its percentage and the baby's stats, `next_cuddle_time`, `wants_cuddle`, `cuddle_type`, ...) and, for a wild one, `taming` (`affinity`, `required`, `percentage`). The names are those of arkparse's `TamedDino`. Who the father is can't be read live |
@@ -320,6 +320,7 @@ Not possible live: pin codes, power state and custom names of items. Set those i
 | `unlock_engrams(player_id, items, force=False, quiet=False)` *(0.36)* | Unlocks engrams by the class paths of their items: `{"player","done","had","refused"}`; "had" are those they had before. The game's rules count (level, points, the engrams before it) unless `force`. The points are taken either way, with `force` below zero too. `quiet`: no message on the player's screen. An engram can't be taken away again |
 | `hide_engrams(names)` *(0.37)* | Hides these engrams for everybody, at once and until the server restarts, and shows all others: `{"hidden","unknown"}`. Names as `Campfire` or `EngramEntry_Campfire_C`. Who has one keeps it. **It replaces `OverrideNamedEngramEntries` of Game.ini** until the restart, so give what is hidden there as well; other mods' engrams aren't known |
 | `hidden_engrams()` *(0.37)* | What is hidden this way |
+| `engrams_now()` *(0.37)* | `{"hidden","used"}`: the same, and whether Game.ini's list was replaced since the start |
 | `hurt(player_id, damage)` *(0.21)* | Takes exactly that much health. **Enough of it kills the player** |
 | `cheat(as_player, command)` | Runs a console command as an online admin. Refused by default since 0.23; allow it with `config(deny=[])` |
 

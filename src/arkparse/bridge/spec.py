@@ -367,7 +367,7 @@ def dino_change_args(level: Optional[int] = None, base_points: Optional[Mapping[
         a["imprint"] = _num(imprint_pct)
     if imprinter_name:
         a["imprinter"] = imprinter_name
-    if imprinter_id:
+    if imprinter_id is not None:
         a["imprinter_id"] = imprinter_id
     if baby_age is not None:
         a["age"] = _num(baby_age)

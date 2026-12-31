@@ -156,7 +156,7 @@ def literal_names(function):
 METHODS = {
     "config": ("config", ()), "perf": ("perf", ("since", "rows")), "structure": ("structure", ()), "state": ("state", ()), "take": ("take", ()), "cryo": ("cryo", ()),
     "gene_scanner": ("scanner", ()), "inventory": ("inv", ()), "track_config": ("track", ()), "history": ("history", ("rows",)), "deathcaches": ("deathcache", ()),
-    "gear": ("gear", ()), "repair": ("gear", ("repaired",)), "stat_points": ("statpoints", ()), "craft_points": ("statpoints", ()), "engrams": ("engram", ()), "unlock_engrams": ("engram", ("done", "had", "refused")), "hide_engrams": ("engram", ("unknown",)), "hidden_engrams": ("engram", ()), "eggs": ("query", ("level",)), "move_chibi_xp": ("chibi", ()), "set_chibi_xp": ("chibi", ()),
+    "gear": ("gear", ()), "repair": ("gear", ("repaired",)), "stat_points": ("statpoints", ()), "craft_points": ("statpoints", ()), "engrams": ("engram", ()), "unlock_engrams": ("engram", ("done", "had", "refused")), "hide_engrams": ("engram", ("unknown",)), "hidden_engrams": ("engram", ()), "engrams_now": ("engram", ("hidden", "used")), "eggs": ("query", ("level",)), "move_chibi_xp": ("chibi", ()), "set_chibi_xp": ("chibi", ()),
     "mark_chibi": ("chibi", ()), "bring_chibi": ("chibi", ()), "bags": ("bag", ()), "bring_bag": ("bag", ()), "safe_put": ("safe", ()), "safe_give": ("safe", ()), "safe_list": ("safe", ("rows",)),
     "get": ("get", ()), "set_bag_chance": ("loot", ()), "reset_loot": ("loot", ()), "pod": ("get", ("class", "owner", "dino", "saddle")), "reset_stats": ("stats", ()), "tp": ("tp", ()), "notify": ("notify", ()),
     "hurt": ("hurt", ()), "buff": ("buff", ()), "cheat": ("cheat", ()), "clear": ("clear", ()), "find": ("query", ()), "query": ("query", ()), "destroy": ("destroy", ()), "destroy_count": ("destroy", ("cls",)),
@@ -288,9 +288,9 @@ def test_what_the_client_sends_and_gets_fits_the_file():
     c.gear(1), c.repair(1), c.repair(1, everything=True)
     c.stat_points(1), c.craft_points(1, True), c.craft_points(1, False)
     c.engrams(1), c.unlock_engrams(1, ["/Game/x/PrimalItemStructure_Campfire.PrimalItemStructure_Campfire_C"], force=True, quiet=True)
-    c.hide_engrams(["Campfire"]), c.hidden_engrams(), c.hide_engrams([])
+    c.hide_engrams(["Campfire"]), c.hidden_engrams(), c.engrams_now(), c.hide_engrams([f"An_Engram_With_A_Long_Name_{k}" for k in range(40)])
     mod.eggs_laid = [{}]
-    c.eggs()
+    c.eggs(wild=True)
     c.chibi_state(1), c.bags(1), c.deathcaches(1), c.safe_list()
     kept = c.safe_put(1, next(i["id"] for i in c.inventory(player=1) if "Ingot" in i["class"]), 2)
     c.safe_give(1, kept["key"])
