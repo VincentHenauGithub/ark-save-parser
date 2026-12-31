@@ -1329,7 +1329,9 @@ class BridgeClient:
                       engram_points: Optional[int] = None, hexagons: Optional[int] = None, now: Optional[Mapping[str, float]] = None) -> Dict[str, Any]:
         """Change the numbers of an online, living player; answers like `character`, read afterwards. Every value is the one it shall be, so sending it again does no harm.
         `extra`: levels above 1. `points`: all 12 stats at once, in the order of `STAT_NAMES`, 0 to 254 each; health and the like keep their number. `now`: by name
-        (``{"HEALTH": 200}``), at most the maximum. `engram_points`: the free ones; the game doesn't let the mod read them. From mod 0.37."""
+        (``{"HEALTH": 200}``), at most the maximum. `engram_points`: the free ones; the game doesn't let the mod read them.
+        Points and level stay after a death. Two things to know: a stat put on 0 comes back with its old points after a death, and with fewer `extra` levels than stats
+        that have points, only the living body has the points. From mod 0.37."""
         if points is not None and (len(points) != 12 or not all(0 <= int(n) <= 254 for n in points)):
             raise ValueError("points are 12 numbers from 0 to 254")
         args: Dict[str, Any] = {"player": player}
@@ -1370,6 +1372,7 @@ class BridgeClient:
         """These engrams, and no others, are hidden for everybody: nobody can learn them, who has one keeps it and can still make it. Counts at once and until the server
         restarts. ``{"hidden": how many, "unknown": [names]}``. A name is the engram's class, `EngramEntry_Campfire_C`, or only `Campfire`; the engrams of other mods
         aren't known. **This replaces the lines `OverrideNamedEngramEntries` of Game.ini** until the restart, so give what is hidden there as well. An empty list shows all again.
+        Up to some 800 at once: with more (the game has about 900) players who are online see the change at their next login only; the server goes by it at once.
         Without an answer (BridgeTimeout) the list of before still counts, or the new one if only the last answer was lost: send the whole list again. From mod 0.37."""
         if not self.has("hide_engrams"):
             raise Unsupported("hiding engrams while the server runs needs mod 0.37")
