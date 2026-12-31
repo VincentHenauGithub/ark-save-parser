@@ -15,7 +15,7 @@ New since 0.32:
 - **0.34:** `track_config(records=0)` keeps nothing about players.
 - **0.35:** dinos the game calls untameable can be spawned as tames, `cryo` never loses a dino to an empty pod (`not_tamed`, `empty_pod`), and `query(short=True)` gives short rows.
 - **0.36:** the engrams a player has, and unlocking more (`engrams`, `unlock_engrams`).
-- **0.37:** engrams hidden for everybody while the server runs (`hide_engrams`), the fertilized eggs on the ground (`eggs`), the account of a dino's imprinter (`imprinter_id`), and a player's level, points, experience and health (`character`, `set_character`).
+- **0.37:** engrams hidden for everybody while the server runs (`hide_engrams`), the fertilized eggs on the ground (`eggs`), the account of a dino's imprinter (`imprinter_id`), and a player's level, points, experience, hexagons and health (`character`, `set_character`).
 
 Not using Python? [asyncapi.md](asyncapi.md) describes every command, answer and event of the mod.
 
@@ -316,8 +316,8 @@ Not possible live: pin codes, power state and custom names of items. Set those i
 | `buff(player_id, add=)` or `buff(player_id, remove=)` | Adds or removes a buff |
 | `stat_points(player_id)` *(0.32)* | Their stat points: `points`, `max` and `per` (what one more point adds), 12 numbers in the order of `STAT_NAMES`. The four percentages (melee, speed, fortitude, crafting) count from 0 |
 | `craft_points(player_id, on)` *(0.32)* | Moves all their points into crafting skill, or back to where they were. Health keeps its number, and what the lower maximum cuts off comes back with the points, so it heals nobody |
-| `character(player_id)` *(0.37)* | Their `level`, `extra` (levels above 1), `spend` (levels not given to a stat yet), `xp`, and per stat `points`, `now`, `max` and `per`, 12 numbers in the order of `STAT_NAMES` |
-| `set_character(player_id, extra=, points=, xp=, engram_points=, now=)` *(0.37)* | Changes them, answers like `character`. `points` are all 12 at once, `now` goes by name: `{"HEALTH": 200}`. Every value is the one it shall be |
+| `character(player_id)` *(0.37)* | Their `level`, `extra` (levels above 1), `spend` (levels not given to a stat yet), `xp`, `hexagons`, and per stat `points`, `now`, `max` and `per`, 12 numbers in the order of `STAT_NAMES` |
+| `set_character(player_id, extra=, points=, xp=, engram_points=, hexagons=, now=)` *(0.37)* | Changes them, answers like `character`. `points` are all 12 at once, `now` goes by name: `{"HEALTH": 200}`. Every value is the one it shall be |
 | `engrams(player_id)` *(0.36)* | The engrams they have unlocked, as class names of the items |
 | `unlock_engrams(player_id, items, force=False, quiet=False)` *(0.36)* | Unlocks engrams by the class paths of their items: `{"player","done","had","refused"}`; "had" are those they had before. The game's rules count (level, points, the engrams before it) unless `force`. The points are taken either way, with `force` below zero too. `quiet`: no message on the player's screen. An engram can't be taken away again |
 | `hide_engrams(names)` *(0.37)* | Hides these engrams for everybody, at once and until the server restarts, and shows all others: `{"hidden","unknown"}`. Names as `Campfire` or `EngramEntry_Campfire_C`. Who has one keeps it. **It replaces `OverrideNamedEngramEntries` of Game.ini** until the restart, so give what is hidden there as well; other mods' engrams aren't known |

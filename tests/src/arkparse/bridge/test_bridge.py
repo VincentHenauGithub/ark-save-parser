@@ -2103,8 +2103,8 @@ def test_a_players_numbers_are_read_and_changed():
     client = _client(mod)
     was = client.character(1)
     assert was["level"] == was["extra"] + 1 and len(was["points"]) == len(was["now"]) == len(was["max"]) == 12
-    got = client.set_character(1, extra=60, points=[30, 10, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0], xp=5000, engram_points=12, now={"HEALTH": 9999, "FOOD": 40})
-    assert (got["level"], got["spend"], got["xp"], got["now"][0], got["max"][0], got["now"][4]) == (61, 15, 5000, 400, 400, 40) and mod.players[1]["engram_points"] == 12
+    got = client.set_character(1, extra=60, points=[30, 10, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0], xp=5000, engram_points=12, hexagons=700, now={"HEALTH": 9999, "FOOD": 40})
+    assert (got["level"], got["spend"], got["xp"], got["now"][0], got["max"][0], got["now"][4]) == (61, 15, 5000, 400, 400, 40) and (mod.players[1]["engram_points"], got["hexagons"]) == (12, 700)
     assert client.character(1) == got and client.set_character(1, extra=60) == got                # nothing more the second time
     client.craft_points(1, True)
     with pytest.raises(BridgeError) as e:
