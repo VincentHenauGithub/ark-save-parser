@@ -839,6 +839,7 @@ channels:
             points: {type: string, description: 'Points of all 12 stats, with commas between them, in the order of [Stats](#stats). Health and the like keep their number'}
             xp: {type: number, minimum: 0, description: Experience}
             epoints: {type: integer, description: Free engram points}
+            hexagons: {type: integer, minimum: 0, description: Their hexagons}
             now: {type: string, description: 'What they have now, at most the maximum: `<stat>:<number>` with commas between them, `0:200,4:90` for 200 health and 90 food'}
           required:
             - player
@@ -2663,6 +2664,7 @@ channels:
             extra: {type: integer, description: Levels above 1}
             spend: {type: integer, description: Levels they can still give to a stat}
             xp: {type: number, description: Experience}
+            hexagons: {type: integer, description: Their hexagons}
             craft: {type: boolean, description: 'True: `statpoints` holds their points in crafting, and `points` is refused'}
             points:
               type: array
@@ -2694,15 +2696,16 @@ channels:
             - extra
             - spend
             - xp
+            - hexagons
             - craft
             - points
             - now
             - max
             - per
         examples:
-          - payload: {player: 1001, level: 61, extra: 60, spend: 0, xp: 51200, craft: false, points: [30, 10, 0, 0, 0, 0, 0, 20, 0, 0, 0, 0], now: [400, 200, 0, 100, 100, 100, 0, 100, 0, 0, 0, 0], max: [400, 200, 200, 100, 100, 100, 0, 300, 0, 0, 0, 0], per: [10, 10, 0, 20, 10, 10, 0, 10, 0.05, 0.015, 2, 0.1]}
+          - payload: {player: 1001, level: 61, extra: 60, spend: 0, xp: 51200, hexagons: 1500, craft: false, points: [30, 10, 0, 0, 0, 0, 0, 20, 0, 0, 0, 0], now: [400, 200, 0, 100, 100, 100, 0, 100, 0, 0, 0, 0], max: [400, 200, 200, 100, 100, 100, 0, 300, 0, 0, 0, 0], per: [10, 10, 0, 20, 10, 10, 0, 10, 0.05, 0.015, 2, 0.1]}
         x-lines:
-          - '[AB] k3f9.80 ok {"player":1001,"level":61,"extra":60,"spend":0,"xp":51200,"craft":false,"points":[30,10,0,0,0,0,0,20,0,0,0,0],"now":[400,200,0,100,100,100,0,100,0,0,0,0],"max":[400,200,200,100,100,100,0,300,0,0,0,0],"per":[10,10,0,20,10,10,0,10,0.05,0.015,2,0.1]}'
+          - '[AB] k3f9.80 ok {"player":1001,"level":61,"extra":60,"spend":0,"xp":51200,"hexagons":1500,"craft":false,"points":[30,10,0,0,0,0,0,20,0,0,0,0],"now":[400,200,0,100,100,100,0,100,0,0,0,0],"max":[400,200,200,100,100,100,0,300,0,0,0,0],"per":[10,10,0,20,10,10,0,10,0.05,0.015,2,0.1]}'
       statpoints_ok:
         title: Answer
         traits:

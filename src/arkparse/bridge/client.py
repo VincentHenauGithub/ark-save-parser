@@ -1321,19 +1321,19 @@ class BridgeClient:
         return self.call("statpoints", {"player": player, **({"to": "craft"} if on else {"back": 1})}, timeout)
 
     def character(self, player: int) -> Dict[str, Any]:
-        """The numbers of an online, living player: ``{"level","extra","spend","xp","craft","points":[12],"now":[12],"max":[12],"per":[12]}``, the lists in the order of
+        """The numbers of an online, living player: ``{"level","extra","spend","xp","hexagons","craft","points":[12],"now":[12],"max":[12],"per":[12]}``, the lists in the order of
         `STAT_NAMES`. "extra" are the levels above 1, "spend" those they have still to give to a stat, "craft" is true while `craft_points` holds their points. From mod 0.37."""
         return self.call("char", {"player": player})
 
     def set_character(self, player: int, *, extra: Optional[int] = None, points: Optional[Sequence[int]] = None, xp: Optional[float] = None,
-                      engram_points: Optional[int] = None, now: Optional[Mapping[str, float]] = None) -> Dict[str, Any]:
+                      engram_points: Optional[int] = None, hexagons: Optional[int] = None, now: Optional[Mapping[str, float]] = None) -> Dict[str, Any]:
         """Change the numbers of an online, living player; answers like `character`, read afterwards. Every value is the one it shall be, so sending it again does no harm.
         `extra`: levels above 1. `points`: all 12 stats at once, in the order of `STAT_NAMES`, 0 to 254 each; health and the like keep their number. `now`: by name
         (``{"HEALTH": 200}``), at most the maximum. `engram_points`: the free ones; the game doesn't let the mod read them. From mod 0.37."""
         if points is not None and (len(points) != 12 or not all(0 <= int(n) <= 254 for n in points)):
             raise ValueError("points are 12 numbers from 0 to 254")
         args: Dict[str, Any] = {"player": player}
-        for key, value in (("extra", extra), ("xp", xp), ("epoints", engram_points)):
+        for key, value in (("extra", extra), ("xp", xp), ("epoints", engram_points), ("hexagons", hexagons)):
             if value is not None:
                 args[key] = value
         if points is not None:

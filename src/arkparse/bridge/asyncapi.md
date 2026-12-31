@@ -1849,6 +1849,7 @@ Without a value it only tells. Every value is the one it shall be, so sending it
 | `points` | text | Points of all 12 stats, with commas between them, in the order of [Stats](#stats). Health and the like keep their number |
 | `xp` | number<br>0 or more | Experience |
 | `epoints` | whole number | Free engram points |
+| `hexagons` | whole number<br>0 or more | Their hexagons |
 | `now` | text | What they have now, at most the maximum: `<stat>:<number>` with commas between them, `0:200,4:90` for 200 health and 90 food |
 
 #### Answer *(since 0.37)*
@@ -1860,6 +1861,7 @@ Without a value it only tells. Every value is the one it shall be, so sending it
 | `extra` | whole number | Levels above 1 |
 | `spend` | whole number | Levels they can still give to a stat |
 | `xp` | number | Experience |
+| `hexagons` | whole number | Their hexagons |
 | `craft` | true or false | True: `statpoints` holds their points in crafting, and `points` is refused |
 | `points` | list of 12 numbers | Points per stat, in the order of [Stats](#stats) |
 | `now` | list of 12 numbers | What they have now |
@@ -1876,7 +1878,7 @@ ScriptCommand AB k3f9.79 char player=1001
 
 ```
 ScriptCommand AB k3f9.80 char player=1001 extra=60 points=30,10,0,0,0,0,0,20,0,0,0,0 now=0:400
-[AB] k3f9.80 ok {"player":1001,"level":61,"extra":60,"spend":0,"xp":51200,"craft":false,"points":[30,10,0,0,0,0,0,20,0,0,0,0],"now":[400,200,0,100,100,100,0,100,0,0,0,0],"max":[400,200,200,100,100,100,0,300,0,0,0,0],"per":[10,10,0,20,10,10,0,10,0.05,0.015,2,0.1]}
+[AB] k3f9.80 ok {"player":1001,"level":61,"extra":60,"spend":0,"xp":51200,"hexagons":1500,"craft":false,"points":[30,10,0,0,0,0,0,20,0,0,0,0],"now":[400,200,0,100,100,100,0,100,0,0,0,0],"max":[400,200,200,100,100,100,0,300,0,0,0,0],"per":[10,10,0,20,10,10,0,10,0.05,0.015,2,0.1]}
 ```
 
 <a id="statpoints"></a>
