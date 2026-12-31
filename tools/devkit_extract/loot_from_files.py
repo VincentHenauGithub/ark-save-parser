@@ -144,7 +144,11 @@ class Package:
                 self.p = at
                 if self.v >= 1011 and self.u8():
                     raise NotUnderstood("overridden properties")
-                return self.properties(), self.path(self.exports[cls - 1][1])
+                got = self.properties()
+                sparse = self.i32() if self.ue4 >= 520 and self.p + 12 <= len(self.b) else 0        # the values that all objects of a class share stand behind them, in a list of their own
+                if sparse < 0 and -sparse <= len(self.imports) and self.imports[-sparse - 1][0].endswith("ScriptStruct"):
+                    got.update(self.properties())
+                return got, self.path(self.exports[cls - 1][1])
         raise NotUnderstood("no default object")
 
     def kind(self) -> tuple:
@@ -254,7 +258,7 @@ def native_of(path: str) -> str:
     """The class of the game's program a class is made from."""
     if not path.startswith("/Game/"):
         return path.rsplit(".", 1)[-1]
-    return native_of(Package(file_of(path).read_bytes()).defaults()[1])
+    return native_of(Package(file_of(moved(path)).read_bytes()).defaults()[1])
 
 
 @lru_cache(maxsize=None)
@@ -262,6 +266,8 @@ def table(path: str) -> dict:
     """The loot (or item) properties of a class, with those of the classes above it."""
     if not path.startswith("/Game/"):
         return {}                                               # the game's program: its defaults are in no file
+    if (now := moved(path)) != path:
+        return table(now)                                       # renamed: this file only points on
     own, above = Package(file_of(path).read_bytes()).defaults()
     got = {**table(above), **{k: v for k, v in own.items() if k in KEPT}}
     if "ItemSet" in own:                                        # of a struct the file has what differs from the class above; a list is whole
