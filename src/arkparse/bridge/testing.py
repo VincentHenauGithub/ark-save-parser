@@ -1876,12 +1876,15 @@ class FakeMod:
             if shared(args["begin"]) and self.version < (0, 38):
                 return [wire.error_line(req_id, "bad_class", args["begin"])]
             draft[:] = [args]
-            return [wire.reply_line(req_id, {"crate": crate(args["begin"])})]
+            return [wire.reply_line(req_id, {"crate": crate(args["begin"]), **({"way": 1} if self.version >= (0, 39) else {})})]
         if "items" in args or "add" in args:
             if not draft:
                 return [wire.error_line(req_id, "no_table", "begin= first")]
             draft.append(args)
-            return [wire.reply_line(req_id, {"ok": 1})]
+            if "items" in args:
+                n = sum(len(folder.split(":")[1].split(",")) for a in draft if "items" in a for folder in a["items"].split(";"))
+                return [wire.reply_line(req_id, {"items": n, **({"late": 0} if self.version >= (0, 39) else {})})]
+            return [wire.reply_line(req_id, {"pieces": 1})]
         if "commit" in args:
             if not draft or draft[0]["begin"] != args["commit"]:
                 return [wire.error_line(req_id, "no_table", "not the one that was begun")]
