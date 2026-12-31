@@ -21,8 +21,8 @@ from .spec import STAT_NAMES, equipment_kind
 P1_VERBS = ["hello", "spawn", "dino", "query", "destroy", "fill", "give", "inv",
             "structure", "tp", "notify", "buff", "cheat", "clear", "cryo", "watch", "unwatch", "players", "track",
              "history", "stats", "get", "deathcache", "batch", "link", "config", "scanner", "hurt", "wall", "near", "events", "perf", "bag", "safe",
-             "take", "state", "zone", "order", "made", "gear", "statpoints", "chibi", "loot", "engram"]
-SINCE = {"engram": (0, 36), "loot": (0, 33), "events": (0, 24), "perf": (0, 25), "bag": (0, 26), "safe": (0, 26), "take": (0, 29), "state": (0, 29), "zone": (0, 29), "order": (0, 29), "made": (0, 30), "gear": (0, 32), "statpoints": (0, 32), "chibi": (0, 32)}         # verbs the older versions FakeMod can play don't have
+             "take", "state", "zone", "order", "made", "gear", "statpoints", "chibi", "loot", "engram", "char"]
+SINCE = {"char": (0, 37), "engram": (0, 36), "loot": (0, 33), "events": (0, 24), "perf": (0, 25), "bag": (0, 26), "safe": (0, 26), "take": (0, 29), "state": (0, 29), "zone": (0, 29), "order": (0, 29), "made": (0, 30), "gear": (0, 32), "statpoints": (0, 32), "chibi": (0, 32)}         # verbs the older versions FakeMod can play don't have
 # v0.18 safety settings (`config`): the real mod keeps them in its saved store
 SEC_DEFAULTS = {"enabled": 1.0, "max_destroy_r": 50000.0, "max_spawns_min": 600.0, "cryo_cooldown_s": -1.0, "cryo_sickness_s": -1.0, "one_log": 0.0, "queue_ms": 5.0, "zone_rules_s": 2.0}
 EGG = {"kind": "egg", "class": "PrimalItemConsumable_Egg_Wyvern_Fertilized_C", "actor": "DroppedItemGeneric_FertilizedEgg_C_1", "pos": [0, 0, 0], "team": 0, "by": "", "hatch_s": 17999.0, "base": [0] * 12,
@@ -1768,6 +1768,37 @@ class FakeMod:
             del self.craft[pid]
         return [wire.reply_line(req_id, {"player": pid, "on": pid in self.craft, "moved": self.craft.get(pid, {}).get("n", 0), "points": list(pts),
                                          "max": [round(b + k * n, 3) for b, k, n in zip(base, per, pts)], "per": list(per)})]
+
+    def _v_char(self, req_id, args):
+        """char player= [extra=] [points=<12 numbers>] [xp=] [epoints=] [now=<stat>:<value>,..]"""
+        base, per = (100, 100, 200, 100, 100, 100, 0, 100, 0, 0, 0, 0), (10, 10, 0, 20, 10, 10, 0, 10, .05, .015, 2, .1)
+        p, err = self._alive(req_id, args)
+        if err:
+            return err
+        pid, new = int(args["player"]), args.get("points")
+        if new is not None and len([n for n in new.split(",") if n]) != 12:
+            return [wire.error_line(req_id, "bad_args", "points are 12 numbers")]
+        if new is not None and pid in self.craft:
+            return [wire.error_line(req_id, "bad_args", "their points are in crafting now: statpoints back=1 first")]
+        pts = p.setdefault("points", [p["level"] - 1] + [0] * 11)
+        top = lambda k: base[k] + per[k] * pts[k]
+        now = p.setdefault("now", [0 if k == 2 else top(k) for k in range(12)])
+        if "extra" in args:
+            p["level"] = int(args["extra"]) + 1
+        if new is not None:
+            pts[:] = [int(n) for n in new.split(",") if n]
+        if "xp" in args:
+            p["xp"] = float(args["xp"])
+        if "epoints" in args:
+            p["engram_points"] = int(args["epoints"])
+        for pair in [x for x in args.get("now", "").split(",") if x]:
+            k, value = pair.split(":")
+            now[int(k)] = float(value)
+        now[:] = [min(max(v, 0), top(k)) for k, v in enumerate(now)]
+        if "HEALTH" in p.get("stats", {}):
+            p["stats"]["HEALTH"] = [now[0], top(0)]
+        return [wire.reply_line(req_id, {"player": pid, "level": p["level"], "extra": p["level"] - 1, "spend": max(0, p["level"] - 1 - sum(pts)), "xp": p.get("xp", 0), "craft": pid in self.craft,
+                                         "points": list(pts), "now": [round(v, 3) for v in now], "max": [round(top(k), 3) for k in range(12)], "per": list(per)})]
 
     def _v_engram(self, req_id, args):
         """engram player= [from=] | give=<path>[,<path>] [force=1] [quiet=1]. "engrams" of a player is the list of class names; `engram_levels` (class name: level, a test
