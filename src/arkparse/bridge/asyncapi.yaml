@@ -3246,6 +3246,7 @@ channels:
           type: object
           properties:
             crate: {type: boolean, description: True for a supply crate}
+            way: {type: integer, enum: [1, 2], x-since: '0.39', description: 'How the class was found: 1 by the game''s own search, 2 loaded by its path'}
           required:
             - crate
         examples:
@@ -3260,6 +3261,7 @@ channels:
           type: object
           properties:
             items: {type: integer, description: Items so far}
+            late: {type: integer, x-since: '0.39', description: 'How many of this line were only found by loading them by their path'}
           required:
             - items
         examples:
