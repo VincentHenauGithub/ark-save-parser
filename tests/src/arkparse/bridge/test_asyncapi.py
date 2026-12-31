@@ -287,7 +287,7 @@ def test_what_the_client_sends_and_gets_fits_the_file():
     c.take(INGOT, 5, player=1)
     c.gear(1), c.repair(1), c.repair(1, everything=True)
     c.stat_points(1), c.craft_points(1, True), c.craft_points(1, False)
-    c.character(1), c.set_character(1, extra=20, points=[5] + [0] * 11, xp=100, engram_points=8, now={"HEALTH": 40})
+    c.character(1), c.set_character(1, extra=20, points=[5] + [0] * 11, xp=100, engram_points=8, hexagons=5, now={"HEALTH": 40})
     c.engrams(1), c.unlock_engrams(1, ["/Game/x/PrimalItemStructure_Campfire.PrimalItemStructure_Campfire_C"], force=True, quiet=True)
     c.hide_engrams(["Campfire"]), c.hidden_engrams(), c.engrams_now(), c.engrams_now("/Game/x/PrimalItemStructure_Campfire.PrimalItemStructure_Campfire_C"), c.hide_engrams([f"An_Engram_With_A_Long_Name_{k}" for k in range(40)])
     mod.eggs_laid = [{}]

@@ -1770,7 +1770,7 @@ class FakeMod:
                                          "max": [round(b + k * n, 3) for b, k, n in zip(base, per, pts)], "per": list(per)})]
 
     def _v_char(self, req_id, args):
-        """char player= [extra=] [points=<12 numbers>] [xp=] [epoints=] [now=<stat>:<value>,..]"""
+        """char player= [extra=] [points=<12 numbers>] [xp=] [epoints=] [hexagons=] [now=<stat>:<value>,..]"""
         base, per = (100, 100, 200, 100, 100, 100, 0, 100, 0, 0, 0, 0), (10, 10, 0, 20, 10, 10, 0, 10, .05, .015, 2, .1)
         p, err = self._alive(req_id, args)
         if err:
@@ -1791,13 +1791,15 @@ class FakeMod:
             p["xp"] = float(args["xp"])
         if "epoints" in args:
             p["engram_points"] = int(args["epoints"])
+        if "hexagons" in args:
+            p["hexagons"] = int(args["hexagons"])
         for pair in [x for x in args.get("now", "").split(",") if x]:
             k, value = pair.split(":")
             now[int(k)] = float(value)
         now[:] = [min(max(v, 0), top(k)) for k, v in enumerate(now)]
         if "HEALTH" in p.get("stats", {}):
             p["stats"]["HEALTH"] = [now[0], top(0)]
-        return [wire.reply_line(req_id, {"player": pid, "level": p["level"], "extra": p["level"] - 1, "spend": max(0, p["level"] - 1 - sum(pts)), "xp": p.get("xp", 0), "craft": pid in self.craft,
+        return [wire.reply_line(req_id, {"player": pid, "level": p["level"], "extra": p["level"] - 1, "spend": max(0, p["level"] - 1 - sum(pts)), "xp": p.get("xp", 0), "hexagons": p.get("hexagons", 0), "craft": pid in self.craft,
                                          "points": list(pts), "now": [round(v, 3) for v in now], "max": [round(top(k), 3) for k in range(12)], "per": list(per)})]
 
     def _v_engram(self, req_id, args):
