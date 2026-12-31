@@ -2389,12 +2389,14 @@ In an entry, `fewest` and `most` are quantities, `worst` and `best` qualities, `
 | Name | Type | Meaning |
 | --- | --- | --- |
 | `crate` | true or false | True for a supply crate |
+| `way` *(not always)* | `1` \| `2` | How the class was found: 1 by the game's own search, 2 loaded by its path<br>*(since 0.39)* |
 
 #### Answer with items
 
 | Name | Type | Meaning |
 | --- | --- | --- |
 | `items` | whole number | Items so far |
+| `late` *(not always)* | whole number | How many of this line were only found by loading them by their path<br>*(since 0.39)* |
 
 #### Answer with add
 
