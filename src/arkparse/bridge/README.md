@@ -320,7 +320,7 @@ Not possible live: pin codes, power state and custom names of items. Set those i
 | `unlock_engrams(player_id, items, force=False, quiet=False)` *(0.36)* | Unlocks engrams by the class paths of their items: `{"player","done","had","refused"}`; "had" are those they had before. The game's rules count (level, points, the engrams before it) unless `force`. The points are taken either way, with `force` below zero too. `quiet`: no message on the player's screen. An engram can't be taken away again |
 | `hide_engrams(names)` *(0.37)* | Hides these engrams for everybody, at once and until the server restarts, and shows all others: `{"hidden","unknown"}`. Names as `Campfire` or `EngramEntry_Campfire_C`. Who has one keeps it. **It replaces `OverrideNamedEngramEntries` of Game.ini** until the restart, so give what is hidden there as well; other mods' engrams aren't known |
 | `hidden_engrams()` *(0.37)* | What is hidden this way |
-| `engrams_now()` *(0.37)* | `{"hidden","used"}`: the same, and whether Game.ini's list was replaced since the start |
+| `engrams_now(item=)` *(0.37)* | `{"hidden","used"}`: the same, and whether Game.ini's list was replaced since the start. With the class path of an item also `item`: whether the game hides its engram now. Ask it once after a game update: the mod goes by the game's list of when it was built |
 | `hurt(player_id, damage)` *(0.21)* | Takes exactly that much health. **Enough of it kills the player** |
 | `cheat(as_player, command)` | Runs a console command as an online admin. Refused by default since 0.23; allow it with `config(deny=[])` |
 
