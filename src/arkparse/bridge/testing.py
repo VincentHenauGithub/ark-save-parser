@@ -400,9 +400,16 @@ class FakeMod:
         if args.get("cleartraits") == "1" and self.version >= (0, 31):
             d["traits"] = []
         if "traits" in args:
-            d["traits"] = d.get("traits", []) + [t for t in args["traits"].split(",") if t not in d.get("traits", [])]
+            for t in args["traits"].split(","):          # one trait up to three times whatever its level, some fewer; more is refused without a word
+                family = t.partition("[")[0]
+                if sum(h.partition("[")[0] == family for h in d.get("traits", [])) < {"Aggressive": 2}.get(family, 3):
+                    d["traits"] = [*d.get("traits", []), t]
         if "rmtraits" in args:
-            d["traits"] = [t for t in d.get("traits", []) if t not in args["rmtraits"].split(",")]
+            for t in args["rmtraits"].split(","):        # one for each time it is named
+                if t in d.get("traits", []):
+                    left = list(d["traits"])
+                    left.remove(t)
+                    d["traits"] = left
         if args.get("wild") == "1":
             for k in ("team", "pid", "pname", "tname", "name", "tamed_points"):
                 d.pop(k, None)
