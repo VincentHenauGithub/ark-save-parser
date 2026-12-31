@@ -2192,3 +2192,21 @@ def test_a_player_has_one_chibi_of_their_own_and_never_two():
     client.mark_chibi(1, b)
     client.safe_put(1, b)                                    # sold: it is the buyer's
     assert client.my_chibi(1) is None
+
+
+def test_engrams_are_read_in_parts_and_unlocked_by_the_rules_or_forced():
+    path = lambda n: f"/Game/x/PrimalItemStructure_{n}.PrimalItemStructure_{n}_C"
+    name = lambda n: f"PrimalItemStructure_{n}_C"
+    mod = FakeMod(players=[1], version="0.36")
+    client = BridgeClient(mod, timeout=5, poll=0.01)
+    mod.players[1]["engrams"] = [name(k) for k in range(450)]
+    assert client.engrams(1) == [name(k) for k in range(450)]
+    mod.players[1]["engrams"] = []
+    mod.engram_levels = {name("Forge"): mod.players[1]["level"] + 1}
+    assert client.engrams(1) == []
+    got = client.unlock_engrams(1, [path("Campfire"), path("Forge"), "nonsense"])
+    assert got == {"player": 1, "done": [name("Campfire")], "refused": [name("Forge"), "nonsense"]}
+    assert client.unlock_engrams(1, [path("Forge")], force=True)["done"] == [name("Forge")]
+    assert client.engrams(1) == [name("Campfire"), name("Forge")]
+    many = [path(f"Thing{k}") for k in range(25)]      # more than one command holds
+    assert len(client.unlock_engrams(1, many)["done"]) == 25 and len(client.engrams(1)) == 27

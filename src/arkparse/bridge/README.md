@@ -7,7 +7,7 @@ It has two halves:
 - **The mod**, ArkparseBridge, [CurseForge](https://www.curseforge.com/) project `1872293`. It runs on the server only.
 - **The Python client**, `arkparse.bridge`, described here.
 
-This page describes mod version **0.35.0**. Features that need a newer mod than the first ones say so, like *(0.22)*. `client.hello()` tells you which version a server runs.
+This page describes mod version **0.36.0**. Features that need a newer mod than the first ones say so, like *(0.22)*. `client.hello()` tells you which version a server runs.
 
 New since 0.32:
 
@@ -54,7 +54,7 @@ flowchart LR
     C --> G3["<b>Dinos</b><br/>spawn_dino · spawn_dinos<br/>dino · order · cryo · pod<br/>made · keep_dino"]
     C --> G4["<b>Items</b><br/>give · fill · take<br/>inventory · gene_scanner<br/>bags · bring_bag<br/>gear · repair<br/>chibis · chibi_state · move_chibi_xp · set_chibi_xp<br/>my_chibi · mark_chibi · bring_chibi<br/>safe_put · safe_give · safe_list"]
     C --> G5["<b>Structures and bases</b><br/>spawn_structure · spawn_structures<br/>structure · link · wall<br/>check_build · build<br/>build_export · undo_build"]
-    C --> G6["<b>Players</b><br/>players · notify · tp<br/>stat_points · craft_points<br/>buff · hurt · cheat"]
+    C --> G6["<b>Players</b><br/>players · notify · tp<br/>stat_points · craft_points<br/>engrams · unlock_engrams<br/>buff · hurt · cheat"]
     C --> G7["<b>Live events</b><br/>events · track · untrack<br/>track_config · watch · unwatch<br/>zone · zones · zone_off"]
     C --> G8["<b>Records</b><br/>stats · reset_stats<br/>history · iter_history · deathcaches<br/>stored_events · iter_stored_events<br/>stored_who"]
     C --> G9["<b>Clean up</b><br/>destroy · destroy_count · clear"]
@@ -313,6 +313,8 @@ Not possible live: pin codes, power state and custom names of items. Set those i
 | `buff(player_id, add=)` or `buff(player_id, remove=)` | Adds or removes a buff |
 | `stat_points(player_id)` *(0.32)* | Their stat points: `points`, `max` and `per` (what one more point adds), 12 numbers in the order of `STAT_NAMES`. The four percentages (melee, speed, fortitude, crafting) count from 0 |
 | `craft_points(player_id, on)` *(0.32)* | Moves all their points into crafting skill, or back to where they were. Health keeps its number, and what the lower maximum cuts off comes back with the points, so it heals nobody |
+| `engrams(player_id)` *(0.36)* | The engrams they have unlocked, as class names of the items |
+| `unlock_engrams(player_id, items, force=False)` *(0.36)* | Unlocks engrams by the class paths of their items: `{"player","done","refused"}`. The game's rules count (level, points, the engrams before it) unless `force`. The points are taken either way, with `force` below zero too. An engram can't be taken away again |
 | `hurt(player_id, damage)` *(0.21)* | Takes exactly that much health. **Enough of it kills the player** |
 | `cheat(as_player, command)` | Runs a console command as an online admin. Refused by default since 0.23; allow it with `config(deny=[])` |
 
@@ -434,6 +436,7 @@ The mod's codes, in `BridgeError.code`. They are also in `wire.ERROR_CODES`:
 | `taken` | `mark_chibi`, `move_chibi_xp`, `set_chibi_xp`, `safe_put`: the chibi is another player's own |
 | `none_marked`, `with_you` | `bring_chibi`: the player has no chibi of their own; they have it with them |
 | `too_many` | `craft_points`: a stat would get over 254 points |
+| `no_data` | `engrams`: the game hasn't loaded the player's data yet |
 | `no_table`, `incomplete` | `set_loot`: a line of the table got lost. Send it again |
 | `unsupported` | It can't be done on a live server. Comes as `Unsupported` |
 

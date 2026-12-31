@@ -21,8 +21,8 @@ from .spec import STAT_NAMES, equipment_kind
 P1_VERBS = ["hello", "spawn", "dino", "query", "destroy", "fill", "give", "inv",
             "structure", "tp", "notify", "buff", "cheat", "clear", "cryo", "watch", "unwatch", "players", "track",
              "history", "stats", "get", "deathcache", "batch", "link", "config", "scanner", "hurt", "wall", "near", "events", "perf", "bag", "safe",
-             "take", "state", "zone", "order", "made", "gear", "statpoints", "chibi", "loot"]
-SINCE = {"loot": (0, 33), "events": (0, 24), "perf": (0, 25), "bag": (0, 26), "safe": (0, 26), "take": (0, 29), "state": (0, 29), "zone": (0, 29), "order": (0, 29), "made": (0, 30), "gear": (0, 32), "statpoints": (0, 32), "chibi": (0, 32)}         # verbs the older versions FakeMod can play don't have
+             "take", "state", "zone", "order", "made", "gear", "statpoints", "chibi", "loot", "engram"]
+SINCE = {"engram": (0, 36), "loot": (0, 33), "events": (0, 24), "perf": (0, 25), "bag": (0, 26), "safe": (0, 26), "take": (0, 29), "state": (0, 29), "zone": (0, 29), "order": (0, 29), "made": (0, 30), "gear": (0, 32), "statpoints": (0, 32), "chibi": (0, 32)}         # verbs the older versions FakeMod can play don't have
 # v0.18 safety settings (`config`): the real mod keeps them in its saved store
 SEC_DEFAULTS = {"enabled": 1.0, "max_destroy_r": 50000.0, "max_spawns_min": 600.0, "cryo_cooldown_s": -1.0, "cryo_sickness_s": -1.0, "one_log": 0.0, "queue_ms": 5.0, "zone_rules_s": 2.0}
 AREA_VERBS = ("destroy", "clear", "dino", "structure", "near", "order")
@@ -1753,6 +1753,28 @@ class FakeMod:
             del self.craft[pid]
         return [wire.reply_line(req_id, {"player": pid, "on": pid in self.craft, "moved": self.craft.get(pid, {}).get("n", 0), "points": list(pts),
                                          "max": [round(b + k * n, 3) for b, k, n in zip(base, per, pts)], "per": list(per)})]
+
+    def _v_engram(self, req_id, args):
+        """engram player= [from=] | give=<path>[,<path>] [force=1]. "engrams" of a player is the list of class names; `engram_levels` (class name: level, a test
+        sets it) is what the game asks for, 1 for all others."""
+        p, err = self._player(req_id, args)
+        if err:
+            return err
+        pid, mine = int(args["player"]), p.setdefault("engrams", [])
+        if "give" not in args:
+            at = max(0, int(args.get("from", 0)))
+            return [wire.reply_line(req_id, {"player": pid, "all": len(mine), "from": at, "has": mine[at:at + 200]})]
+        done, refused = [], []
+        for path in args["give"].split(","):
+            name = path.rsplit(".", 1)[-1]
+            if not (path.startswith("/") and name.endswith("_C") and "PrimalItem" in name):
+                refused.append(path)
+            elif name in mine or args.get("force") == "1" or p["level"] >= self.__dict__.setdefault("engram_levels", {}).get(name, 1):
+                mine += [name] if name not in mine else []
+                done.append(name)
+            else:
+                refused.append(name)
+        return [wire.reply_line(req_id, {"player": pid, "done": done, "refused": refused})]
 
     def _v_loot(self, req_id, args):
         """loot begin= | items= | add= | commit= | chance= | reset= ; none: what is changed. `loot_tables` holds the tables as read back (test helper)."""
