@@ -287,7 +287,7 @@ def test_what_the_client_sends_and_gets_fits_the_file():
     c.take(INGOT, 5, player=1)
     c.gear(1), c.repair(1), c.repair(1, everything=True)
     c.stat_points(1), c.craft_points(1, True), c.craft_points(1, False)
-    c.engrams(1), c.unlock_engrams(1, ["/Game/x/PrimalItemStructure_Campfire.PrimalItemStructure_Campfire_C"], force=True)
+    c.engrams(1), c.unlock_engrams(1, ["/Game/x/PrimalItemStructure_Campfire.PrimalItemStructure_Campfire_C"], force=True, quiet=True)
     c.chibi_state(1), c.bags(1), c.deathcaches(1), c.safe_list()
     kept = c.safe_put(1, next(i["id"] for i in c.inventory(player=1) if "Ingot" in i["class"]), 2)
     c.safe_give(1, kept["key"])

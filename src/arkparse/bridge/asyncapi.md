@@ -1749,6 +1749,7 @@ Without `give` it only tells. The game saves the player at each engram it unlock
 | `from` | whole number<br>0 or more, default `0` | Where in the list to start |
 | `give` | text | Classes of items to unlock, with commas between them |
 | `force` | `0` \| `1`<br>default `0` | 1 with `give`: whatever the level, the points and the engrams before it. The points are taken all the same, below zero too |
+| `quiet` | `0` \| `1`<br>default `0` | 1 with `give`: no message on the player's screen |
 
 #### Answer
 

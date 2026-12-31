@@ -808,6 +808,7 @@ channels:
             from: {type: integer, minimum: 0, default: 0, description: Where in the list to start}
             give: {type: string, description: 'Classes of items to unlock, with commas between them'}
             force: {type: integer, enum: [0, 1], default: 0, description: '1 with `give`: whatever the level, the points and the engrams before it. The points are taken all the same, below zero too'}
+            quiet: {type: integer, enum: [0, 1], default: 0, description: '1 with `give`: no message on the player''s screen'}
           required:
             - player
         x-since: '0.36'

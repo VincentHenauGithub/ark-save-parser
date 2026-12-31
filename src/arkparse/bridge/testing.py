@@ -1755,7 +1755,7 @@ class FakeMod:
                                          "max": [round(b + k * n, 3) for b, k, n in zip(base, per, pts)], "per": list(per)})]
 
     def _v_engram(self, req_id, args):
-        """engram player= [from=] | give=<path>[,<path>] [force=1]. "engrams" of a player is the list of class names; `engram_levels` (class name: level, a test
+        """engram player= [from=] | give=<path>[,<path>] [force=1] [quiet=1]. "engrams" of a player is the list of class names; `engram_levels` (class name: level, a test
         sets it) is what the game asks for, 1 for all others."""
         p, err = self._player(req_id, args)
         if err:

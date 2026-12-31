@@ -1320,13 +1320,13 @@ class BridgeClient:
             if not part["has"] or len(found) >= part["all"]:
                 return found
 
-    def unlock_engrams(self, player: int, items: Sequence[str], force: bool = False) -> Dict[str, Any]:
+    def unlock_engrams(self, player: int, items: Sequence[str], force: bool = False, quiet: bool = False) -> Dict[str, Any]:
         """Unlock engrams for an online player, by the class paths of their items: ``{"player","done","had","refused"}`` with class names; "done" are the
         new ones, "had" those they had before. The game's rules count (level, points, the engrams before it) unless `force`; the points are taken either way, and `force` may bring
-        them below zero. Goes in a few commands when there are many, as the game saves the player at each one. An engram can't be taken away again. From mod 0.36."""
+        them below zero. `quiet`: the player sees no message on screen. Goes in a few commands when there are many, as the game saves the player at each one. An engram can't be taken away again. From mod 0.36."""
         left, out = list(items), {"done": [], "had": [], "refused": []}
         while left:
-            args = lambda n: {"player": player, "give": ",".join(left[:n]), **({"force": 1} if force else {})}
+            args = lambda n: {"player": player, "give": ",".join(left[:n]), **({"force": 1} if force else {}), **({"quiet": 1} if quiet else {})}
             n = max(1, next((k for k in range(min(len(left), 10), 0, -1) if self._fits("engram", args(k))), 1))
             got = self.call("engram", args(n))
             for k, names in out.items():

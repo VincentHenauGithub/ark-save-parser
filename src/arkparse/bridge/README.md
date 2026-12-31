@@ -314,7 +314,7 @@ Not possible live: pin codes, power state and custom names of items. Set those i
 | `stat_points(player_id)` *(0.32)* | Their stat points: `points`, `max` and `per` (what one more point adds), 12 numbers in the order of `STAT_NAMES`. The four percentages (melee, speed, fortitude, crafting) count from 0 |
 | `craft_points(player_id, on)` *(0.32)* | Moves all their points into crafting skill, or back to where they were. Health keeps its number, and what the lower maximum cuts off comes back with the points, so it heals nobody |
 | `engrams(player_id)` *(0.36)* | The engrams they have unlocked, as class names of the items |
-| `unlock_engrams(player_id, items, force=False)` *(0.36)* | Unlocks engrams by the class paths of their items: `{"player","done","had","refused"}`; "had" are those they had before. The game's rules count (level, points, the engrams before it) unless `force`. The points are taken either way, with `force` below zero too. An engram can't be taken away again |
+| `unlock_engrams(player_id, items, force=False, quiet=False)` *(0.36)* | Unlocks engrams by the class paths of their items: `{"player","done","had","refused"}`; "had" are those they had before. The game's rules count (level, points, the engrams before it) unless `force`. The points are taken either way, with `force` below zero too. `quiet`: no message on the player's screen. An engram can't be taken away again |
 | `hurt(player_id, damage)` *(0.21)* | Takes exactly that much health. **Enough of it kills the player** |
 | `cheat(as_player, command)` | Runs a console command as an online admin. Refused by default since 0.23; allow it with `config(deny=[])` |
 
