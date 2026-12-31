@@ -530,7 +530,7 @@ class BridgeClient:
         ``queue`` (v0.28: wall, destroy, fill, give, clear and batch take several ticks, at most `config(queue_ms=)` of work in each),
         ``raids`` (`watch` with "damaged" and `everywhere`), ``tame_death``, ``zones`` and ``pages`` (v0.29),
         ``breeding`` and ``pods`` (v0.33: `breeding`, `pod`), ``short_rows`` (v0.35: `find` and `query` with `short`),
-        ``eggs``, ``hide_engrams`` and ``imprinter_id`` (v0.37), ``loot_shared`` (v0.38)."""
+        ``eggs``, ``hide_engrams`` and ``imprinter_id`` (v0.37), ``loot_shared`` and ``drop_engrams`` (v0.38)."""
         if self.info is None:
             self.hello()
         return bool(self.info.raw.get(feature))
@@ -1357,7 +1357,7 @@ class BridgeClient:
     def unlock_engrams(self, player: int, items: Sequence[str], force: bool = False, quiet: bool = False) -> Dict[str, Any]:
         """Unlock engrams for an online player, by the class paths of their items: ``{"player","done","had","refused"}`` with class names; "done" are the
         new ones, "had" those they had before. The game's rules count (level, points, the engrams before it) unless `force`; the points are taken either way, and `force` may bring
-        them below zero. `quiet`: the player sees no message on screen. Goes in a few commands when there are many, as the game saves the player at each one. An engram can't be taken away again. From mod 0.36."""
+        them below zero. `quiet`: the player sees no message on screen. Goes in a few commands when there are many, as the game saves the player at each one. To take one away: `drop_engrams`. From mod 0.36."""
         left, out = list(items), {"done": [], "had": [], "refused": []}
         while left:
             args = lambda n: {"player": player, "give": ",".join(left[:n]), **({"force": 1} if force else {}), **({"quiet": 1} if quiet else {})}
@@ -1367,6 +1367,23 @@ class BridgeClient:
                 names += got[k]
             left = left[n:]
         return {"player": player, **out}
+
+    def drop_engrams(self, player: int, items: Sequence[str]) -> Dict[str, Any]:
+        """Take engrams away from an online player, by the class paths of their items: ``{"player","taken","without","refused","left"}`` with class names; "without" are those
+        they didn't have, "left" how many they keep. `engrams` leaves them out at once, but **the player can use them until they have a new body** (after a death; whether a new
+        login does it too hasn't been seen yet). The points spent on them don't come back, and engrams that need them stay. From mod 0.38."""
+        if not self.has("drop_engrams"):
+            raise Unsupported("taking engrams away needs mod 0.38")
+        left, out = list(items), {"taken": [], "without": [], "refused": []}
+        while True:
+            args = lambda n: {"player": player, "drop": ",".join(left[:n])}
+            n = max(1, next((k for k in range(min(len(left), 10), 0, -1) if self._fits("engram", args(k))), 1))
+            got = self.call("engram", args(n))
+            for k, names in out.items():
+                names += got[k]
+            left = left[n:]
+            if not left:
+                return {"player": player, **out, "left": got["left"]}
 
     def hide_engrams(self, names: Sequence[str]) -> Dict[str, Any]:
         """These engrams, and no others, are hidden for everybody: nobody can learn them, who has one keeps it and can still make it. Counts at once and until the server

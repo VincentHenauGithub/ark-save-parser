@@ -812,6 +812,7 @@ channels:
             give: {type: string, description: 'Classes of items to unlock, with commas between them'}
             force: {type: integer, enum: [0, 1], default: 0, description: '1 with `give`: whatever the level, the points and the engrams before it. The points are taken all the same, below zero too'}
             quiet: {type: integer, enum: [0, 1], default: 0, description: '1 with `give`: no message on the player''s screen'}
+            drop: {type: string, x-since: '0.38', description: 'Classes of items whose engrams the player loses, with commas between them. They can use them until they have a new body'}
             hide: {type: string, x-since: '0.37', description: 'Engrams nobody can learn any more, with commas between them: `Campfire` for `EngramEntry_Campfire_C`. With over 700 hidden, players who are online see a change at their next login only'}
             show: {type: string, x-since: '0.37', description: 'Engrams to show again, or `all`. Done before `hide`'}
             more: {type: integer, enum: [0, 1], default: 0, x-since: '0.37', description: '1 with `hide` or `show`: more lines follow, and nothing changes before the last one. Needs `set`'}
@@ -825,10 +826,12 @@ channels:
           - payload: {player: 1001}
           - payload: {player: 1001, give: /Game/PrimalEarth/CoreBlueprints/Items/Structures/Misc/PrimalItemStructure_Campfire.PrimalItemStructure_Campfire_C}
           - payload: {hide: 'Campfire,StandingTorch'}
+          - payload: {player: 1001, drop: /Game/PrimalEarth/CoreBlueprints/Items/Structures/Misc/PrimalItemStructure_Campfire.PrimalItemStructure_Campfire_C}
         x-lines:
           - ScriptCommand AB k3f9.75 engram player=1001
           - ScriptCommand AB k3f9.76 engram player=1001 give=/Game/PrimalEarth/CoreBlueprints/Items/Structures/Misc/PrimalItemStructure_Campfire.PrimalItemStructure_Campfire_C
           - ScriptCommand AB k3f9.78 engram hide=Campfire,StandingTorch
+          - ScriptCommand AB k3f9.80 engram player=1001 drop=/Game/PrimalEarth/CoreBlueprints/Items/Structures/Misc/PrimalItemStructure_Campfire.PrimalItemStructure_Campfire_C
       char:
         title: char
         payload:
@@ -1169,6 +1172,7 @@ channels:
             imprinter_id: {type: boolean, const: true, x-since: '0.37', description: '`dino` and `spawn` take `imprinter_id`, `get` of a dino tells it, also with `fields=breeding`'}
             loot: {type: boolean, const: true, x-since: '0.33'}
             loot_shared: {type: boolean, const: true, x-since: '0.38', description: '`loot` takes the shared sets of the hexagon crates'}
+            drop_engrams: {type: boolean, const: true, x-since: '0.38', description: '`engram` takes `drop`'}
             limits:
               type: object
               properties:
@@ -2652,6 +2656,38 @@ channels:
           - payload: {player: 1001, done: [PrimalItemStructure_Campfire_C], had: [], refused: []}
         x-lines:
           - '[AB] k3f9.76 ok {"player":1001,"done":["PrimalItemStructure_Campfire_C"],"had":[],"refused":[]}'
+      engram_ok_drop:
+        title: Answer with drop
+        x-since: '0.38'
+        traits:
+          - {$ref: '#/components/messageTraits/answer'}
+        payload:
+          type: object
+          properties:
+            player: {type: integer}
+            taken:
+              type: array
+              items: {type: string}
+              description: Class names taken away
+            without:
+              type: array
+              items: {type: string}
+              description: Class names the player didn't have
+            refused:
+              type: array
+              items: {type: string}
+              description: What isn't an item class, as it was sent
+            left: {type: integer, description: How many engrams the player keeps}
+          required:
+            - player
+            - taken
+            - without
+            - refused
+            - left
+        examples:
+          - payload: {player: 1001, taken: [PrimalItemStructure_Campfire_C], without: [], refused: [], left: 41}
+        x-lines:
+          - '[AB] k3f9.80 ok {"player":1001,"taken":["PrimalItemStructure_Campfire_C"],"without":[],"refused":[],"left":41}'
       char_ok:
         title: Answer
         x-since: '0.37'
@@ -4892,9 +4928,11 @@ operations:
       - denied
   engram:
     action: receive
-    summary: Tells which engrams a player has, unlocks more, and hides engrams for everybody
+    summary: Tells which engrams a player has, unlocks more or takes them away, and hides engrams for everybody
     description: |
-      Without `give` it only tells. The game saves the player at each engram it unlocks, so send a few at a time. An engram can't be taken away.
+      Without `give` it only tells. The game saves the player at each engram it unlocks, so send a few at a time.
+
+      `drop` takes engrams away, and the list leaves them out at once, but the player can use them until they have a new body, after a death. Whether a new login does it too hasn't been seen yet. Their points don't come back.
 
       `hide` and `show` are about the whole server, at once and until it restarts. Who has a hidden engram keeps it and can still make it. The first of them replaces the lines `OverrideNamedEngramEntries` of Game.ini until the restart, so send what is hidden there as well. The engrams of other mods aren't known. A list that changes nothing, or has only unknown names, isn't told to the players.
 
@@ -4909,6 +4947,7 @@ operations:
       messages:
         - {$ref: '#/channels/gameLog/messages/engram_ok'}
         - {$ref: '#/channels/gameLog/messages/engram_ok_give'}
+        - {$ref: '#/channels/gameLog/messages/engram_ok_drop'}
         - {$ref: '#/channels/gameLog/messages/engram_ok_hide'}
         - {$ref: '#/channels/gameLog/messages/engram_ok_hidden'}
         - {$ref: '#/channels/gameLog/messages/err'}

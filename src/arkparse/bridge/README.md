@@ -56,7 +56,7 @@ flowchart LR
     C --> G3["<b>Dinos</b><br/>spawn_dino · spawn_dinos<br/>dino · order · cryo · pod<br/>made · keep_dino"]
     C --> G4["<b>Items</b><br/>give · fill · take<br/>inventory · gene_scanner<br/>bags · bring_bag<br/>gear · repair<br/>chibis · chibi_state · move_chibi_xp · set_chibi_xp<br/>my_chibi · mark_chibi · bring_chibi<br/>safe_put · safe_give · safe_list"]
     C --> G5["<b>Structures and bases</b><br/>spawn_structure · spawn_structures<br/>structure · link · wall<br/>check_build · build<br/>build_export · undo_build"]
-    C --> G6["<b>Players</b><br/>players · notify · tp<br/>stat_points · craft_points<br/>character · set_character<br/>engrams · unlock_engrams · hide_engrams<br/>buff · hurt · cheat"]
+    C --> G6["<b>Players</b><br/>players · notify · tp<br/>stat_points · craft_points<br/>character · set_character<br/>engrams · unlock_engrams<br/>drop_engrams · hide_engrams<br/>buff · hurt · cheat"]
     C --> G7["<b>Live events</b><br/>events · track · untrack<br/>track_config · watch · unwatch<br/>zone · zones · zone_off"]
     C --> G8["<b>Records</b><br/>stats · reset_stats<br/>history · iter_history · deathcaches<br/>stored_events · iter_stored_events<br/>stored_who"]
     C --> G9["<b>Clean up</b><br/>destroy · destroy_count · clear"]
@@ -319,7 +319,8 @@ Not possible live: pin codes, power state and custom names of items. Set those i
 | `character(player_id)` *(0.37)* | Their `level`, `extra` (levels above 1), `spend` (levels not given to a stat yet), `xp`, `hexagons`, and per stat `points`, `now`, `max` and `per`, 12 numbers in the order of `STAT_NAMES` |
 | `set_character(player_id, extra=, points=, xp=, engram_points=, hexagons=, now=)` *(0.37)* | Changes them, answers like `character`. `points` are all 12 at once, `now` goes by name: `{"HEALTH": 200}`. Every value is the one it shall be |
 | `engrams(player_id)` *(0.36)* | The engrams they have unlocked, as class names of the items |
-| `unlock_engrams(player_id, items, force=False, quiet=False)` *(0.36)* | Unlocks engrams by the class paths of their items: `{"player","done","had","refused"}`; "had" are those they had before. The game's rules count (level, points, the engrams before it) unless `force`. The points are taken either way, with `force` below zero too. `quiet`: no message on the player's screen. An engram can't be taken away again |
+| `unlock_engrams(player_id, items, force=False, quiet=False)` *(0.36)* | Unlocks engrams by the class paths of their items: `{"player","done","had","refused"}`; "had" are those they had before. The game's rules count (level, points, the engrams before it) unless `force`. The points are taken either way, with `force` below zero too. `quiet`: no message on the player's screen. |
+| `drop_engrams(player_id, items)` *(0.38)* | Takes engrams away, by the class paths of their items: `{"player","taken","without","refused","left"}`. `engrams` leaves them out at once, but the player can use them until they have a new body, after a death. Their points don't come back |
 | `hide_engrams(names)` *(0.37)* | Hides these engrams for everybody, at once and until the server restarts, and shows all others: `{"hidden","unknown"}`. Names as `Campfire` or `EngramEntry_Campfire_C`. Who has one keeps it. **It replaces `OverrideNamedEngramEntries` of Game.ini** until the restart, so give what is hidden there as well; other mods' engrams aren't known |
 | `hidden_engrams()` *(0.37)* | What is hidden this way |
 | `engrams_now(item=)` *(0.37)* | `{"hidden","used"}`: the same, and whether Game.ini's list was replaced since the start. With the class path of an item also `item`: whether the game hides its engram now. Ask it once after a game update: the mod goes by the game's list of when it was built |
