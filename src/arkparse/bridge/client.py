@@ -525,7 +525,7 @@ class BridgeClient:
         ``queue`` (v0.28: wall, destroy, fill, give, clear and batch take several ticks, at most `config(queue_ms=)` of work in each),
         ``raids`` (`watch` with "damaged" and `everywhere`), ``tame_death``, ``zones`` and ``pages`` (v0.29),
         ``breeding`` and ``pods`` (v0.33: `breeding`, `pod`), ``short_rows`` (v0.35: `find` and `query` with `short`),
-        ``eggs`` and ``hide_engrams`` (v0.37)."""
+        ``eggs``, ``hide_engrams`` and ``imprinter_id`` (v0.37)."""
         if self.info is None:
             self.hello()
         return bool(self.info.raw.get(feature))
@@ -1532,7 +1532,7 @@ class BridgeClient:
           ``mutations_paternal``, ``color_set_indices``, ``gender_override``, ``traits``.
         - ``taming``: None for a tame, else ``affinity``, ``required`` and ``percentage``.
 
-        From mod 0.33."""
+        From mod 0.33; from 0.37 with ``imprinter_id``, the account of who imprinted it."""
         self._needs("breeding", "breeding")
         got = self.call("get", {"kind": "dino", "id": live_ref(what, "dino" if isinstance(what, str) else None, save)[1], "fields": "breeding"})
         raw = got["breeding"]

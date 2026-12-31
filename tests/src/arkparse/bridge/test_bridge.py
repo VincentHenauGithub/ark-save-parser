@@ -2241,7 +2241,7 @@ def test_the_imprinter_is_a_name_and_an_account():
     mod = FakeMod(version="0.37")
     client = BridgeClient(mod)
     rex = client.spawn_dino(DinoSpec(Classes.dinos.rex, Transform.at(0, 0, 0), owner=Owner(60001), imprint_pct=100, imprinter_name="Ann", imprinter_id="0002abc"))
-    assert client.get(rex.id, "dino")["imprinter_id"] == "0002abc"
+    assert client.get(rex.id, "dino")["imprinter_id"] == "0002abc" == client.breeding(rex.id)["imprinter_id"] and client.has("imprinter_id")
     client.dino(rex.id, imprinter_name="Bob", imprinter_id="0002def")
     assert (client.get(rex.id, "dino")["imprinter_name"], client.get(rex.id, "dino")["imprinter_id"]) == ("Bob", "0002def")
     with pytest.raises(Unsupported):

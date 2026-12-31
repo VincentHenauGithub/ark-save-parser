@@ -151,6 +151,7 @@ Ask this first. Go by the names of what it can do rather than by the version num
 | `pods` | `true` | *(since 0.33)* |
 | `eggs` *(not always)* | `true` | `query` knows `kind=egg`<br>*(since 0.37)* |
 | `hide_engrams` *(not always)* | `true` | `engram` takes `hide`, `show` and `hidden`<br>*(since 0.37)* |
+| `imprinter_id` *(not always)* | `true` | `dino` and `spawn` take `imprinter_id`, `get` of a dino tells it, also with `fields=breeding`<br>*(since 0.37)* |
 | `loot` | `true` | *(since 0.33)* |
 | `limits` | object |  |
 | `limits.line` | whole number | Longest line it takes, from `AB` on |
