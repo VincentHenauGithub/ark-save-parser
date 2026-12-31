@@ -415,7 +415,7 @@ class BridgeClient:
         return self._length(verb, args) <= wire.MAX_LINE
 
     #: What a dino can get just after its spawn, when all of it together is too long for one line.
-    SPAWN_LATER = ("traits", "name", "colors", "imprinter", "imprint", "mpts", "tpts")
+    SPAWN_LATER = ("traits", "name", "colors", "imprinter", "imprinter_id", "imprint", "mpts", "tpts")
 
     def _split_spawn(self, args: Mapping[str, Any]) -> Tuple[Dict[str, Any], Dict[str, Any]]:
         now, later = dict(args), {}
@@ -524,7 +524,8 @@ class BridgeClient:
         what it gives goes on or beside what is there), ``broken`` and ``notify_area`` (v0.27),
         ``queue`` (v0.28: wall, destroy, fill, give, clear and batch take several ticks, at most `config(queue_ms=)` of work in each),
         ``raids`` (`watch` with "damaged" and `everywhere`), ``tame_death``, ``zones`` and ``pages`` (v0.29),
-        ``breeding`` and ``pods`` (v0.33: `breeding`, `pod`), ``short_rows`` (v0.35: `find` and `query` with `short`)."""
+        ``breeding`` and ``pods`` (v0.33: `breeding`, `pod`), ``short_rows`` (v0.35: `find` and `query` with `short`),
+        ``eggs`` and ``hide_engrams`` (v0.37)."""
         if self.info is None:
             self.hello()
         return bool(self.info.raw.get(feature))
@@ -799,7 +800,7 @@ class BridgeClient:
              mutated_points: Optional[Mapping[Any, int]] = None, is_female: Optional[bool] = None,
              colors: Optional[List[int]] = None, owner: Optional[Owner] = None, name: Optional[str] = None,
              imprint_pct: Optional[float] = None, imprinter_name: Optional[str] = None,
-             baby_age: Optional[float] = None, neutered: Optional[bool] = None,
+             imprinter_id: Optional[str] = None, baby_age: Optional[float] = None, neutered: Optional[bool] = None,
              mutations_male: Optional[int] = None, mutations_female: Optional[int] = None,
              heal: Optional[bool] = None, wild: Optional[bool] = None,
              kill: Optional[bool] = None, destroy: Optional[bool] = None, to: Optional[Transform] = None) -> Dict[str, Any]:
@@ -812,9 +813,12 @@ class BridgeClient:
         player (their controller is the instigator), so a killing blow counts as their kill. The mutation
         counters (`mutations_male`, `mutations_female`) need mod v0.25. Before mod v0.25 don't move (`to`) a wild dino that is far
         from every player: the game removes it within a second, though the answer shows the new place.
+        `imprinter_id` (mod v0.37) is the account of who imprinted it (`account` of a player row): the game gives the rider's bonus by this one, `imprinter_name` is only shown.
         `exact_traits` (mod v0.31) takes every gene trait off first, so only those of `add_traits` are left, or none."""
         if exact_traits and not self._from_version(0, 31):          # an older mod ignores it: the old traits would stay without a word
             raise Unsupported("only the wanted traits on a dino that is there needs mod 0.31")
+        if imprinter_id and not self._from_version(0, 37):
+            raise Unsupported("the account of the imprinter needs mod 0.37")
         args: Dict[str, Any] = self._pick(target, by, area)
         args.update(of_team=of_team, damage=damage, scaled=1 if scaled and damage is not None else None,
                     by=by_player if damage is not None else None,
@@ -823,7 +827,7 @@ class BridgeClient:
         args.update(dino_change_args(
             level=level, base_points=base_points, tamed_points=tamed_points, mutated_points=mutated_points,
             is_female=is_female, colors=colors, owner=owner, name=name, imprint_pct=imprint_pct,
-            imprinter_name=imprinter_name, baby_age=baby_age, neutered=neutered,
+            imprinter_name=imprinter_name, imprinter_id=imprinter_id, baby_age=baby_age, neutered=neutered,
             mutations_male=mutations_male, mutations_female=mutations_female,
             heal=heal, wild=wild, kill=kill, destroy=destroy))
         if to is not None:
@@ -1334,6 +1338,29 @@ class BridgeClient:
             left = left[n:]
         return {"player": player, **out}
 
+    def hide_engrams(self, names: Sequence[str]) -> Dict[str, Any]:
+        """These engrams, and no others, are hidden for everybody: nobody can learn them, who has one keeps it and can still make it. Counts at once and until the server
+        restarts. ``{"hidden": how many, "unknown": [names]}``. A name is the engram's class, `EngramEntry_Campfire_C`, or only `Campfire`; the engrams of other mods
+        aren't known. **This replaces the lines `OverrideNamedEngramEntries` of Game.ini** until the restart, so give what is hidden there as well. An empty list shows all again. From mod 0.37."""
+        if not self.has("hide_engrams"):
+            raise Unsupported("hiding engrams while the server runs needs mod 0.37")
+        left = [n.removeprefix("EngramEntry_").removesuffix("_C") for n in names]
+        first, unknown = True, []
+        while True:
+            args = lambda n: {**({"show": "all"} if first else {}), **({"hide": ",".join(left[:n])} if n else {}), **({"more": 1} if n < len(left) else {})}
+            n = next((k for k in range(min(len(left), 60), 0, -1) if self._fits("engram", args(k))), min(len(left), 1))
+            got = self.call("engram", args(n))
+            unknown += got["unknown"]
+            left, first = left[n:], False
+            if not left:
+                return {"hidden": got["hidden"], "unknown": unknown}
+
+    def hidden_engrams(self) -> List[str]:
+        """What `hide_engrams` has hidden since the server started, as short names (`Campfire`). What Game.ini hides isn't in it. From mod 0.37."""
+        if not self.has("hide_engrams"):
+            raise Unsupported("hiding engrams while the server runs needs mod 0.37")
+        return self.call("engram", {"hidden": 1})["hidden"]
+
     def chibis(self, player: int) -> List[Dict[str, Any]]:
         """The chibis an online player carries or wears: ``[{"id","class","level","xp","worn","mine"}]``; "mine" is the one they marked (`mark_chibi`). From mod 0.32."""
         return list(self.call("chibi", {"player": player}).get("chibis", []))
@@ -1660,6 +1687,15 @@ class BridgeClient:
                                    "team": team, "tag": tag, "limit": limit,
                                    "ids": 1 if short and self.has("short_rows") else None})
         return [ActorRef.of(r) for r in (rows.get("actors", []) if isinstance(rows, dict) else rows)]
+
+    def eggs(self, cls: Optional[str] = None, team: Optional[int] = None, area: Optional[Sequence[float]] = None, limit: int = 100) -> List[Dict[str, Any]]:
+        """The fertilized eggs that lie on the ground, of wild nests and of players, on the whole map or in `area` (x, y, r): ``{"class","actor","pos","team","by","hatch_s","level",
+        "base","mutated","colors","traits",...}``. "class" is the item's; "by" says who dropped it (empty: nobody, so a nest's); "base" and "mutated" are the points
+        per stat in the order of `STAT_NAMES`, "level" what it hatches with. A nest is a structure: `find("structure", cls="WyvernNest_C")`. From mod 0.37."""
+        if not self.has("eggs"):
+            raise Unsupported("looking for eggs needs mod 0.37")
+        where = {} if area is None else dict(zip("xyr", area[:3]))
+        return [{**r, "level": 1 + sum(r["base"]) + sum(r["mutated"])} for r in self.call("query", {"kind": "egg", "class": cls, "team": team, **where, "limit": limit})["actors"]]
 
     def destroy(self, *, id: Optional[str] = None, x: Optional[float] = None, y: Optional[float] = None,
                 r: Optional[float] = None, kind: Optional[str] = None, cls: Optional[str] = None,

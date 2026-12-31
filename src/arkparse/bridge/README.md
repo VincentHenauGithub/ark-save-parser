@@ -7,13 +7,15 @@ It has two halves:
 - **The mod**, ArkparseBridge, [CurseForge](https://www.curseforge.com/) project `1872293`. It runs on the server only.
 - **The Python client**, `arkparse.bridge`, described here.
 
-This page describes mod version **0.36.0**. Features that need a newer mod than the first ones say so, like *(0.22)*. `client.hello()` tells you which version a server runs.
+This page describes mod version **0.37.0**. Features that need a newer mod than the first ones say so, like *(0.22)*. `client.hello()` tells you which version a server runs.
 
 New since 0.32:
 
 - **0.33:** loot tables and bag chances without a restart (`loot`, `set_loot`), breeding and taming of living dinos (`breeding`), the dino in a cryopod (`pod`), and in `perf` when each longest run was.
 - **0.34:** `track_config(records=0)` keeps nothing about players.
 - **0.35:** dinos the game calls untameable can be spawned as tames, `cryo` never loses a dino to an empty pod (`not_tamed`, `empty_pod`), and `query(short=True)` gives short rows.
+- **0.36:** the engrams a player has, and unlocking more (`engrams`, `unlock_engrams`).
+- **0.37:** engrams hidden for everybody while the server runs (`hide_engrams`), the fertilized eggs on the ground (`eggs`), and the account of a dino's imprinter (`imprinter_id`).
 
 Not using Python? [asyncapi.md](asyncapi.md) describes every command, answer and event of the mod.
 
@@ -50,11 +52,11 @@ Every box lists methods of `BridgeClient`.
 flowchart LR
     C(["BridgeClient"])
     C --> G1["<b>Connection and safety</b><br/>hello · supports · has · require<br/>config · perf<br/>batch · call · late · waiting"]
-    C --> G2["<b>Look things up</b><br/>query · find · get<br/>breeding · near · state"]
+    C --> G2["<b>Look things up</b><br/>query · find · get · eggs<br/>breeding · near · state"]
     C --> G3["<b>Dinos</b><br/>spawn_dino · spawn_dinos<br/>dino · order · cryo · pod<br/>made · keep_dino"]
     C --> G4["<b>Items</b><br/>give · fill · take<br/>inventory · gene_scanner<br/>bags · bring_bag<br/>gear · repair<br/>chibis · chibi_state · move_chibi_xp · set_chibi_xp<br/>my_chibi · mark_chibi · bring_chibi<br/>safe_put · safe_give · safe_list"]
     C --> G5["<b>Structures and bases</b><br/>spawn_structure · spawn_structures<br/>structure · link · wall<br/>check_build · build<br/>build_export · undo_build"]
-    C --> G6["<b>Players</b><br/>players · notify · tp<br/>stat_points · craft_points<br/>engrams · unlock_engrams<br/>buff · hurt · cheat"]
+    C --> G6["<b>Players</b><br/>players · notify · tp<br/>stat_points · craft_points<br/>engrams · unlock_engrams · hide_engrams<br/>buff · hurt · cheat"]
     C --> G7["<b>Live events</b><br/>events · track · untrack<br/>track_config · watch · unwatch<br/>zone · zones · zone_off"]
     C --> G8["<b>Records</b><br/>stats · reset_stats<br/>history · iter_history · deathcaches<br/>stored_events · iter_stored_events<br/>stored_who"]
     C --> G9["<b>Clean up</b><br/>destroy · destroy_count · clear"]
@@ -174,6 +176,7 @@ These settings guard against mistakes, not against people: anyone with the RCON 
 | Method | Does |
 |---|---|
 | `query(x, y, r, kind="dino", cls=, team=, tag=, limit=, z=)` | Dinos or structures (`kind="structure"`) in a circle, as `ActorRef`s with `id`, `cls`, `position` and the full state in `raw`. `cls` is the exact class name, like `Rex_Character_BP_C` |
+| `eggs(cls=, team=, area=, limit=100)` *(0.37)* | The fertilized eggs on the ground, of nests and of players: `class` (of the item), `pos`, `level`, points per stat (`base`, `mutated`), `colors`, `traits`, `hatch_s` and `by`, who dropped it (empty for a nest's). The nest itself is a structure |
 | `find(kind="dino", cls=, team=, tag=, area=)` *(0.29)* | The same for searches with many results, on the whole map or in an `area`. It reads them page by page while you loop over it, so the server never has to send them all at once. What disappears meanwhile is left out. Don't wait over a minute between two pages |
 | `get(what, kind=)` *(0.12)* | Everything about one thing. `what` is an id with `kind` `"dino"`, `"structure"`, `"player"`, `"item"` or `"tribe"`, or an object arkparse read from a save |
 | `breeding(dino)` *(0.33)* | A living dino as `dino` gives it, plus `breeding` (`can_mate`, `mating_ready_in` in seconds, `pregnancy` with its percentage and the baby's stats, `next_cuddle_time`, `wants_cuddle`, `cuddle_type`, ...) and, for a wild one, `taming` (`affinity`, `required`, `percentage`). The names are those of arkparse's `TamedDino`. Who the father is can't be read live |
@@ -203,7 +206,7 @@ Dino ids are the same live and in the save (`<DinoID1>_<DinoID2>`). Structure id
 
 - `level`, **or** `base_points` for exact stats. `mutated_points` and `tamed_points` add to them. Points are given by stat: `{"HEALTH": 40, "MELEE_DAMAGE": 35}`.
 - `owner=Owner(team, player_id=, player_name=, tribe_name=)` makes it tamed. `name`, `tamed_points` and `imprint_pct` need an owner.
-- `is_female`, `colors` (up to six ids), `baby_age` (0 to 1), `neutered`, `imprinter_name`, `tag`.
+- `is_female`, `colors` (up to six ids), `baby_age` (0 to 1), `neutered`, `imprinter_name`, `tag`. `imprinter_id` *(0.37)* is the imprinter's account (`account` in `players`): the rider's bonus goes by it, the name is only shown.
 - `gene_traits` *(0.7)*: `["Name[tier]"]`. The game gives many new dinos a random trait of its own; with `exact_traits=True` *(0.31)* the dino has only yours, or none.
 - `inventory`: a list of `ItemSpec`; needs an owner, since wild dinos have no inventory.
 
@@ -315,6 +318,8 @@ Not possible live: pin codes, power state and custom names of items. Set those i
 | `craft_points(player_id, on)` *(0.32)* | Moves all their points into crafting skill, or back to where they were. Health keeps its number, and what the lower maximum cuts off comes back with the points, so it heals nobody |
 | `engrams(player_id)` *(0.36)* | The engrams they have unlocked, as class names of the items |
 | `unlock_engrams(player_id, items, force=False, quiet=False)` *(0.36)* | Unlocks engrams by the class paths of their items: `{"player","done","had","refused"}`; "had" are those they had before. The game's rules count (level, points, the engrams before it) unless `force`. The points are taken either way, with `force` below zero too. `quiet`: no message on the player's screen. An engram can't be taken away again |
+| `hide_engrams(names)` *(0.37)* | Hides these engrams for everybody, at once and until the server restarts, and shows all others: `{"hidden","unknown"}`. Names as `Campfire` or `EngramEntry_Campfire_C`. Who has one keeps it. **It replaces `OverrideNamedEngramEntries` of Game.ini** until the restart, so give what is hidden there as well; other mods' engrams aren't known |
+| `hidden_engrams()` *(0.37)* | What is hidden this way |
 | `hurt(player_id, damage)` *(0.21)* | Takes exactly that much health. **Enough of it kills the player** |
 | `cheat(as_player, command)` | Runs a console command as an online admin. Refused by default since 0.23; allow it with `config(deny=[])` |
 

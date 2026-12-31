@@ -7,7 +7,7 @@
 asyncapi: 3.0.0
 info:
   title: ArkparseBridge
-  version: 0.36.0
+  version: 0.37.0
   description: |
     ArkparseBridge lets your own program look at and change a running ARK: Survival Ascended server. The mod runs on the server only; players don't need it.
 
@@ -144,8 +144,8 @@ channels:
             - {$ref: '#/components/schemas/Team'}
             - type: object
               properties:
-                kind: {type: string, enum: [dino, structure], default: dino}
-                limit: {type: integer, minimum: 1, default: 1000, description: Most to list}
+                kind: {type: string, enum: [dino, structure, egg], default: dino, description: '`egg` (since 0.37): fertilized eggs on the ground. Only `class` (of the item), `team`, `x` `y` `r` and `limit` count then'}
+                limit: {type: integer, minimum: 1, default: 1000, description: 'Most to list; 100 for eggs'}
                 page: {type: integer, minimum: 1, maximum: 100, default: 40, x-since: '0.29', description: Read the list in pages of this size}
                 cursor: {type: string, x-since: '0.29', description: 'Goes on with a search: `next` of the page before'}
                 ids: {type: integer, enum: [0, 1], default: 0, x-since: '0.35', description: '1 gives short rows: only what is needed to pick from a list. Send it with every page'}
@@ -154,9 +154,11 @@ channels:
         examples:
           - payload: {kind: structure, class: StorageBox_Small_C, x: 12000, y: -4500, z: 300, r: 2000}
           - payload: {kind: structure, class: StorageBox_Small_C, page: 1}
+          - payload: {kind: egg}
         x-lines:
           - ScriptCommand AB k3f9.5 query kind=structure class=StorageBox_Small_C x=12000 y=-4500 z=300 r=2000
           - ScriptCommand AB k3f9.6 query kind=structure class=StorageBox_Small_C page=1
+          - ScriptCommand AB k3f9.77 query kind=egg
       get:
         title: get
         payload:
@@ -804,22 +806,26 @@ channels:
         payload:
           type: object
           properties:
-            player: {type: integer, description: Number of a player who is online}
+            player: {type: integer, description: 'Number of a player who is online. Needed, except with `hide`, `show` and `hidden`'}
             from: {type: integer, minimum: 0, default: 0, description: Where in the list to start}
             give: {type: string, description: 'Classes of items to unlock, with commas between them'}
             force: {type: integer, enum: [0, 1], default: 0, description: '1 with `give`: whatever the level, the points and the engrams before it. The points are taken all the same, below zero too'}
             quiet: {type: integer, enum: [0, 1], default: 0, description: '1 with `give`: no message on the player''s screen'}
-          required:
-            - player
+            hide: {type: string, x-since: '0.37', description: 'Engrams nobody can learn any more, with commas between them: `Campfire` for `EngramEntry_Campfire_C`'}
+            show: {type: string, x-since: '0.37', description: 'Engrams to show again, or `all`. Done before `hide`'}
+            more: {type: integer, enum: [0, 1], default: 0, x-since: '0.37', description: '1 with `hide` or `show`: more lines follow, so the players see nothing of it yet'}
+            hidden: {type: integer, const: 1, x-since: '0.37', description: Tells which ones were hidden this way}
         x-since: '0.36'
         traits:
           - {$ref: '#/components/messageTraits/command'}
         examples:
           - payload: {player: 1001}
           - payload: {player: 1001, give: /Game/PrimalEarth/CoreBlueprints/Items/Structures/Misc/PrimalItemStructure_Campfire.PrimalItemStructure_Campfire_C}
+          - payload: {hide: 'Campfire,StandingTorch'}
         x-lines:
           - ScriptCommand AB k3f9.75 engram player=1001
           - ScriptCommand AB k3f9.76 engram player=1001 give=/Game/PrimalEarth/CoreBlueprints/Items/Structures/Misc/PrimalItemStructure_Campfire.PrimalItemStructure_Campfire_C
+          - ScriptCommand AB k3f9.78 engram hide=Campfire,StandingTorch
       statpoints:
         title: statpoints
         payload:
@@ -1132,6 +1138,8 @@ channels:
             breeding: {type: boolean, const: true, x-since: '0.33'}
             short_rows: {type: boolean, const: true, x-since: '0.35', description: '`query` takes `ids=1`'}
             pods: {type: boolean, const: true, x-since: '0.33'}
+            eggs: {type: boolean, const: true, x-since: '0.37', description: '`query` knows `kind=egg`'}
+            hide_engrams: {type: boolean, const: true, x-since: '0.37', description: '`engram` takes `hide`, `show` and `hidden`'}
             loot: {type: boolean, const: true, x-since: '0.33'}
             limits:
               type: object
@@ -1304,7 +1312,9 @@ channels:
                   - {$ref: '#/components/schemas/Dino'}
                   - {$ref: '#/components/schemas/Structure'}
                   - {$ref: '#/components/schemas/ShortRow'}
+                  - {$ref: '#/components/schemas/Egg'}
               description: Empty when nothing fits
+            n: {type: integer, x-since: '0.37', description: 'Only with `kind=egg`: how many there are, also those over the limit'}
           required:
             - actors
         examples:
@@ -1397,6 +1407,7 @@ channels:
                 baby_age: {type: number, description: '0 newborn, 1 grown up'}
                 tamer: {type: string}
                 imprinter_name: {type: string}
+                imprinter_id: {type: string, x-since: '0.37', description: Account of who imprinted it}
                 owning_player_id: {type: integer}
                 owning_player_name: {type: string}
                 aggression: {type: integer}
@@ -2544,6 +2555,43 @@ channels:
           - payload: {player: 1001, all: 1, from: 0, has: [PrimalItemStructure_Campfire_C]}
         x-lines:
           - '[AB] k3f9.75 ok {"player":1001,"all":1,"from":0,"has":["PrimalItemStructure_Campfire_C"]}'
+      engram_ok_hide:
+        title: Answer with hide or show
+        traits:
+          - {$ref: '#/components/messageTraits/answer'}
+        x-since: '0.37'
+        payload:
+          type: object
+          properties:
+            hidden: {type: integer, description: How many are hidden now}
+            unknown:
+              type: array
+              items: {type: string}
+              description: Names the mod doesn't know
+          required:
+            - hidden
+            - unknown
+        examples:
+          - payload: {hidden: 2, unknown: []}
+        x-lines:
+          - '[AB] k3f9.78 ok {"hidden":2,"unknown":[]}'
+      engram_ok_hidden:
+        title: Answer with hidden
+        traits:
+          - {$ref: '#/components/messageTraits/answer'}
+        x-since: '0.37'
+        payload:
+          type: object
+          properties:
+            hidden:
+              type: array
+              items: {type: string}
+          required:
+            - hidden
+        examples:
+          - payload: {hidden: [Campfire, StandingTorch]}
+        x-lines:
+          - '[AB] k3f9.79 ok {"hidden":["Campfire","StandingTorch"]}'
       engram_ok_give:
         title: Answer with give
         traits:
@@ -4154,7 +4202,7 @@ operations:
         - {$ref: '#/channels/gameLog/messages/part'}
   query:
     action: receive
-    summary: Finds dinos or structures
+    summary: Finds dinos, structures or eggs
     description: |
       All filters must fit. Without a place, or without `z`, the mod walks over everything on the map in one go. Ask few and narrow questions.
 
@@ -4758,9 +4806,11 @@ operations:
       - denied
   engram:
     action: receive
-    summary: Tells which engrams a player has, and unlocks more
+    summary: Tells which engrams a player has, unlocks more, and hides engrams for everybody
     description: |
       Without `give` it only tells. The game saves the player at each engram it unlocks, so send a few at a time. An engram can't be taken away.
+
+      `hide` and `show` are about the whole server, at once and until it restarts. Who has a hidden engram keeps it and can still make it. The first of them replaces the lines `OverrideNamedEngramEntries` of Game.ini until the restart, so send what is hidden there as well. The engrams of other mods aren't known.
     tags:
       - {name: Players}
     channel: {$ref: '#/channels/commands'}
@@ -4771,6 +4821,8 @@ operations:
       messages:
         - {$ref: '#/channels/gameLog/messages/engram_ok'}
         - {$ref: '#/channels/gameLog/messages/engram_ok_give'}
+        - {$ref: '#/channels/gameLog/messages/engram_ok_hide'}
+        - {$ref: '#/channels/gameLog/messages/engram_ok_hidden'}
         - {$ref: '#/channels/gameLog/messages/err'}
         - {$ref: '#/channels/gameLog/messages/part'}
     x-errors:
@@ -5359,6 +5411,38 @@ components:
         - tname
         - pid
         - pname
+    Egg:
+      type: object
+      x-since: '0.37'
+      properties:
+        kind: {type: string, const: egg}
+        class: {type: string, description: Class of the item}
+        actor: {type: string, description: 'Name of the thing on the ground, until the server restarts'}
+        pos:
+          type: array
+          items: {type: number}
+          minItems: 3
+          maxItems: 3
+        team: {type: integer, description: 'Its tribe, 0 for none'}
+        by: {type: string, description: 'Who dropped it, empty for an egg of a nest'}
+        hatch_s: {type: number, description: 'Seconds of incubation left'}
+        base:
+          type: array
+          items: {type: integer}
+          description: 'Points per stat, twelve. The level is 1 and all of `base` and `mutated`'
+        mutated:
+          type: array
+          items: {type: integer}
+        colors:
+          type: array
+          items: {type: integer}
+        traits:
+          type: array
+          items: {type: string}
+        mutations_maternal: {type: integer}
+        mutations_paternal: {type: integer}
+        gender_override: {type: integer, description: '0 left to chance, 1 female, 2 male'}
+      required: [kind, class, actor, pos, team, by, hatch_s, base, mutated, colors, traits, mutations_maternal, mutations_paternal, gender_override]
     ShortRow:
       title: Short row
       description: A dino or structure in the answer to `query ids=1`.
@@ -5633,7 +5717,8 @@ components:
         tpts: {type: string, description: 'Points it got since it was tamed, written the same way'}
         mpts: {type: string, description: 'Mutation points, written the same way'}
         imprint: {type: number, minimum: 0, description: Imprinting in percent}
-        imprinter: {type: string, description: Who imprinted it}
+        imprinter: {type: string, description: 'Who imprinted it, as shown'}
+        imprinter_id: {type: string, x-since: '0.37', description: 'Account of who imprinted it (`account` in `players`). The bonus for the rider goes by this one'}
         mutm: {type: integer, minimum: 0, x-since: '0.25', description: Mutation counter of the father's side}
         mutf: {type: integer, minimum: 0, x-since: '0.25', description: Mutation counter of the mother's side}
         age: {type: number, minimum: 0, maximum: 1, description: '0 newborn, 1 grown up'}
