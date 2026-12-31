@@ -1,6 +1,6 @@
 # ArkparseBridge
 
-Version 0.36.0
+Version 0.37.0
 
 **Contents:** [How it works](#how-it-works) · [What to watch out for](#what-to-watch-out-for) · [Units](#units) · [Stats](#stats) · [Counters](#counters) · [Sending a command](#sending-a-command) · [Reading the answer](#reading-the-answer) · [Commands](#commands) · [Events](#events) · [Shared parts](#shapes) · [Errors](#errors)
 
@@ -149,6 +149,8 @@ Ask this first. Go by the names of what it can do rather than by the version num
 | `breeding` | `true` | *(since 0.33)* |
 | `short_rows` *(not always)* | `true` | `query` takes `ids=1`<br>*(since 0.35)* |
 | `pods` | `true` | *(since 0.33)* |
+| `eggs` *(not always)* | `true` | `query` knows `kind=egg`<br>*(since 0.37)* |
+| `hide_engrams` *(not always)* | `true` | `engram` takes `hide`, `show` and `hidden`<br>*(since 0.37)* |
 | `loot` | `true` | *(since 0.33)* |
 | `limits` | object |  |
 | `limits.line` | whole number | Longest line it takes, from `AB` on |
@@ -274,14 +276,14 @@ ScriptCommand AB k3f9.4 perf
 
 | Command | What it does |
 | --- | --- |
-| [`query`](#query) | Finds dinos or structures |
+| [`query`](#query) | Finds dinos, structures or eggs |
 | [`get`](#get) | Tells everything about one thing |
 | [`near`](#near) | Lists players and tames around a place, and can kill the dinos there |
 | [`state`](#state) | Tells whether a base can defend itself |
 
 ### `query`
 
-Finds dinos or structures
+Finds dinos, structures or eggs
 
 All filters must fit. Without a place, or without `z`, the mod walks over everything on the map in one go. Ask few and narrow questions.
 
@@ -299,8 +301,8 @@ With `page` the list is made once, so nothing comes twice; what is gone meanwhil
 | `r` | number<br>0 or more | Radius of the circle. Height doesn't count |
 | `z` | number | With `x`, `y` and `r`: only within 10,000 above or below. **Give it when you can:** the search is much faster then<br>*(since 0.26)* |
 | `team` | whole number | Only this tribe's |
-| `kind` | `dino` \| `structure`<br>default `dino` |  |
-| `limit` | whole number<br>1 or more, default `1000` | Most to list |
+| `kind` | `dino` \| `structure` \| `egg`<br>default `dino` | `egg` (since 0.37): fertilized eggs on the ground. Only `class` (of the item), `team`, `x` `y` `r` and `limit` count then |
+| `limit` | whole number<br>1 or more, default `1000` | Most to list; 100 for eggs |
 | `page` | whole number<br>1 to 100, default `40` | Read the list in pages of this size<br>*(since 0.29)* |
 | `cursor` | text | Goes on with a search: `next` of the page before<br>*(since 0.29)* |
 | `ids` | `0` \| `1`<br>default `0` | 1 gives short rows: only what is needed to pick from a list. Send it with every page<br>*(since 0.35)* |
@@ -309,7 +311,8 @@ With `page` the list is made once, so nothing comes twice; what is gone meanwhil
 
 | Name | Type | Meaning |
 | --- | --- | --- |
-| `actors` | list of [Dino](#shape-dino) or [Structure](#shape-structure) or [Short row](#shape-shortrow) | Empty when nothing fits |
+| `actors` | list of [Dino](#shape-dino) or [Structure](#shape-structure) or [Short row](#shape-shortrow) or object | Empty when nothing fits |
+| `n` *(not always)* | whole number | Only with `kind=egg`: how many there are, also those over the limit<br>*(since 0.37)* |
 
 #### Answer with page or cursor *(since 0.29)*
 
@@ -331,6 +334,10 @@ ScriptCommand AB k3f9.5 query kind=structure class=StorageBox_Small_C x=12000 y=
 ```
 ScriptCommand AB k3f9.6 query kind=structure class=StorageBox_Small_C page=1
 [AB] k3f9.6 ok {"actors":[{"id":"s1823345","kind":"structure","class":"StorageBox_Small_C","pos":[12000,-4500,320],"yaw":90,"team":1300000001,"health":1000,"max_health":1000,"tname":"Pack","pid":1001,"pname":"Ann"}],"n":212,"next":"7.1"}
+```
+
+```
+ScriptCommand AB k3f9.77 query kind=egg
 ```
 
 <a id="get"></a>
@@ -362,6 +369,7 @@ Everything of [Dino](#shape-dino), and:
 | `baby_age` *(not always)* | number | 0 newborn, 1 grown up |
 | `tamer` *(not always)* | text |  |
 | `imprinter_name` *(not always)* | text |  |
+| `imprinter_id` *(not always)* | text | Account of who imprinted it<br>*(since 0.37)* |
 | `owning_player_id` *(not always)* | whole number |  |
 | `owning_player_name` *(not always)* | text |  |
 | `aggression` *(not always)* | whole number |  |
@@ -600,7 +608,8 @@ The game makes Tek dinos 20 % higher than the level you ask for.
 | `tpts` | text | Points it got since it was tamed, written the same way |
 | `mpts` | text | Mutation points, written the same way |
 | `imprint` | number<br>0 or more | Imprinting in percent |
-| `imprinter` | text | Who imprinted it |
+| `imprinter` | text | Who imprinted it, as shown |
+| `imprinter_id` | text | Account of who imprinted it (`account` in `players`). The bonus for the rider goes by this one<br>*(since 0.37)* |
 | `mutm` | whole number<br>0 or more | Mutation counter of the father's side<br>*(since 0.25)* |
 | `mutf` | whole number<br>0 or more | Mutation counter of the mother's side<br>*(since 0.25)* |
 | `age` | number<br>0 to 1 | 0 newborn, 1 grown up |
@@ -691,7 +700,8 @@ Needs `id` or `tag` or `r`.
 | `tpts` | text | Points it got since it was tamed, written the same way |
 | `mpts` | text | Mutation points, written the same way |
 | `imprint` | number<br>0 or more | Imprinting in percent |
-| `imprinter` | text | Who imprinted it |
+| `imprinter` | text | Who imprinted it, as shown |
+| `imprinter_id` | text | Account of who imprinted it (`account` in `players`). The bonus for the rider goes by this one<br>*(since 0.37)* |
 | `mutm` | whole number<br>0 or more | Mutation counter of the father's side<br>*(since 0.25)* |
 | `mutf` | whole number<br>0 or more | Mutation counter of the mother's side<br>*(since 0.25)* |
 | `age` | number<br>0 to 1 | 0 newborn, 1 grown up |
@@ -1538,7 +1548,7 @@ ScriptCommand AB k3f9.32 chibi player=1001 mine=219034412_-88120345
 | [`hurt`](#hurt) | Takes health from a player |
 | [`buff`](#buff) | Adds or removes a buff |
 | [`cheat`](#cheat) | Runs a console command as an admin who is online |
-| [`engram`](#engram) | Tells which engrams a player has, and unlocks more |
+| [`engram`](#engram) | Tells which engrams a player has, unlocks more, and hides engrams for everybody |
 | [`statpoints`](#statpoints) | Moves a player's level points into crafting, and back |
 
 <a id="players"></a>
@@ -1737,19 +1747,25 @@ ScriptCommand AB k3f9.38 cheat as=1001 cmd=cheat%20SetTimeOfDay%2012:00
 
 ### `engram` *(since 0.36)*
 
-Tells which engrams a player has, and unlocks more
+Tells which engrams a player has, unlocks more, and hides engrams for everybody
 
 Without `give` it only tells. The game saves the player at each engram it unlocks, so send a few at a time. An engram can't be taken away.
+
+`hide` and `show` are about the whole server, at once and until it restarts. Who has a hidden engram keeps it and can still make it. The first of them replaces the lines `OverrideNamedEngramEntries` of Game.ini until the restart, so send what is hidden there as well. The engrams of other mods aren't known.
 
 #### Arguments
 
 | Argument | Type | Meaning |
 | --- | --- | --- |
-| `player` *(required)* | whole number | Number of a player who is online |
+| `player` | whole number | Number of a player who is online. Needed, except with `hide`, `show` and `hidden` |
 | `from` | whole number<br>0 or more, default `0` | Where in the list to start |
 | `give` | text | Classes of items to unlock, with commas between them |
 | `force` | `0` \| `1`<br>default `0` | 1 with `give`: whatever the level, the points and the engrams before it. The points are taken all the same, below zero too |
 | `quiet` | `0` \| `1`<br>default `0` | 1 with `give`: no message on the player's screen |
+| `hide` | text | Engrams nobody can learn any more, with commas between them: `Campfire` for `EngramEntry_Campfire_C`<br>*(since 0.37)* |
+| `show` | text | Engrams to show again, or `all`. Done before `hide`<br>*(since 0.37)* |
+| `more` | `0` \| `1`<br>default `0` | 1 with `hide` or `show`: more lines follow, so the players see nothing of it yet<br>*(since 0.37)* |
+| `hidden` | `1` | Tells which ones were hidden this way<br>*(since 0.37)* |
 
 #### Answer
 
@@ -1769,6 +1785,19 @@ Without `give` it only tells. The game saves the player at each engram it unlock
 | `had` | list of text | Class names the player had already |
 | `refused` | list of text | Class names the game refused, and what isn't an item class, as it was sent |
 
+#### Answer with hide or show *(since 0.37)*
+
+| Name | Type | Meaning |
+| --- | --- | --- |
+| `hidden` | whole number | How many are hidden now |
+| `unknown` | list of text | Names the mod doesn't know |
+
+#### Answer with hidden *(since 0.37)*
+
+| Name | Type | Meaning |
+| --- | --- | --- |
+| `hidden` | list of text |  |
+
 **Errors:** [`bad_args`](#errors), [`not_found`](#errors), [`no_data`](#errors)
 
 #### Examples
@@ -1781,6 +1810,17 @@ ScriptCommand AB k3f9.75 engram player=1001
 ```
 ScriptCommand AB k3f9.76 engram player=1001 give=/Game/PrimalEarth/CoreBlueprints/Items/Structures/Misc/PrimalItemStructure_Campfire.PrimalItemStructure_Campfire_C
 [AB] k3f9.76 ok {"player":1001,"done":["PrimalItemStructure_Campfire_C"],"had":[],"refused":[]}
+```
+
+```
+ScriptCommand AB k3f9.78 engram hide=Campfire,StandingTorch
+[AB] k3f9.78 ok {"hidden":2,"unknown":[]}
+```
+
+#### Example answers
+
+```
+[AB] k3f9.79 ok {"hidden":["Campfire","StandingTorch"]}
 ```
 
 <a id="statpoints"></a>

@@ -227,6 +227,7 @@ class DinoSpec(_Spec):
     name: Optional[str] = None
     imprint_pct: Optional[float] = None
     imprinter_name: Optional[str] = None
+    imprinter_id: Optional[str] = None      # their account, as `account` of a player row (mod 0.37)
     baby_age: Optional[float] = None
     neutered: bool = False
     gene_traits: List[str] = field(default_factory=list)
@@ -289,7 +290,7 @@ class DinoSpec(_Spec):
             level=self.level, base_points=self.base_points, tamed_points=self.tamed_points,
             mutated_points=self.mutated_points, is_female=self.is_female, colors=self.colors,
             owner=self.owner, name=self.name, imprint_pct=self.imprint_pct,
-            imprinter_name=self.imprinter_name, baby_age=self.baby_age, neutered=self.neutered or None,
+            imprinter_name=self.imprinter_name, imprinter_id=self.imprinter_id, baby_age=self.baby_age, neutered=self.neutered or None,
             mutations_male=self.mutations_male, mutations_female=self.mutations_female))
         if self.tag:
             a["tag"] = self.tag
@@ -329,7 +330,7 @@ def dino_change_args(level: Optional[int] = None, base_points: Optional[Mapping[
                      is_female: Optional[bool] = None, colors: Optional[List[int]] = None,
                      owner: Optional[Owner] = None, name: Optional[str] = None,
                      imprint_pct: Optional[float] = None, imprinter_name: Optional[str] = None,
-                     baby_age: Optional[float] = None, neutered: Optional[bool] = None,
+                     imprinter_id: Optional[str] = None, baby_age: Optional[float] = None, neutered: Optional[bool] = None,
                      mutations_male: Optional[int] = None, mutations_female: Optional[int] = None,
                      **flags: Any) -> Dict[str, str]:
     """The ``key=value`` arguments shared by `spawn` (dino) and `dino` (change one).
@@ -366,6 +367,8 @@ def dino_change_args(level: Optional[int] = None, base_points: Optional[Mapping[
         a["imprint"] = _num(imprint_pct)
     if imprinter_name:
         a["imprinter"] = imprinter_name
+    if imprinter_id:
+        a["imprinter_id"] = imprinter_id
     if baby_age is not None:
         a["age"] = _num(baby_age)
     if neutered is not None:
