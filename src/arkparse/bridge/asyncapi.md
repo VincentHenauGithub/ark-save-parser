@@ -1,6 +1,6 @@
 # ArkparseBridge
 
-Version 0.35.0
+Version 0.36.0
 
 **Contents:** [How it works](#how-it-works) · [What to watch out for](#what-to-watch-out-for) · [Units](#units) · [Stats](#stats) · [Counters](#counters) · [Sending a command](#sending-a-command) · [Reading the answer](#reading-the-answer) · [Commands](#commands) · [Events](#events) · [Shared parts](#shapes) · [Errors](#errors)
 
@@ -1538,6 +1538,7 @@ ScriptCommand AB k3f9.32 chibi player=1001 mine=219034412_-88120345
 | [`hurt`](#hurt) | Takes health from a player |
 | [`buff`](#buff) | Adds or removes a buff |
 | [`cheat`](#cheat) | Runs a console command as an admin who is online |
+| [`engram`](#engram) | Tells which engrams a player has, and unlocks more |
 | [`statpoints`](#statpoints) | Moves a player's level points into crafting, and back |
 
 <a id="players"></a>
@@ -1730,6 +1731,56 @@ A new server refuses this command (0.23). Allow it with `config deny=none`. Comm
 ```
 ScriptCommand AB k3f9.38 cheat as=1001 cmd=cheat%20SetTimeOfDay%2012:00
 [AB] k3f9.38 ok {"sent":true}
+```
+
+<a id="engram"></a>
+
+### `engram` *(since 0.36)*
+
+Tells which engrams a player has, and unlocks more
+
+Without `give` it only tells. The game saves the player at each engram it unlocks, so send a few at a time. An engram can't be taken away.
+
+#### Arguments
+
+| Argument | Type | Meaning |
+| --- | --- | --- |
+| `player` *(required)* | whole number | Number of a player who is online |
+| `from` | whole number<br>0 or more, default `0` | Where in the list to start |
+| `give` | text | Classes of items to unlock, with commas between them |
+| `force` | `0` \| `1`<br>default `0` | 1 with `give`: whatever the level, the points and the engrams before it. The points are taken all the same, below zero too |
+| `quiet` | `0` \| `1`<br>default `0` | 1 with `give`: no message on the player's screen |
+
+#### Answer
+
+| Name | Type | Meaning |
+| --- | --- | --- |
+| `player` | whole number |  |
+| `all` | whole number | How many engrams the player has |
+| `from` | whole number | Where this part of the list starts |
+| `has` | list of text | Class names of items, 200 at most. Ask again with `from` for the rest |
+
+#### Answer with give
+
+| Name | Type | Meaning |
+| --- | --- | --- |
+| `player` | whole number |  |
+| `done` | list of text | Class names that are new to the player |
+| `had` | list of text | Class names the player had already |
+| `refused` | list of text | Class names the game refused, and what isn't an item class, as it was sent |
+
+**Errors:** [`bad_args`](#errors), [`not_found`](#errors), [`no_data`](#errors)
+
+#### Examples
+
+```
+ScriptCommand AB k3f9.75 engram player=1001
+[AB] k3f9.75 ok {"player":1001,"all":1,"from":0,"has":["PrimalItemStructure_Campfire_C"]}
+```
+
+```
+ScriptCommand AB k3f9.76 engram player=1001 give=/Game/PrimalEarth/CoreBlueprints/Items/Structures/Misc/PrimalItemStructure_Campfire.PrimalItemStructure_Campfire_C
+[AB] k3f9.76 ok {"player":1001,"done":["PrimalItemStructure_Campfire_C"],"had":[],"refused":[]}
 ```
 
 <a id="statpoints"></a>
@@ -3176,3 +3227,4 @@ Who was killed: a player (`player`, `name`) or a dino (all the others).
 | `incomplete` | The numbers in `n` don't fit what arrived. A line got lost: begin again |
 | `not_tamed` | The dino is wild. After `spawn` it is taken away again; with `cryo` it stays where it is |
 | `empty_pod` | The game gave no data for this dino. It stays where it is |
+| `no_data` | The game hasn't loaded the player's data yet |
