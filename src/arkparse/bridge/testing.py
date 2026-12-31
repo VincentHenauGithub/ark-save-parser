@@ -564,7 +564,8 @@ class FakeMod:
         if self.version >= (0, 37) and args.get("kind") == "egg":      # `eggs_laid`: what lies there, put in by a test
             near = lambda e: "r" not in args or math.dist(e["pos"][:2], (float(args.get("x", 0)), float(args.get("y", 0)))) <= float(args["r"])
             rows = [{**EGG, **e} for e in self.__dict__.setdefault("eggs_laid", [])]
-            rows = [e for e in rows if args.get("class", e["class"]) == e["class"] and args.get("team", str(e["team"])) == str(e["team"]) and near(e)]
+            rows = [e for e in rows if args.get("class", e["class"]) == e["class"] and args.get("team", str(e["team"])) == str(e["team"]) and near(e)
+                    and (args.get("wild") != "1" or not e["by"] and int(e["team"]) < 50000)]
             return [wire.reply_line(req_id, {"actors": rows[:int(args.get("limit", 100))], "n": len(rows)})]
         paged = self.version >= (0, 29)
         if paged and "cursor" in args:
@@ -1771,13 +1772,19 @@ class FakeMod:
     def _v_engram(self, req_id, args):
         """engram player= [from=] | give=<path>[,<path>] [force=1] [quiet=1]. "engrams" of a player is the list of class names; `engram_levels` (class name: level, a test
         sets it) is what the game asks for, 1 for all others. engram hide= | show= [more=1] | hidden=1: of the whole server, `engram_names` (a test sets it) are the ones the
-        mod knows, None: any; `engrams_shown` is what the players see, the hidden ones as of the last line without `more`."""
+        mod knows, None: any; `engrams_shown` is what the players see, None: what Game.ini says."""
         if self.version >= (0, 37) and {"hide", "show", "hidden"} & set(args):
-            off, known, odd = self.__dict__.setdefault("engrams_off", []), self.__dict__.get("engram_names"), []
+            now, known, odd = self.__dict__.get("engrams_shown"), self.__dict__.get("engram_names"), []
             if "hidden" in args:
-                return [wire.reply_line(req_id, {"hidden": list(off)})]
-            if args.get("show") == "all":
-                off.clear()
+                return [wire.reply_line(req_id, {"hidden": list(now or []), "used": now is not None})]
+            if args.get("more") == "1" and "set" not in args:
+                return [wire.error_line(req_id, "bad_args", "more needs set")]
+            if "set" in args and args.get("show") != "all":
+                if self.__dict__.get("engrams_set") != args["set"]:
+                    return [wire.error_line(req_id, "no_set", "the beginning of this list is missing")]
+            else:
+                self.engrams_set, self.engrams_work = args.get("set", ""), [] if args.get("show") == "all" else list(now or [])
+            off = self.engrams_work
             for key in ("show", "hide"):
                 for name in [n for n in args.get(key, "").split(",") if n and (key, n) != ("show", "all")]:
                     if known is not None and name not in known:
@@ -1787,7 +1794,8 @@ class FakeMod:
                     elif key == "show" and name in off:
                         off.remove(name)
             if args.get("more") != "1":
-                self.engrams_shown = list(off)
+                if off != (now or []) or now is None and not odd:
+                    self.engrams_shown = list(off)
             return [wire.reply_line(req_id, {"hidden": len(off), "unknown": odd})]
         p, err = self._player(req_id, args)
         if err:

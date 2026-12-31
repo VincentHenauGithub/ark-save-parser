@@ -163,6 +163,11 @@ class BridgeTimeout(RuntimeError):
     items: Optional["LostItems"] = None      # of give and fill: see `BridgeClient.known_items` and `late_items`
 
 
+class Eggs(List[Dict[str, Any]]):
+    """`BridgeClient.eggs`: the rows, and in `total` how many there are on the server."""
+    total = 0
+
+
 @dataclass
 class LostItems:
     """How far a give or fill had come when one of its requests got no answer. Entries are named by class path."""
@@ -592,7 +597,8 @@ class BridgeClient:
             raise ValueError("A dino spawned in the world needs a transform")
         if keep and not spec.tag:
             raise ValueError("A dino is remembered by its tag: give the spec one")
-        self._left_out(spec.live_unsupported(), strict)
+        old = spec.imprinter_id is not None and not self._from_version(0, 37)      # an older mod drops it without a word
+        self._left_out([*spec.live_unsupported(), *(["imprinter_id"] if old else [])], strict)
         if keep:
             self._keeps()
         ref = ActorRef.of(self.call("spawn", dict(spec.to_args(), keep=1) if keep else spec.to_args()))
@@ -817,7 +823,7 @@ class BridgeClient:
         `exact_traits` (mod v0.31) takes every gene trait off first, so only those of `add_traits` are left, or none."""
         if exact_traits and not self._from_version(0, 31):          # an older mod ignores it: the old traits would stay without a word
             raise Unsupported("only the wanted traits on a dino that is there needs mod 0.31")
-        if imprinter_id and not self._from_version(0, 37):
+        if imprinter_id is not None and not self._from_version(0, 37):
             raise Unsupported("the account of the imprinter needs mod 0.37")
         args: Dict[str, Any] = self._pick(target, by, area)
         args.update(of_team=of_team, damage=damage, scaled=1 if scaled and damage is not None else None,
@@ -1341,13 +1347,15 @@ class BridgeClient:
     def hide_engrams(self, names: Sequence[str]) -> Dict[str, Any]:
         """These engrams, and no others, are hidden for everybody: nobody can learn them, who has one keeps it and can still make it. Counts at once and until the server
         restarts. ``{"hidden": how many, "unknown": [names]}``. A name is the engram's class, `EngramEntry_Campfire_C`, or only `Campfire`; the engrams of other mods
-        aren't known. **This replaces the lines `OverrideNamedEngramEntries` of Game.ini** until the restart, so give what is hidden there as well. An empty list shows all again. From mod 0.37."""
+        aren't known. **This replaces the lines `OverrideNamedEngramEntries` of Game.ini** until the restart, so give what is hidden there as well. An empty list shows all again.
+        Without an answer (BridgeTimeout) the list of before still counts, or the new one if only the last answer was lost: send the whole list again. From mod 0.37."""
         if not self.has("hide_engrams"):
             raise Unsupported("hiding engrams while the server runs needs mod 0.37")
         left = [n.removeprefix("EngramEntry_").removesuffix("_C") for n in names]
-        first, unknown = True, []
+        first, unknown, whole = True, [], self._next_id()      # the lines of one list share a word: the mod takes the list over with the last one only
         while True:
-            args = lambda n: {**({"show": "all"} if first else {}), **({"hide": ",".join(left[:n])} if n else {}), **({"more": 1} if n < len(left) else {})}
+            args = lambda n: {**({"show": "all"} if first else {}), **({"hide": ",".join(left[:n])} if n else {}), **({"more": 1} if n < len(left) else {}),
+                              **({"set": whole} if not first or n < len(left) else {})}
             n = next((k for k in range(min(len(left), 60), 0, -1) if self._fits("engram", args(k))), min(len(left), 1))
             got = self.call("engram", args(n))
             unknown += got["unknown"]
@@ -1359,7 +1367,14 @@ class BridgeClient:
         """What `hide_engrams` has hidden since the server started, as short names (`Campfire`). What Game.ini hides isn't in it. From mod 0.37."""
         if not self.has("hide_engrams"):
             raise Unsupported("hiding engrams while the server runs needs mod 0.37")
-        return self.call("engram", {"hidden": 1})["hidden"]
+        return self.engrams_now()["hidden"]
+
+    def engrams_now(self) -> Dict[str, Any]:
+        """``{"hidden": [names], "used": bool}``: `hidden_engrams`, and whether `hide_engrams` has replaced the list of Game.ini since the server started. An empty list with
+        "used" shows every engram; without it Game.ini's still counts. From mod 0.37."""
+        if not self.has("hide_engrams"):
+            raise Unsupported("hiding engrams while the server runs needs mod 0.37")
+        return self.call("engram", {"hidden": 1})
 
     def chibis(self, player: int) -> List[Dict[str, Any]]:
         """The chibis an online player carries or wears: ``[{"id","class","level","xp","worn","mine"}]``; "mine" is the one they marked (`mark_chibi`). From mod 0.32."""
@@ -1688,14 +1703,18 @@ class BridgeClient:
                                    "ids": 1 if short and self.has("short_rows") else None})
         return [ActorRef.of(r) for r in (rows.get("actors", []) if isinstance(rows, dict) else rows)]
 
-    def eggs(self, cls: Optional[str] = None, team: Optional[int] = None, area: Optional[Sequence[float]] = None, limit: int = 100) -> List[Dict[str, Any]]:
+    def eggs(self, cls: Optional[str] = None, team: Optional[int] = None, area: Optional[Sequence[float]] = None, limit: int = 100, wild: bool = False) -> "Eggs":
         """The fertilized eggs that lie on the ground, of wild nests and of players, on the whole map or in `area` (x, y, r): ``{"class","actor","pos","team","by","hatch_s","level",
         "base","mutated","colors","traits",...}``. "class" is the item's; "by" says who dropped it (empty: nobody, so a nest's); "base" and "mutated" are the points
-        per stat in the order of `STAT_NAMES`, "level" what it hatches with. A nest is a structure: `find("structure", cls="WyvernNest_C")`. From mod 0.37."""
+        per stat in the order of `STAT_NAMES`, "level" what it hatches with. A nest is a structure: `find("structure", cls="WyvernNest_C")`.
+        `wild` leaves out what a player or a tame dropped, before `limit` counts; "team" doesn't tell them apart. The list has `total`, how many there are, also those over `limit`. From mod 0.37."""
         if not self.has("eggs"):
             raise Unsupported("looking for eggs needs mod 0.37")
         where = {} if area is None else dict(zip("xyr", area[:3]))
-        return [{**r, "level": 1 + sum(r["base"]) + sum(r["mutated"])} for r in self.call("query", {"kind": "egg", "class": cls, "team": team, **where, "limit": limit})["actors"]]
+        got = self.call("query", {"kind": "egg", "class": cls, "team": team, **where, "limit": limit, "wild": 1 if wild else None})
+        out = Eggs({**r, "level": 1 + sum(r["base"]) + sum(r["mutated"])} for r in got["actors"])
+        out.total = got["n"]
+        return out
 
     def destroy(self, *, id: Optional[str] = None, x: Optional[float] = None, y: Optional[float] = None,
                 r: Optional[float] = None, kind: Optional[str] = None, cls: Optional[str] = None,
