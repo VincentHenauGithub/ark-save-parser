@@ -25,6 +25,8 @@ P1_VERBS = ["hello", "spawn", "dino", "query", "destroy", "fill", "give", "inv",
 SINCE = {"engram": (0, 36), "loot": (0, 33), "events": (0, 24), "perf": (0, 25), "bag": (0, 26), "safe": (0, 26), "take": (0, 29), "state": (0, 29), "zone": (0, 29), "order": (0, 29), "made": (0, 30), "gear": (0, 32), "statpoints": (0, 32), "chibi": (0, 32)}         # verbs the older versions FakeMod can play don't have
 # v0.18 safety settings (`config`): the real mod keeps them in its saved store
 SEC_DEFAULTS = {"enabled": 1.0, "max_destroy_r": 50000.0, "max_spawns_min": 600.0, "cryo_cooldown_s": -1.0, "cryo_sickness_s": -1.0, "one_log": 0.0, "queue_ms": 5.0, "zone_rules_s": 2.0}
+EGG = {"kind": "egg", "class": "PrimalItemConsumable_Egg_Wyvern_Fertilized_C", "actor": "DroppedItemGeneric_FertilizedEgg_C_1", "pos": [0, 0, 0], "team": 0, "by": "", "hatch_s": 17999.0, "base": [0] * 12,
+       "mutated": [0] * 12, "colors": [0] * 6, "traits": [], "mutations_maternal": 0, "mutations_paternal": 0, "gender_override": 0}      # an egg on the ground (0.37)
 AREA_VERBS = ("destroy", "clear", "dino", "structure", "near", "order")
 QUIET_VERBS = ("hello", "query", "inv", "players", "history", "stats", "get", "deathcache", "batch",
                "track", "watch", "unwatch", "near", "events", "perf", "state", "made")
@@ -314,7 +316,7 @@ class FakeMod:
                                          **({"raids": True, "tame_death": True, "zones": True, "pages": True, "zone_rules": ["nobuild", "nowild"]} if self.version >= (0, 29) else {}),
                                          **({"made": True} if self.version >= (0, 30) else {}),
                                          **({"breeding": True, "pods": True, "loot": True} if self.version >= (0, 33) else {}),
-                                         **({"short_rows": True} if self.version >= (0, 35) else {}),
+                                         **({"short_rows": True} if self.version >= (0, 35) else {}), **({"eggs": True, "hide_engrams": True} if self.version >= (0, 37) else {}),
                                          "verbs": self.verbs, "limits": {"line": wire.MAX_LINE, "chunk": 700},
                                          "reply": "log", "unsupported_edit": ["sex", "pin"],
                                          "enabled": self.__dict__.get("sec", SEC_DEFAULTS)["enabled"] >= 0.5,
@@ -387,7 +389,7 @@ class FakeMod:
             d["female"] = args["sex"] == "f"
         if "colors" in args:
             d["colors"] = [int(c) for c in args["colors"].split(",")]
-        for k in ("pname", "tname", "name", "imprinter", "tag"):
+        for k in ("pname", "tname", "name", "imprinter", "tag", *(("imprinter_id",) if self.version >= (0, 37) else ())):
             if k in args:
                 d[k] = args[k]
         if "pid" in args:
@@ -559,6 +561,11 @@ class FakeMod:
     def _v_query(self, req_id, args):
         """Every filter is optional and all that are given must hold, like the mod's Match: a class
         (or team) on its own searches the whole map, an unknown id finds nothing."""
+        if self.version >= (0, 37) and args.get("kind") == "egg":      # `eggs_laid`: what lies there, put in by a test
+            near = lambda e: "r" not in args or math.dist(e["pos"][:2], (float(args.get("x", 0)), float(args.get("y", 0)))) <= float(args["r"])
+            rows = [{**EGG, **e} for e in self.__dict__.setdefault("eggs_laid", [])]
+            rows = [e for e in rows if args.get("class", e["class"]) == e["class"] and args.get("team", str(e["team"])) == str(e["team"]) and near(e)]
+            return [wire.reply_line(req_id, {"actors": rows[:int(args.get("limit", 100))], "n": len(rows)})]
         paged = self.version >= (0, 29)
         if paged and "cursor" in args:
             if self._no_pages():
@@ -1599,7 +1606,7 @@ class FakeMod:
                 hp = a.get("health_pct", 100.0) * 10
                 out.update(stats={n: ([hp, 1000.0] if n == "HEALTH" else [100.0, 100.0]) for n in STAT_NAMES},
                            mutations={"female": a.get("mutf", 0), "male": a.get("mutm", 0)}, baby_age=float(a.get("age", 1.0)), tamer=a.get("tname", ""),
-                           imprinter_name=a.get("imprinter", ""), owning_player_id=out["pid"],
+                           imprinter_name=a.get("imprinter", ""), **({"imprinter_id": a.get("imprinter_id", "")} if self.version >= (0, 37) else {}), owning_player_id=out["pid"],
                            owning_player_name=a.get("pname", ""), aggression=1, tamed_on_server="", uploaded_from="",
                            ancestors=0, ancestors_male=0,
                            items=[self._item_state(i) for i in a.get("items", [])])
@@ -1763,7 +1770,25 @@ class FakeMod:
 
     def _v_engram(self, req_id, args):
         """engram player= [from=] | give=<path>[,<path>] [force=1] [quiet=1]. "engrams" of a player is the list of class names; `engram_levels` (class name: level, a test
-        sets it) is what the game asks for, 1 for all others."""
+        sets it) is what the game asks for, 1 for all others. engram hide= | show= [more=1] | hidden=1: of the whole server, `engram_names` (a test sets it) are the ones the
+        mod knows, None: any; `engrams_shown` is what the players see, the hidden ones as of the last line without `more`."""
+        if self.version >= (0, 37) and {"hide", "show", "hidden"} & set(args):
+            off, known, odd = self.__dict__.setdefault("engrams_off", []), self.__dict__.get("engram_names"), []
+            if "hidden" in args:
+                return [wire.reply_line(req_id, {"hidden": list(off)})]
+            if args.get("show") == "all":
+                off.clear()
+            for key in ("show", "hide"):
+                for name in [n for n in args.get(key, "").split(",") if n and (key, n) != ("show", "all")]:
+                    if known is not None and name not in known:
+                        odd.append(name)
+                    elif key == "hide" and name not in off:
+                        off.append(name)
+                    elif key == "show" and name in off:
+                        off.remove(name)
+            if args.get("more") != "1":
+                self.engrams_shown = list(off)
+            return [wire.reply_line(req_id, {"hidden": len(off), "unknown": odd})]
         p, err = self._player(req_id, args)
         if err:
             return err

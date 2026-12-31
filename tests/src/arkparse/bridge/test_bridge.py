@@ -2211,3 +2211,38 @@ def test_engrams_are_read_in_parts_and_unlocked_by_the_rules_or_forced():
     assert client.engrams(1) == [name("Campfire"), name("Forge")]
     many = [path(f"Thing{k}") for k in range(25)]      # more than one command holds
     assert len(client.unlock_engrams(1, many)["done"]) == 25 and len(client.engrams(1)) == 27
+
+
+def test_engrams_are_hidden_for_the_whole_server():
+    mod = FakeMod(players=[1], version="0.37")
+    client = BridgeClient(mod)
+    many = [f"Some_Engram_With_A_Long_Name_{k}" for k in range(90)]
+    mod.engram_names = ["Campfire", "Forge", *many]
+    assert client.hide_engrams(["EngramEntry_Campfire_C", "Forge", "Nonsense"]) == {"hidden": 2, "unknown": ["Nonsense"]}
+    assert client.hidden_engrams() == mod.engrams_shown == ["Campfire", "Forge"]
+    assert client.hide_engrams(many) == {"hidden": 90, "unknown": []}       # several lines, and what was hidden before is back
+    assert mod.engrams_shown == many
+    assert client.hide_engrams([]) == {"hidden": 0, "unknown": []} and mod.engrams_shown == []
+    with pytest.raises(Unsupported):
+        BridgeClient(FakeMod(version="0.36")).hide_engrams(["Campfire"])
+
+
+def test_eggs_on_the_ground():
+    mod = FakeMod(version="0.37")
+    client = BridgeClient(mod)
+    mod.eggs_laid = [{"pos": [100, 0, 0], "base": [3, 0, 2] + [0] * 9, "mutated": [2] + [0] * 11}, {"class": "PrimalItemConsumable_Egg_Rex_Fertilized_C", "pos": [9000, 0, 0], "team": 60001, "by": "Ann"}]
+    assert [(e["level"], e["by"]) for e in client.eggs()] == [(8, ""), (1, "Ann")]
+    assert len(client.eggs(area=(0, 0, 500))) == len(client.eggs(team=60001)) == len(client.eggs(cls=mod.eggs_laid[1]["class"])) == len(client.eggs(limit=1)) == 1
+    with pytest.raises(Unsupported):
+        BridgeClient(FakeMod(version="0.36")).eggs()
+
+
+def test_the_imprinter_is_a_name_and_an_account():
+    mod = FakeMod(version="0.37")
+    client = BridgeClient(mod)
+    rex = client.spawn_dino(DinoSpec(Classes.dinos.rex, Transform.at(0, 0, 0), owner=Owner(60001), imprint_pct=100, imprinter_name="Ann", imprinter_id="0002abc"))
+    assert client.get(rex.id, "dino")["imprinter_id"] == "0002abc"
+    client.dino(rex.id, imprinter_name="Bob", imprinter_id="0002def")
+    assert (client.get(rex.id, "dino")["imprinter_name"], client.get(rex.id, "dino")["imprinter_id"]) == ("Bob", "0002def")
+    with pytest.raises(Unsupported):
+        BridgeClient(FakeMod(version="0.36")).dino("1_2", imprinter_id="x")
