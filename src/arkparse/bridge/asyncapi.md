@@ -1551,6 +1551,7 @@ ScriptCommand AB k3f9.32 chibi player=1001 mine=219034412_-88120345
 | [`buff`](#buff) | Adds or removes a buff |
 | [`cheat`](#cheat) | Runs a console command as an admin who is online |
 | [`engram`](#engram) | Tells which engrams a player has, unlocks more, and hides engrams for everybody |
+| [`char`](#char) | Tells and changes a player's level, points, experience and what they have of each stat |
 | [`statpoints`](#statpoints) | Moves a player's level points into crafting, and back |
 
 <a id="players"></a>
@@ -1829,6 +1830,53 @@ ScriptCommand AB k3f9.78 engram hide=Campfire,StandingTorch
 
 ```
 [AB] k3f9.79 ok {"hidden":["Campfire","StandingTorch"],"used":true}
+```
+
+<a id="char"></a>
+
+### `char` *(since 0.37)*
+
+Tells and changes a player's level, points, experience and what they have of each stat
+
+Without a value it only tells. Every value is the one it shall be, so sending it again changes nothing more. The player has to be online and alive.
+
+#### Arguments
+
+| Argument | Type | Meaning |
+| --- | --- | --- |
+| `player` *(required)* | whole number |  |
+| `extra` | whole number<br>0 or more | Levels above 1 |
+| `points` | text | Points of all 12 stats, with commas between them, in the order of [Stats](#stats). Health and the like keep their number |
+| `xp` | number<br>0 or more | Experience |
+| `epoints` | whole number | Free engram points |
+| `now` | text | What they have now, at most the maximum: `<stat>:<number>` with commas between them, `0:200,4:90` for 200 health and 90 food |
+
+#### Answer *(since 0.37)*
+
+| Name | Type | Meaning |
+| --- | --- | --- |
+| `player` | whole number |  |
+| `level` | whole number |  |
+| `extra` | whole number | Levels above 1 |
+| `spend` | whole number | Levels they can still give to a stat |
+| `xp` | number | Experience |
+| `craft` | true or false | True: `statpoints` holds their points in crafting, and `points` is refused |
+| `points` | list of 12 numbers | Points per stat, in the order of [Stats](#stats) |
+| `now` | list of 12 numbers | What they have now |
+| `max` | list of 12 numbers | The most of each stat |
+| `per` | list of 12 numbers | What one more point adds |
+
+**Errors:** [`bad_args`](#errors), [`not_found`](#errors)
+
+#### Examples
+
+```
+ScriptCommand AB k3f9.79 char player=1001
+```
+
+```
+ScriptCommand AB k3f9.80 char player=1001 extra=60 points=30,10,0,0,0,0,0,20,0,0,0,0 now=0:400
+[AB] k3f9.80 ok {"player":1001,"level":61,"extra":60,"spend":0,"xp":51200,"craft":false,"points":[30,10,0,0,0,0,0,20,0,0,0,0],"now":[400,200,0,100,100,100,0,100,0,0,0,0],"max":[400,200,200,100,100,100,0,300,0,0,0,0],"per":[10,10,0,20,10,10,0,10,0.05,0.015,2,0.1]}
 ```
 
 <a id="statpoints"></a>
