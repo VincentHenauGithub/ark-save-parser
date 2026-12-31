@@ -316,7 +316,7 @@ class FakeMod:
                                          **({"raids": True, "tame_death": True, "zones": True, "pages": True, "zone_rules": ["nobuild", "nowild"]} if self.version >= (0, 29) else {}),
                                          **({"made": True} if self.version >= (0, 30) else {}),
                                          **({"breeding": True, "pods": True, "loot": True} if self.version >= (0, 33) else {}),
-                                         **({"short_rows": True} if self.version >= (0, 35) else {}), **({"eggs": True, "hide_engrams": True} if self.version >= (0, 37) else {}),
+                                         **({"short_rows": True} if self.version >= (0, 35) else {}), **({"eggs": True, "hide_engrams": True, "imprinter_id": True} if self.version >= (0, 37) else {}),
                                          "verbs": self.verbs, "limits": {"line": wire.MAX_LINE, "chunk": 700},
                                          "reply": "log", "unsupported_edit": ["sex", "pin"],
                                          "enabled": self.__dict__.get("sec", SEC_DEFAULTS)["enabled"] >= 0.5,
@@ -1600,7 +1600,7 @@ class FakeMod:
                 return nf
             if kind == "dino" and self.version >= (0, 33) and "breeding" in args.get("fields", ""):
                 out = self._dino_state(a)
-                return [wire.reply_line(req_id, {**out, **self._breeding(a, out["tamed"])})]
+                return [wire.reply_line(req_id, {**out, **({"imprinter_id": a.get("imprinter_id", "")} if self.version >= (0, 37) else {}), **self._breeding(a, out["tamed"])})]
             if kind == "dino":
                 out = self._dino_state(a)
                 hp = a.get("health_pct", 100.0) * 10

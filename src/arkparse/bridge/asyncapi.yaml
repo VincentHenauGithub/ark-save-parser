@@ -1140,6 +1140,7 @@ channels:
             pods: {type: boolean, const: true, x-since: '0.33'}
             eggs: {type: boolean, const: true, x-since: '0.37', description: '`query` knows `kind=egg`'}
             hide_engrams: {type: boolean, const: true, x-since: '0.37', description: '`engram` takes `hide`, `show` and `hidden`'}
+            imprinter_id: {type: boolean, const: true, x-since: '0.37', description: '`dino` and `spawn` take `imprinter_id`, `get` of a dino tells it, also with `fields=breeding`'}
             loot: {type: boolean, const: true, x-since: '0.33'}
             limits:
               type: object
