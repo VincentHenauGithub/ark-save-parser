@@ -317,6 +317,7 @@ class FakeMod:
                                          **({"made": True} if self.version >= (0, 30) else {}),
                                          **({"breeding": True, "pods": True, "loot": True} if self.version >= (0, 33) else {}),
                                          **({"short_rows": True} if self.version >= (0, 35) else {}), **({"eggs": True, "hide_engrams": True, "imprinter_id": True} if self.version >= (0, 37) else {}),
+                                         **({"loot_shared": True} if self.version >= (0, 38) else {}),
                                          "verbs": self.verbs, "limits": {"line": wire.MAX_LINE, "chunk": 700},
                                          "reply": "log", "unsupported_edit": ["sex", "pin"],
                                          "enabled": self.__dict__.get("sec", SEC_DEFAULTS)["enabled"] >= 0.5,
@@ -1858,10 +1859,13 @@ class FakeMod:
         known = lambda path: path.split(".")[0] + "." + path.split(".")[0].rsplit("/", 1)[-1] + "_C"
         tables, chances = self.__dict__.setdefault("loot_tables", {}), self.__dict__.setdefault("bag_chances", {})
         draft = self.__dict__.setdefault("_loot_draft", [])
-        crate = lambda path: "DinoDropInventory" not in path
+        shared = lambda path: path.rsplit("/", 1)[-1].startswith("LootItemSets_")
+        crate = lambda path: "DinoDropInventory" not in path and not shared(path)
         if "begin" in args:
             if len(args["sets"].split(":")) != 4:
                 return [wire.error_line(req_id, "bad_args", "sets=min:max:power:norepeat")]
+            if shared(args["begin"]) and self.version < (0, 38):
+                return [wire.error_line(req_id, "bad_class", args["begin"])]
             draft[:] = [args]
             return [wire.reply_line(req_id, {"crate": crate(args["begin"])})]
         if "items" in args or "add" in args:

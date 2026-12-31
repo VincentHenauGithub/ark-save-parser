@@ -153,6 +153,7 @@ Ask this first. Go by the names of what it can do rather than by the version num
 | `hide_engrams` *(not always)* | `true` | `engram` takes `hide`, `show` and `hidden`<br>*(since 0.37)* |
 | `imprinter_id` *(not always)* | `true` | `dino` and `spawn` take `imprinter_id`, `get` of a dino tells it, also with `fields=breeding`<br>*(since 0.37)* |
 | `loot` | `true` | *(since 0.33)* |
+| `loot_shared` *(not always)* | `true` | `loot` takes the shared sets of the hexagon crates<br>*(since 0.38)* |
 | `limits` | object |  |
 | `limits.line` | whole number | Longest line it takes, from `AB` on |
 | `limits.chunk` | whole number | Length of the parts of a long answer |
@@ -2318,6 +2319,8 @@ Changes loot without a restart
 
 What a dino drops, what new supply crates hold, and how often a dino leaves a bag. After a server restart all is the game's own again. Crates that stand there keep what they have.
 
+From 0.38 also what is in the loot crates that hexagons buy. `begin` then names their shared sets, such as `/Game/Genesis/CoreBlueprints/LootSets/LootItemSets_LootCrate_lvl1`. How many sets come out stands in the crate itself, so `sets` does nothing there. It counts for every crate opened from then on.
+
 A table takes several lines: `begin`, `items` and `add` as often as needed, then `commit`. Nothing changes before `commit`, and only when its numbers are right; else the error is `incomplete`.
 
 **Items:** `folder/:Name,Name;folder/:Name`. `~` stands for `/Game/PrimalEarth/CoreBlueprints`. They are counted from 1 in the order you send them.
@@ -2337,7 +2340,7 @@ In an entry, `fewest` and `most` are quantities, `worst` and `best` qualities, `
 
 | Argument | Type | Meaning |
 | --- | --- | --- |
-| `begin` | text | Starts a table: path of the supply crate or of a dino's drop inventory, without `_C` |
+| `begin` | text | Starts a table: path of the supply crate, of a dino's drop inventory or, from 0.38, of the shared sets of a hexagon crate (`LootItemSets_...`), without `_C` |
 | `sets` | text | With `begin`: `fewest:most:power:norepeat`, how many sets a crate gets |
 | `items` | text | The table's items. See above |
 | `add` | text | Its sets and entries. See above |

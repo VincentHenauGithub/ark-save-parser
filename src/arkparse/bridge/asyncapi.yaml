@@ -1044,7 +1044,7 @@ channels:
         payload:
           type: object
           properties:
-            begin: {type: string, description: 'Starts a table: path of the supply crate or of a dino''s drop inventory, without `_C`'}
+            begin: {type: string, description: 'Starts a table: path of the supply crate, of a dino''s drop inventory or, from 0.38, of the shared sets of a hexagon crate (`LootItemSets_...`), without `_C`'}
             sets: {type: string, description: 'With `begin`: `fewest:most:power:norepeat`, how many sets a crate gets'}
             items: {type: string, description: The table's items. See above}
             add: {type: string, description: Its sets and entries. See above}
@@ -1168,6 +1168,7 @@ channels:
             hide_engrams: {type: boolean, const: true, x-since: '0.37', description: '`engram` takes `hide`, `show` and `hidden`'}
             imprinter_id: {type: boolean, const: true, x-since: '0.37', description: '`dino` and `spawn` take `imprinter_id`, `get` of a dino tells it, also with `fields=breeding`'}
             loot: {type: boolean, const: true, x-since: '0.33'}
+            loot_shared: {type: boolean, const: true, x-since: '0.38', description: '`loot` takes the shared sets of the hexagon crates'}
             limits:
               type: object
               properties:
@@ -5104,6 +5105,8 @@ operations:
     summary: Changes loot without a restart
     description: |
       What a dino drops, what new supply crates hold, and how often a dino leaves a bag. After a server restart all is the game's own again. Crates that stand there keep what they have.
+
+      From 0.38 also what is in the loot crates that hexagons buy. `begin` then names their shared sets, such as `/Game/Genesis/CoreBlueprints/LootSets/LootItemSets_LootCrate_lvl1`. How many sets come out stands in the crate itself, so `sets` does nothing there. It counts for every crate opened from then on.
 
       A table takes several lines: `begin`, `items` and `add` as often as needed, then `commit`. Nothing changes before `commit`, and only when its numbers are right; else the error is `incomplete`.
 
