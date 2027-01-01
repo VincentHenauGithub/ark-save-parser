@@ -7,7 +7,7 @@
 asyncapi: 3.0.0
 info:
   title: ArkparseBridge
-  version: 0.39.0
+  version: 0.40.0
   description: |
     ArkparseBridge lets your own program look at and change a running ARK: Survival Ascended server. The mod runs on the server only; players don't need it.
 

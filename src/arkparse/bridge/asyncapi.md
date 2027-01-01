@@ -1,6 +1,6 @@
 # ArkparseBridge
 
-Version 0.39.0
+Version 0.40.0
 
 **Contents:** [How it works](#how-it-works) · [What to watch out for](#what-to-watch-out-for) · [Units](#units) · [Stats](#stats) · [Counters](#counters) · [Sending a command](#sending-a-command) · [Reading the answer](#reading-the-answer) · [Commands](#commands) · [Events](#events) · [Shared parts](#shapes) · [Errors](#errors)
 
